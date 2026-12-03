@@ -1,0 +1,59 @@
+# Diseño inicial de FlowLab
+
+El público es un analista de operaciones que necesita comprobar cómo una fila de atención responde cuando cambia la capacidad. El lienzo abre con una clínica ambulatoria editable de tres estaciones. Cada acción y cada indicador conservan el vocabulario de la simulación.
+
+## Dos direcciones exploradas
+
+**A. Mesa de ingeniería**
+
+```text
+FlowLab                 Modelo   Resultados
+Flujo de atención ambulatoria        Ejecutar simulación
+┌ Diagrama ───────────────────────┐ ┌ Propiedades ──────┐
+│ Entrada → Recepción → … → Salida │ │ Capacidad       │
+│           controles de escala   │ │ Distribución    │
+└─────────────────────────────────┘ └──────────────────┘
+Parámetros de simulación
+Resultados y utilización de estaciones
+```
+
+Lienzo cobalto profundo con retícula técnica y esquemas de alto contraste. Inspector y resultados claros. La estación seleccionada enlaza el diagrama con los controles. El nombre de cada estación, el orden y su capacidad aportan la información principal.
+
+**B. Cuaderno de experimentos**
+
+```text
+FlowLab
+┌ Modelo y parámetros ────────────┐ ┌ Informe ──────────┐
+│ Tabla editable: Recurso | Min   │ │ Indicadores      │
+│ Previsualización de la ruta     │ │ Utilización      │
+└─────────────────────────────────┘ └──────────────────┘
+```
+
+Tabla y cuaderno simultáneos, fondo blanco, grises fríos y tinta roja para hallazgos. El patrón era útil para comparar muchas configuraciones en lote y dejaba el diagrama como una miniatura de la tabla.
+
+## Decisión y revisión
+
+Se eligió A. Reservé la superficie oscura para el proceso y los controles de escala, y mantuve los formularios y la telemetría sobre blanco. Reemplacé la biblioteca y las herramientas de modelado libres por un control de agregar estación y cambios de orden en el inspector. La topología admitida es lineal y cada conexión visible corresponde al orden en que el motor visita las estaciones. Para resultados usé barras de utilización de 0 a 100 % con su tabla semántica, en vez de añadir una biblioteca de gráficos.
+
+- Tinta `#112039`, lienzo `#111e35`, fondo `#eef2f7`, superficie `#ffffff`, acción `#174fcb`, advertencia de capacidad `#76520e`.
+- Space Grotesk para títulos y números de medición. IBM Plex Sans para texto, formularios y navegación. Tipografía local con OFL 1.1.
+- La escala visual parte de 4 px. Bordes de panel a 1 px y radios de 8–14 px. La cuadrícula sitúa y conecta los nodos. Los números preceden solo estaciones que tienen una posición real.
+- La interfaz conserva el orden de lectura al pasar de escritorio a móvil. Las propiedades bajan bajo el diagrama y la tabla se desplaza dentro de una región identificable. Los controles de selección y orden usan teclado. La utilización muestra tanto el porcentaje como la barra. El contraste, los estados de foco y el tamaño de objetivo siguen WCAG 2.2 AA como objetivo.
+- Compatibilidad objetivo Baseline Widely available. Se usan Grid, Flexbox, controles HTML nativos, desplazamiento acotado y enlaces internos. El lienzo admite zoom por botones y una lista enlaza estaciones por teclado. El flujo crítico prescinde de animaciones.
+
+AnyLogic inspiró la relación entre estaciones, recursos y colas. KNIME ilustró la selección de nodo y el inspector contextual. La dirección visual y el modelo de interacción se diseñaron para FlowLab. [AnyLogic Process Modeling Library](https://www.anylogic.com/features/libraries/process-modeling-library/) · [KNIME Analytics Platform User Guide](https://docs.knime.com/ap/latest/analytics_platform_user_guide/)
+
+Se consultó frontend-design de Anthropic en el commit `6e83444ffacecd38b93d1be8381967de84a427f6`, la CLI Modern Web Guidance `1.0.3` y sus guías de diseño adaptable, CSS, tablas, formularios, errores y accesibilidad. [Anthropic frontend-design](https://github.com/anthropics/skills/tree/6e83444ffacecd38b93d1be8381967de84a427f6/skills/frontend-design) · [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance)
+
+
+## Verificación del incremento
+
+- Chrome 150 a 1440, 1280 y 390 px mostró los resultados de una petición real al motor y mantuvo el ancho de la página. La tabla de resultados tuvo 330 px disponibles y ocupados a 390 px con el ejemplo. Se conservó el valor porcentual y se ocultó la barra redundante en esa resolución.
+- axe-core devolvió cero hallazgos con etiquetas WCAG 2.0, 2.1 y 2.2 aplicables en esas tres ejecuciones. Se comprobó que el enlace de salto traslada el foco al contenido principal. Esto es un resultado de las comprobaciones ejecutadas.
+- La comparación de paquetes mantuvo React Flow 12.12.1. El build con 13.0.3 emitía una advertencia de Rolldown para el runtime de React Compiler. La versión 12.12.1 pasó compilación y pruebas conservando el editor, y el JS producido bajó de 496.13 kB a 432.84 kB.
+
+## Validación y dependencias
+
+El editor usa React Flow 12.12.1. La prueba con React Flow 13 incorporó un runtime que emitía una advertencia de bundling. Se verificó la misma interacción en la versión 12, sin esa advertencia y con un bundle JavaScript de 432,84 kB (137,61 kB gzip). La aplicación distribuye avisos OFL de las dos familias tipográficas en `/licenses/`.
+
+La revisión visual de 390 px llevó a comprimir la tabla y mantener los nombres completos. La barra de utilización cede su espacio al valor numérico en pantallas estrechas. El enlace de salto enfoca el contenido principal y conserva el foco visible cuando se navega por teclado.
