@@ -20,6 +20,7 @@ export function useProjectLibrary({
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [conflict, setConflict] = useState(false)
+  const [runsRevision, setRunsRevision] = useState(0)
   const operation = useRef<AbortController | null>(null)
   const project = projects?.find((item) => item.id === projectId)
   const scenario = scenarios.find((item) => item.id === scenarioId)
@@ -45,6 +46,11 @@ export function useProjectLibrary({
     setNotice('')
   }
 
+  function sessionExpired() {
+    reset()
+    expireSession()
+  }
+
   async function perform<T>(
     action: string,
     task: (signal: AbortSignal) => Promise<T>,
@@ -64,8 +70,7 @@ export function useProjectLibrary({
     } catch (problem) {
       if (controller.signal.aborted) return false
       if (problem instanceof WorkspaceError && problem.status === 401) {
-        reset()
-        expireSession()
+        sessionExpired()
       } else {
         if (problem instanceof WorkspaceError && (problem.status === 409 || problem.status === 412)) setConflict(true)
         setError(problem instanceof Error ? problem.message : 'No se pudo completar la operación.')
@@ -174,6 +179,7 @@ export function useProjectLibrary({
     return perform('Guardando cambios…', (signal) => workspaceApi.updateScenario(projectId, scenario, changes(), signal), (updated) => {
       setScenarios((current) => current.map((item) => item.id === updated.id ? updated : item))
       setConflict(false)
+      if (updated.name !== scenario.name) setRunsRevision((current) => current + 1)
       if (renamed) renamed(updated.name)
       else loadScenario(updated)
       setNotice(renamed ? 'Nombre del escenario actualizado.' : 'Cambios guardados.')
@@ -183,6 +189,7 @@ export function useProjectLibrary({
   function removeScenario() {
     return perform('Eliminando escenario…', (signal) => workspaceApi.removeScenario(projectId, scenarioId, signal), () => {
       setScenarios((current) => current.filter((item) => item.id !== scenarioId))
+      setRunsRevision((current) => current + 1)
       unbindScenario()
       setNotice('Escenario eliminado.')
     })
@@ -192,6 +199,7 @@ export function useProjectLibrary({
     if (!scenario) return Promise.resolve(false)
     return perform('Ejecutando escenario guardado…', (signal) => workspaceApi.run(projectId, scenario, signal), (run) => {
       setHistory((current) => [run, ...current].slice(0, 100))
+      setRunsRevision((current) => current + 1)
       showRun(run, false)
       setNotice('Ejecución guardada en el historial.')
     })
@@ -212,11 +220,11 @@ export function useProjectLibrary({
   }
 
   return {
-    projects, scenarios, history, project, scenario, pending, error, notice, conflict,
+    projects, scenarios, history, runsRevision, project, scenario, pending, error, notice, conflict,
     listProjects, chooseProject, createProject, renameProject, removeProject,
     chooseScenario, reloadScenario, createScenario, updateScenario, removeScenario,
     unbindScenario, runStored, openRun, logout, clearError: () => setError(''),
-    receiveProjects: setProjects, reportError: setError,
+    receiveProjects: setProjects, reportError: setError, sessionExpired,
   }
 }
 

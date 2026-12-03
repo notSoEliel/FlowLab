@@ -2,7 +2,7 @@
 
 Simulador web de procesos operativos para Tópicos Especiales II. Eliel García · 1GS242 · Universidad Tecnológica de Panamá.
 
-El simulador permite editar una cadena de estaciones, configurar llegadas y recursos, y consultar indicadores calculados por SimPy. Con una cuenta local puedes guardar proyectos y escenarios y recuperar el historial de simulaciones. Abre el ejemplo de la interfaz, ajusta la capacidad y vuelve a simular para observar cómo cambian la cola, la utilización y el throughput.
+El simulador permite editar una cadena de estaciones, configurar llegadas y recursos, y consultar indicadores calculados por SimPy. Con una cuenta local puedes guardar proyectos y escenarios y recuperar el historial de simulaciones. Desde un proyecto con dos o más ejecuciones, selecciona «Comparar escenarios» para ver diferencias de rendimiento, tiempos y carga. Abre el ejemplo de la interfaz, ajusta la capacidad y vuelve a simular para observar cómo cambian la cola, la utilización y el throughput.
 
 ## Ejecutar con Docker
 

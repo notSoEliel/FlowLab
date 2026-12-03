@@ -6,14 +6,16 @@ from sqlalchemy.exc import OperationalError, ProgrammingError, TimeoutError
 from flowlab.auth import router as auth_router
 from flowlab.contracts import MAX_VISITS, SimulationConfig, SimulationResult
 from flowlab.database import DATABASE_UNAVAILABLE
+from flowlab.project_comparison import router as comparison_router
 from flowlab.projects import router as projects_router
 from flowlab.request_limits import RequestBodyLimit
 from flowlab.simulation import simulate
 
-app = FastAPI(title="FlowLab API", version="0.2.0")
+app = FastAPI(title="FlowLab API", version="0.3.0")
 app.add_middleware(RequestBodyLimit)
 app.include_router(auth_router)
 app.include_router(projects_router)
+app.include_router(comparison_router)
 
 VALIDATION_MESSAGES = {
     "duplicate_station_id": "Cada estación debe tener un identificador único.",

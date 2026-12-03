@@ -23,6 +23,22 @@ Cada réplica empieza vacía en el minuto cero. La primera llegada ocurre en cer
 
 Los promedios globales de espera y de tiempo en sistema se calculan sobre todas las entidades completadas de todas las réplicas. H se aplica por igual a todas las réplicas. Los indicadores por estación se calculan por réplica y pueden resumirse con promedios de réplicas con el mismo H.
 
-La misma configuración, versión, dependencias y semilla reproduce la ejecución en el mismo entorno. Las ejecuciones con pocas réplicas ofrecen información descriptiva. El motor aún no estima intervalos de confianza, no aplica calentamiento y no pretende representar el estado estacionario. Los tiempos de las completadas pueden subestimar el impacto de la congestión cuando muchas entidades quedan pendientes.
+La misma configuración, versión, dependencias y semilla reproduce la ejecución en el mismo entorno. Las ejecuciones con pocas réplicas ofrecen información descriptiva. Cada ejecución representa el intervalo desde un arranque vacío. El motor no aplica calentamiento. La comparación de ejecuciones calcula por separado el intervalo del rendimiento cuando procede. Los tiempos de las completadas pueden subestimar el impacto de la congestión cuando muchas entidades quedan pendientes.
 
 Referencias [control del horizonte en SimPy](https://simpy.readthedocs.io/en/stable/topical_guides/environments.html) y [recursos FIFO de SimPy](https://simpy.readthedocs.io/en/stable/topical_guides/resources.html).
+
+## Comparación de ejecuciones guardadas
+
+Se comparan dos ejecuciones de un mismo proyecto, incluyendo dos versiones de un mismo escenario. Se muestra el valor de cada ejecución y el cambio alternativa menos base. Las métricas de conteo son medias por réplica. Se conservan los tiempos ponderados por entidades completadas. Si no se completaron entidades, el tiempo y su diferencia quedan sin dato.
+
+La utilización se muestra como porcentaje, con diferencia en puntos porcentuales. Se emparejan estaciones con el mismo identificador. Si un lado carece de una estación, su valor y su diferencia quedan sin dato. La cola media se promedia entre réplicas y la máxima es el pico más alto.
+
+El análisis destaca el rendimiento, en entidades por hora. Se muestra la desviación estándar muestral de cada ejecución y, cuando las condiciones lo permiten, un intervalo bilateral aproximado del 95 % para el cambio de rendimiento:
+
+- Se usa t pareada con cinco réplicas o más por ejecución y el mismo conjunto de semillas. Se emparejan por semilla guardada, sin depender del orden.
+- Se usa t de Welch con cinco réplicas o más por lado y conjuntos de semillas disjuntos. Los grados de libertad usan la aproximación de Welch–Satterthwaite.
+- La comparación se queda en los valores observados si cambian el horizonte o el motor, si solo se comparte parte de las semillas, si hay pocas réplicas o si la varianza estimada del contraste es cero. Conteos y congestión pueden depender de cuánto dura la simulación.
+
+Para ambos métodos, las réplicas representan ejecuciones separadas del modelo, con las suposiciones del estimador. El intervalo resume incertidumbre Monte Carlo del modelo configurado. Los tiempos que dejan fuera entidades pendientes y los demás indicadores se muestran descriptivamente. Un intervalo que cruza cero no demuestra equivalencia. Las decisiones operativas requieren evaluar el modelo, sus parámetros y la calidad de los datos.
+
+Referencias [t pareada de NIST](https://itl.nist.gov/div898/handbook/prc/section3/prc311.htm), [Welch de NIST](https://itl.nist.gov/div898/handbook/eda/section3/eda353.htm) y [cuantil Student de SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.stdtrit.html).

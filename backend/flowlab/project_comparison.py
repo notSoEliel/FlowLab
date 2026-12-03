@@ -1,0 +1,104 @@
+from typing import Self
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, ConfigDict, model_validator
+from sqlalchemy import BigInteger, select, tuple_
+
+from flowlab.auth import CurrentUser, browser_request
+from flowlab.comparison import Comparison, RunChoice, SavedResult, compare_runs
+from flowlab.contracts import SimulationResult
+from flowlab.database import Database
+from flowlab.persistence_models import Project, Scenario, ScenarioVersion, SimulationRun
+from flowlab.projects import RECENT_LIMIT, not_found, required_project
+
+router = APIRouter(
+    prefix="/api/projects", tags=["comparisons"], dependencies=[Depends(browser_request)]
+)
+
+
+class CompareRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    baseline_run_id: UUID
+    alternative_run_id: UUID
+
+    @model_validator(mode="after")
+    def different_runs(self) -> Self:
+        if self.baseline_run_id == self.alternative_run_id:
+            raise ValueError("Elige dos ejecuciones distintas.")
+        return self
+
+
+def project_runs(owner_id: UUID, project_id: UUID):
+    config = ScenarioVersion.config
+    result = SimulationRun.result
+    return (
+        select(
+            SimulationRun.id,
+            Scenario.id.label("scenario_id"),
+            Scenario.name.label("scenario_name"),
+            SimulationRun.scenario_version_id,
+            SimulationRun.created_at,
+            SimulationRun.engine_version,
+            config["seed"].astext.cast(BigInteger).label("seed"),
+            config["horizon_minutes"].as_float().label("horizon_minutes"),
+            config["replications"].as_integer().label("replications"),
+            result["summary"]["throughput_mean_per_hour"].as_float().label("throughput_per_hour"),
+        )
+        .select_from(SimulationRun)
+        .join(ScenarioVersion, ScenarioVersion.id == SimulationRun.scenario_version_id)
+        .join(Scenario, Scenario.id == ScenarioVersion.scenario_id)
+        .join(Project, Project.id == Scenario.project_id)
+        .where(Project.id == project_id, Project.owner_id == owner_id)
+    )
+
+
+@router.get("/{project_id}/runs")
+def comparison_choices(
+    project_id: UUID, db: Database, user: CurrentUser, before: UUID | None = None
+) -> list[RunChoice]:
+    required_project(db, user.id, project_id)
+    query = project_runs(user.id, project_id)
+    if before is not None:
+        cursor = db.execute(
+            query.with_only_columns(SimulationRun.created_at, SimulationRun.id).where(
+                SimulationRun.id == before
+            )
+        ).one_or_none()
+        if cursor is None:
+            raise not_found()
+        query = query.where(
+            tuple_(SimulationRun.created_at, SimulationRun.id)
+            < tuple_(cursor.created_at, cursor.id)
+        )
+    query = query.order_by(SimulationRun.created_at.desc(), SimulationRun.id.desc())
+    return [
+        RunChoice.model_validate(row) for row in db.execute(query.limit(RECENT_LIMIT)).mappings()
+    ]
+
+
+@router.post("/{project_id}/comparisons")
+def compare_saved_runs(
+    project_id: UUID, payload: CompareRequest, db: Database, user: CurrentUser
+) -> Comparison:
+    query = (
+        project_runs(user.id, project_id)
+        .add_columns(SimulationRun.result)
+        .where(SimulationRun.id.in_([payload.baseline_run_id, payload.alternative_run_id]))
+    )
+    rows = db.execute(query).mappings().all()
+    if len(rows) != 2:
+        raise not_found()
+
+    try:
+        runs = {
+            row.id: SavedResult(
+                RunChoice.model_validate(row), SimulationResult.model_validate(row.result)
+            )
+            for row in rows
+        }
+    except ValueError as error:
+        raise HTTPException(
+            status_code=409, detail="No se pueden comparar estas ejecuciones guardadas."
+        ) from error
+    return compare_runs(runs[payload.baseline_run_id], runs[payload.alternative_run_id])

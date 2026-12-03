@@ -27,3 +27,11 @@ El subagente de persistencia preparó el esquema, la migración, las sesiones y 
 La revisión hizo explícito el contrato de versión esperada para impedir que un borrador antiguo sobrescriba un escenario compartido entre pestañas. La prueba en PostgreSQL repite dos cambios concurrentes sobre la misma revisión y solo deja que se confirme uno. La prueba en navegador contrasta el resultado guardado con su versión anterior después de volver a iniciar sesión.
 
 La revisión visual conservó el lienzo del motor y agregó una biblioteca de escenarios que se puede gestionar con teclado. Playwright comprobó el foco inicial del formulario y la acción segura en confirmaciones destructivas. Se guardaron capturas de las ejecuciones reales con cuentas desechables y datos ficticios.
+
+## Incremento 3 · Comparación de escenarios
+
+El agente principal implementó el análisis de resultados persistidos y el contrato de comparación. Un subagente metodológico revisó los intervalos pareado y de Welch, comprobó un caso con valores de referencia y revisó la consulta privada. Su revisión señaló que un resultado histórico con un conjunto de semillas incompleto podía presentarse como válido. Se añadió una comprobación de integridad con pruebas de regresión.
+
+Un subagente de frontend implementó los selectores, la tabla de indicadores y la visualización en la biblioteca de proyectos. Aplicó Anthropic frontend-design y Chrome Modern Web Guidance. El agente principal integró el recorrido de navegador con ejecuciones reales de SimPy y verificó los valores presentados contra la API.
+
+La prueba de capacidad se sirve de una estación ficticia con llegadas exponenciales y dos configuraciones de capacidad. Ambas ejecuciones comparten ocho semillas. El resultado se interpreta dentro del modelo simulado. El uso de un modelo generativo local se limitó a una prueba de disponibilidad de salida estructurada para el siguiente incremento.

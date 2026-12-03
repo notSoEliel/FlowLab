@@ -63,3 +63,9 @@ La revisión visual de 390 px llevó a comprimir la tabla y mantener los nombres
 Se consideró un panel lateral desplegable y una biblioteca visible sobre el editor. La biblioteca visible conserva el contexto de proyecto, escenario e historial sin estrechar el lienzo. En móvil, las tres zonas mantienen el orden de lectura y se apilan. La ejecución guardada solo se habilita cuando el modelo coincide con la versión persistida.
 
 Los formularios de cuenta, nombres y confirmaciones usan `dialog` nativo. El nombre accesible proviene del encabezado. El foco inicial va a la primera entrada o a Cancelar en las confirmaciones destructivas. Se preserva el soporte de autocompletado de credenciales y el editor conserva su modo manual. La revisión se hizo con Anthropic frontend-design y las guías `dialog`, `forms` y `form-factor-adaptation` de Modern Web Guidance.
+
+## Comparación de escenarios
+
+Se exploraron un diálogo de análisis y un panel desplegable en la biblioteca. El panel conserva el contexto de las ejecuciones junto a los controles del proyecto y mantiene accesible el editor. Presenta primero la procedencia de las ejecuciones, luego el rendimiento en una escala compartida y las diferencias con unidades. El detalle por estación se abre según necesidad.
+
+La implementación aplicó Anthropic frontend-design y las guías Responsive Table, Form Factor Adaptation y Accessible Error Announcement de Modern Web Guidance. El gráfico complementa los valores numéricos y el intervalo se comunica también en texto. En pantallas pequeñas se mantiene el orden de lectura.

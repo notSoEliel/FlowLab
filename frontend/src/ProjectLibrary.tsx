@@ -3,17 +3,10 @@ import type { FormEvent } from 'react'
 import { FolderOpen, History, LogOut, Play, Plus, RotateCcw, Save, Trash2 } from 'lucide-react'
 import type { ProjectLibrary } from './useProjectLibrary'
 import type { Account } from './workspaceApi'
-import { formatNumber } from './simulation'
+import { formatNumber, formatRunDate } from './simulation'
 import type { SimulationRequest } from './simulation'
 import { WorkspaceDialog } from './WorkspaceDialog'
-
-const date = new Intl.DateTimeFormat('es-PA', {
-  day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit',
-})
-
-export function formatRunDate(value: string): string {
-  return date.format(new Date(value))
-}
+import { RunComparison } from './RunComparison'
 
 type ResourceDialog =
   | {
@@ -237,6 +230,16 @@ export function ProjectLibraryPanel({
           </button>
         ) : null}
       </div>
+
+      {project ? (
+        <RunComparison
+          key={`${user.id}:${project.id}`}
+          projectId={project.id}
+          revision={library.runsRevision}
+          disabled={disabled}
+          onSessionExpired={library.sessionExpired}
+        />
+      ) : null}
 
       {dialog ? (
         <WorkspaceDialog title={dialog.title} blocked={Boolean(library.pending)} onClose={() => setDialog(null)}>

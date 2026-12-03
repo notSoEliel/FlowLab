@@ -32,3 +32,18 @@ Estado: FlowLab 0.2.0 está operativo en Compose con PostgreSQL 17.12. Se implem
 La validación de foco detectó que `autoFocus` de React podía dispararse mientras el diálogo seguía oculto. Se trasladó el foco inicial a la apertura del diálogo y se comprobó tanto el primer campo como Cancelar en una operación destructiva. Las capturas y resultados verificables están en el [índice de evidencia](evidence/README.md).
 
 Siguiente incremento: comparación lado a lado de escenarios con replicaciones y medidas explícitas de incertidumbre. La integración de IA del producto y la preparación final de la sustentación están pendientes.
+
+## 3 de diciembre de 2026 · Comparación de escenarios
+
+FlowLab 0.3.0 permite comparar dos ejecuciones del mismo proyecto con sus versiones, semillas e indicadores. El intervalo t pareado se usa con el mismo conjunto de semillas. Con semillas disjuntas se usa Welch cuando se cumplen las condiciones documentadas. Las demás comparaciones se presentan de forma descriptiva.
+
+| Control | Resultado observado |
+| --- | --- |
+| Backend con PostgreSQL y Ruff | 36 pruebas. Incluyen casos estadísticos con valores de referencia, semillas máximas, paginación y rechazo de recursos ajenos. |
+| Frontend | 7 pruebas de Vitest, ESLint y compilación de TypeScript y Vite correctos. |
+| Navegadores en Compose | 11 pruebas en Chromium y 11 en WebKit. La revisión visual ajustó el ancho de los encabezados a 390 px. axe no devolvió hallazgos en las reglas ejecutadas para el recorrido de comparación. |
+| Dependencias y secretos | npm audit y pip-audit sin vulnerabilidades conocidas al ejecutar. Gitleaks sin hallazgos. |
+
+Con ocho réplicas pareadas, aumentar de una a dos ventanillas elevó el rendimiento medio de 19,3125 a 29,5625 entidades por hora. El intervalo t aproximado al 95 % de la diferencia fue [7,1864; 13,3136] entidades por hora dentro del modelo ficticio. Las capturas y la respuesta de la API están en el [índice de evidencia](evidence/README.md).
+
+Siguiente incremento: incorporar la generación de borradores y la interpretación de ejecuciones guardadas con un proveedor local. Una consulta inicial a Ollama confirmó que el equipo puede devolver JSON restringido por esquema con `qwen3:4b-instruct`.

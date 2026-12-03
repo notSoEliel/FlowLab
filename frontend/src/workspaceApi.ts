@@ -28,6 +28,53 @@ export type RunDetail = SavedRun & {
   result: SimulationResult
 }
 
+export type RunChoice = {
+  id: string
+  scenario_id: string
+  scenario_name: string
+  scenario_version_id: string
+  created_at: string
+  engine_version: string
+  seed: number
+  horizon_minutes: number
+  replications: number
+  throughput_per_hour: number
+}
+
+export type ComparisonValues = {
+  baseline: number | null
+  alternative: number | null
+  delta: number | null
+}
+
+export type ComparisonMetricKey =
+  | 'throughput_per_hour' | 'admitted' | 'completed' | 'pending' | 'mean_wait_minutes' | 'mean_time_in_system_minutes'
+
+export type RunComparisonResult = {
+  baseline: RunChoice
+  alternative: RunChoice
+  baseline_seeds: number[]
+  alternative_seeds: number[]
+  baseline_throughput_sd: number | null
+  alternative_throughput_sd: number | null
+  metrics: (ComparisonValues & { key: ComparisonMetricKey })[]
+  stations: {
+    id: string
+    baseline_name: string | null
+    alternative_name: string | null
+    mean_queue_length: ComparisonValues
+    max_queue_length: ComparisonValues
+    utilization_percent: ComparisonValues
+  }[]
+  uncertainty: {
+    method: 'paired_t' | 'welch_t' | 'descriptive'
+    reason: 'different_horizon' | 'different_engine' | 'few_replications' | 'overlapping_seeds' | 'zero_variability' | null
+    lower: number | null
+    upper: number | null
+    confidence_level: number | null
+  }
+}
+
 export class WorkspaceError extends Error {
   constructor(readonly status: number, message: string) {
     super(message)
@@ -117,6 +164,13 @@ export const workspaceApi = {
     request<void>(scenario(projectId, id), signal, { method: 'DELETE' }),
   listRuns: (projectId: string, scenarioId: string, signal: AbortSignal) =>
     request<SavedRun[]>(runs(projectId, scenarioId), signal),
+  listProjectRuns: (projectId: string, signal: AbortSignal, before?: string) =>
+    request<RunChoice[]>(`${project(projectId)}/runs${before ? `?before=${encodeURIComponent(before)}` : ''}`, signal),
+  compareRuns: (projectId: string, baselineId: string, alternativeId: string, signal: AbortSignal) =>
+    request<RunComparisonResult>(`${project(projectId)}/comparisons`, signal, body('POST', {
+      baseline_run_id: baselineId,
+      alternative_run_id: alternativeId,
+    })),
   run: (projectId: string, current: Scenario, signal: AbortSignal) =>
     request<RunDetail>(runs(projectId, current.id), signal, {
       method: 'POST',
