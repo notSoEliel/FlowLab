@@ -43,3 +43,5 @@ npm run test:e2e
 Playwright inicia servidores independientes en puertos reservados para la prueba. Para cambios de interfaz, consulta [el registro de skills](docs/SKILLS_REGISTRY.md). Para extender el producto, revisa [el contrato](docs/API_CONTRACTS.md), [las métricas](docs/SIMULATION_SPEC.md) y [la hoja de ruta](docs/ROADMAP.md).
 
 Para verificar WebKit contra la aplicación en Compose, ejecuta `npx playwright install webkit` y luego `FLOWLAB_BROWSER=webkit FLOWLAB_E2E_BASE_URL=http://127.0.0.1:4173 npm run test:e2e`.
+
+Consulta el [estado del incremento](docs/PROGRESS.md), el [historial de cambios](CHANGELOG.md) y la [evidencia verificable](docs/evidence/README.md).

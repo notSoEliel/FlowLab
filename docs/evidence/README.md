@@ -1,0 +1,13 @@
+# Evidencia del primer incremento
+
+Las capturas originales y respuestas JSON del motor se guardaron en la carpeta auxiliar junto al repositorio. Los tests end-to-end se pueden repetir con `FLOWLAB_E2E_BASE_URL=http://127.0.0.1:4173 FLOWLAB_EVIDENCE_DIR=/ruta/de/capturas npm run test:e2e`, con la aplicación disponible.
+
+| Evidencia | Archivo en la carpeta auxiliar |
+| --- | --- |
+| Proceso de ejemplo en escritorio, capacidad inicial | `capturas/01-capacidad-base-1440.png` |
+| El mismo modelo con una unidad extra en Consulta | `capturas/02-capacidad-alternativa-1440.png` |
+| Controles y resultados legibles a 1280, 390 y 320 px | `capturas/03-resultados-1280.png`, `03-resultados-390.png` y `03-resultados-320.png` |
+| Solicitudes y respuestas reales de la demo en Docker | `verificaciones/demo-resultados.json` |
+| Análisis estático de SonarQube | `verificaciones/sonarqube.json` |
+
+La evidencia del trabajo de los agentes y la corrección del error de precisión se documentan en el [AI Development Log](../AI_DEVELOPMENT_LOG.md). Para verificar la comparación de skills, usa las [respuestas originales y el evaluador](../evaluations/skill-simulation/PROTOCOL.md).
