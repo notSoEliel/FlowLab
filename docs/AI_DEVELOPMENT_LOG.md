@@ -1,6 +1,7 @@
 # AI Development Log
 
-Eliel García · 1GS242 · 3 de diciembre de 2026  
+Eliel García · 1GS242 · 3 de diciembre de 2026
+
 Pregunta académica: ¿cómo utilizar IA para acelerar el ciclo de desarrollo conservando la calidad del software?
 
 | Etapa | Participación real | Decisión o evidencia |
