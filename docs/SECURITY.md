@@ -1,9 +1,11 @@
 # Seguridad
 
-El entorno de desarrollo y el puerto publicado por Compose se limitan a loopback. El backend vive en una red privada en Compose y el frontend usa rutas relativas. Para una publicación futura se requieren autenticación, cuotas por usuario, límites de concurrencia y tiempos de ejecución fuera del proceso web.
+El puerto de Compose se limita a loopback. PostgreSQL y FastAPI viven detrás del proxy. El script de desarrollo genera la credencial local de base de datos y la conserva fuera de Git en un archivo con permiso de lectura exclusivo. La configuración de GitHub Actions usa una base desechable y permisos de lectura del repositorio.
 
-La API solo acepta configuraciones versionadas con distribuciones conocidas y una cadena de estaciones acotada. Debe rechazar valores no finitos, IDs repetidos, estructuras inesperadas y cargas que excedan sus límites. El servidor no ejecuta texto ingresado como código y no necesita acceder a servicios externos en el incremento inicial.
+Las contraseñas de usuarios se procesan con Argon2id. La aplicación usa una sesión opaca con cookie HttpOnly, SameSite Strict, expiración y revocación al salir. El servidor conserva el resumen del token. Cada escritura privada verifica el origen, y las consultas limitan el acceso a proyectos, escenarios y ejecuciones por propietario y ruta. En HTTPS se configura Secure y el origen canónico. Para hospedar la aplicación para terceros también se requieren cuotas, límites externos y una política de operación para cuentas.
 
-La IA del producto queda para un incremento con salida estructurada, separación de prompts y lógica, límites de longitud, timeout, filtrado de errores y confirmación explícita del modelo. Resultados, nombres y entradas se tratarán como datos. La salida del LLM nunca se interpretará como código o instrucciones de infraestructura.
+El motor acepta configuraciones versionadas con distribuciones conocidas y cadena acotada. La API rechaza valores no finitos, IDs repetidos, formas inválidas y cargas demasiado grandes. No ejecuta código suministrado por usuarios. La simulación manual funciona con la base de datos desactivada.
 
-La CI mantiene permisos de lectura del repositorio. Los secretos y credenciales locales no pertenecen a capturas ni al registro académico.
+La futura IA del producto tendrá salida estructurada, prompts separados, límites de entrada, timeouts, errores públicos controlados y confirmación explícita del modelo. Resultados y nombres entrarán como datos. La salida del LLM no se interpreta como código ni instrucciones de infraestructura.
+
+Los secretos, contraseñas y sesiones no se incluyen en capturas ni en el registro académico.
