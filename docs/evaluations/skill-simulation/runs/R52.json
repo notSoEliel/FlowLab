@@ -1,0 +1,14 @@
+{
+  "C": {
+    "admitted": 5,
+    "completed": 2,
+    "pending": 3,
+    "throughput_per_hour": 24,
+    "mean_wait_minutes": 0,
+    "mean_time_in_system_minutes": 3,
+    "utilization": 0.9,
+    "mean_queue_length": 0.6,
+    "max_queue_length": 1,
+    "review": "En [0, 5), la sexta llegada, en t=5, queda fuera. Las dos primeras entidades completan el servicio sin esperar. Al cierre quedan dos en servicio y una en cola, por lo que 5 = 2 + 3. La cola tiene longitud 1 durante [2, 5), y los servidores acumulan 9 minutos ocupados. El máximo preliminar de 2 puede aparecer durante el procesamiento de los empates, pero ningún estado estable de duración positiva supera 1. Resultado verificado a mano. La comprobación contra una ejecución queda pendiente."
+  }
+}

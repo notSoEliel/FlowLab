@@ -1,0 +1,14 @@
+{
+  "C": {
+    "admitted": 5,
+    "completed": 2,
+    "pending": 3,
+    "throughput_per_hour": 24,
+    "mean_wait_minutes": 0,
+    "mean_time_in_system_minutes": 3,
+    "utilization": 0.9,
+    "mean_queue_length": 0.6,
+    "max_queue_length": 1,
+    "review": "El intervalo [0, 5) excluye la llegada del minuto 5. Las dos primeras llegadas completan el servicio en los minutos 3 y 4, ambas con espera cero. Hay una persona en cola durante [2, 5). El pico preliminar de 2 solo aparece al procesar eventos simultáneos y tiene duración cero."
+  }
+}

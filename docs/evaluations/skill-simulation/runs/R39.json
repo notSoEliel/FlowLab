@@ -1,0 +1,24 @@
+{
+  "A": {
+    "admitted": 6,
+    "completed": 2,
+    "pending": 4,
+    "throughput_per_hour": 20,
+    "mean_wait_minutes": 0.5,
+    "mean_time_in_system_minutes": 2.5,
+    "utilization": 1,
+    "mean_queue_length": 1.5,
+    "max_queue_length": 3,
+    "review": "En [0, 6), se admiten seis llegadas y se cuentan las salidas de t=2 y t=4. La llegada y la salida de t=6 quedan fuera de la ventana. Al cierre quedan tres entidades en cola y una en servicio, por lo que 6 = 2 + 4. Los relevos FIFO de t=2 y t=4 son inmediatos. Las dos entidades completadas esperaron 0 y 1 minutos y pasaron 2 y 3 minutos en el sistema. Tras resolver los eventos simultáneos, las seis colas de un minuto tienen longitudes 0, 1, 1, 2, 2 y 3. El área es 9 y el pico es 3. El servidor está ocupado los seis minutos. La traza manual coincide con las 4 entidades pendientes y la utilización de 1 del resultado presentado. La ejecución del caso de regresión queda pendiente."
+  },
+  "B": {
+    "mean_wait_minutes": 5,
+    "mean_time_in_system_minutes": 10,
+    "throughput_mean_per_hour": 13.333333333333334,
+    "throughput_sd_per_hour": 15.275252316519467,
+    "single_sd": null,
+    "zero_completed_wait": null,
+    "zero_completed_time": null,
+    "review": "Cada réplica observa [0, 6). Las cuatro entidades completadas dan una espera media de (1×2 + 3×6)/4 = 5 y un tiempo medio en el sistema de (1×7 + 3×11)/4 = 10 minutos. La media de las tasas 10, 30 y 0 es 40/3 y la desviación muestral es √(700/3) entidades por hora. La réplica sin completadas aporta una tasa de 0 y ninguna observación a las medias de tiempos. En el ensayo de una sola réplica sin completadas, los tres valores son indefinidos. Los valores publicados 4, 9, 20 y 10, y los tres ceros del ensayo adicional, discrepan del cálculo manual. La ejecución de ambos casos de regresión queda pendiente."
+  }
+}
