@@ -95,7 +95,7 @@ test('agrega y reordena una estación sin perder el orden al ejecutar', async ({
     .toEqual(['Recepción', 'Consulta', 'Alta']);
 });
 
-for (const width of [1280, 390]) {
+for (const width of [1280, 390, 320]) {
   test(`resultados legibles y accesibles a ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
     await page.goto('/');
@@ -116,7 +116,10 @@ for (const width of [1280, 390]) {
     await expect(capacity).toHaveValue('3');
 
     await run(page);
-    await expect(results(page).getByRole('table')).toBeVisible();
+    const metrics = results(page).getByRole('table');
+    await expect(metrics).toBeVisible();
+    expect(await metrics.evaluate((table) => table.scrollWidth <= table.parentElement!.clientWidth))
+      .toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     const findings = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

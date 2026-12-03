@@ -67,7 +67,7 @@ export function Results({ result, status }: ResultsProps) {
           <div className="results__details">
             <section className="results__report" aria-labelledby="station-result-title">
               <h3 id="station-result-title">Carga por estación</h3>
-              <div role="region" aria-labelledby="station-result-title" className="results-table" tabIndex={0}>
+              <div className="results-table">
                 <table>
                   <thead>
                     <tr>

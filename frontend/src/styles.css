@@ -574,7 +574,7 @@ fieldset { margin: 0; padding: 0; min-inline-size: 0; border: 0; }
 }
 .results__report, .results__diagnostic { padding: 0.9rem 1.15rem 1.05rem; }
 .results__diagnostic { border-inline-start: 1px solid var(--frame); background: #fbfcfe; }
-.results-table { overflow: auto; max-inline-size: 100%; margin-block-start: 0.65rem; }
+.results-table { max-inline-size: 100%; margin-block-start: 0.65rem; }
 .results-table table {
   inline-size: 100%;
   border-collapse: collapse;
@@ -657,8 +657,12 @@ fieldset { margin: 0; padding: 0; min-inline-size: 0; border: 0; }
   .diagram__legend-line { inline-size: 11px; margin-inline-start: 0.18rem; }
   .results__report { padding-inline: 0.8rem; }
   .results-table table { font-size: 0.79rem; }
-  .results-table th, .results-table td { min-inline-size: 0; padding-inline: 0.32rem; }
-  .results-table tbody th { max-inline-size: 12ch; overflow-wrap: normal; }
+  .results-table th, .results-table td {
+    min-inline-size: 0;
+    padding-inline: 0.32rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .usage-cell span { min-inline-size: 0; }
   .usage-meter { display: none; }
 }
