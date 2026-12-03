@@ -246,13 +246,14 @@ export function ProjectLibraryPanel({
                   <div className="field">
                     <label htmlFor="resource-name">{dialog.field}</label>
                     <input id="resource-name" name="resource-name" defaultValue={dialog.initial} maxLength={100}
-                      autoFocus required onChange={() => { if (dialogError) setDialogError('') }}
+                      data-initial-focus required onChange={() => { if (dialogError) setDialogError('') }}
                     />
                   </div>
                 ) : <p>{dialog.description}</p>}
                 <p role="alert" className="workspace-alert">{dialogError || library.error}</p>
                 <div className="workspace-dialog__actions">
-                  <button type="button" className="button button--secondary" autoFocus={!('field' in dialog)}
+                  <button type="button" className="button button--secondary"
+                    data-initial-focus={'field' in dialog ? undefined : ''}
                     onClick={(event) => event.currentTarget.closest('dialog')?.close()}
                   >Cancelar</button>
                   <button className={'destructive' in dialog && dialog.destructive ? 'button button--destructive' : 'button button--primary'} type="submit">

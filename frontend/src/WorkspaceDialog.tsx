@@ -16,7 +16,10 @@ export function WorkspaceDialog({
   const titleId = useId()
   useEffect(() => {
     const dialog = element.current
-    if (dialog && !dialog.open) dialog.showModal()
+    if (dialog && !dialog.open) {
+      dialog.showModal()
+      dialog.querySelector<HTMLElement>('[data-initial-focus]')?.focus()
+    }
   }, [])
 
   function close() {
@@ -93,7 +96,7 @@ export function AccountDialog({ onClose, onSignIn }: { onClose: () => void; onSi
           <fieldset disabled={busy} className="workspace-dialog__fields">
             <div className="field">
               <label htmlFor="account-email">Correo electrónico</label>
-              <input id="account-email" name="email" type="email" autoComplete="username" spellCheck={false} maxLength={254} autoFocus required />
+              <input id="account-email" name="email" type="email" autoComplete="username" spellCheck={false} maxLength={254} data-initial-focus required />
             </div>
             <div className="field">
               <label htmlFor={passwordId}>Contraseña</label>
