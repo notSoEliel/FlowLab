@@ -1,13 +1,19 @@
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError, ProgrammingError, TimeoutError
 
+from flowlab.auth import router as auth_router
 from flowlab.contracts import MAX_VISITS, SimulationConfig, SimulationResult
+from flowlab.database import DATABASE_UNAVAILABLE
+from flowlab.projects import router as projects_router
 from flowlab.request_limits import RequestBodyLimit
 from flowlab.simulation import simulate
 
-app = FastAPI(title="FlowLab API", version="0.1.0")
+app = FastAPI(title="FlowLab API", version="0.2.0")
 app.add_middleware(RequestBodyLimit)
+app.include_router(auth_router)
+app.include_router(projects_router)
 
 VALIDATION_MESSAGES = {
     "duplicate_station_id": "Cada estación debe tener un identificador único.",
@@ -18,6 +24,19 @@ VALIDATION_MESSAGES = {
     "union_tag_invalid": "Selecciona una distribución conocida.",
     "union_tag_not_found": "Indica el tipo de distribución.",
 }
+
+
+@app.exception_handler(OperationalError)
+@app.exception_handler(TimeoutError)
+async def report_unavailable_database(_: Request, __: Exception) -> JSONResponse:
+    return JSONResponse(status_code=503, content={"detail": DATABASE_UNAVAILABLE})
+
+
+@app.exception_handler(ProgrammingError)
+async def report_missing_database_schema(_: Request, exc: ProgrammingError) -> JSONResponse:
+    if getattr(exc.orig, "sqlstate", None) == "42P01":
+        return JSONResponse(status_code=503, content={"detail": DATABASE_UNAVAILABLE})
+    raise exc
 
 
 @app.exception_handler(RequestValidationError)

@@ -1,9 +1,40 @@
 name: flowlab
+
+x-backend: &backend
+  image: flowlab-backend:local
+  build:
+    context: ./backend
+    dockerfile: ../infrastructure/backend.Dockerfile
+  environment:
+    FLOWLAB_DATABASE_URL: postgresql+psycopg://flowlab:${FLOWLAB_DB_PASSWORD:?Ejecuta bash scripts/dev-up.sh para preparar PostgreSQL}@db:5432/flowlab
+    FLOWLAB_COOKIE_SECURE: ${FLOWLAB_COOKIE_SECURE:-false}
+    FLOWLAB_PUBLIC_ORIGIN: ${FLOWLAB_PUBLIC_ORIGIN:-}
+
 services:
+  db:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_DB: flowlab
+      POSTGRES_USER: flowlab
+      POSTGRES_PASSWORD: ${FLOWLAB_DB_PASSWORD:?Ejecuta bash scripts/dev-up.sh para preparar PostgreSQL}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -U, flowlab, -d, flowlab]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  migrate:
+    <<: *backend
+    command: [alembic, upgrade, head]
+    depends_on:
+      db:
+        condition: service_healthy
   backend:
-    build:
-      context: ./backend
-      dockerfile: ../infrastructure/backend.Dockerfile
+    <<: *backend
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3).close()"]
       interval: 5s
@@ -19,3 +50,10 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:${FLOWLAB_PORT:-4173}:8080"
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8080/api/health]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+volumes:
+  postgres_data:

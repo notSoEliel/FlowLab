@@ -7,6 +7,8 @@ ENV UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy PYTHONUNBUFFERED=1 PATH="/opt/fl
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
 COPY flowlab/ ./flowlab/
+COPY alembic.ini ./
+COPY migrations/ ./migrations/
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin flowlab
 USER flowlab
 EXPOSE 8000
