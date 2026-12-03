@@ -61,3 +61,9 @@ Proyecto y escenario devuelven `id`, `name`, `created_at` y `updated_at`. Un esc
 Cambiar la configuración crea una versión inmutable. Para detectar una edición concurrente, se puede enviar `X-FlowLab-Scenario-Version` en PATCH del escenario o POST de su ejecución. Un conflicto devuelve 409 y permite recargar el escenario. La ejecución contiene `id`, `created_at`, `engine_version`, `scenario_version_id`, `seed`, `summary`, `config` y `result`. Los resúmenes omiten los dos últimos campos.
 
 Las rutas privadas devuelven 401 sin sesión válida y 404 para recursos ausentes, ajenos o bajo un proyecto/escenario diferente. Si el entorno manual se ejecuta sin base de datos, las rutas de cuenta y persistencia devuelven 503; el contrato de la simulación manual sigue disponible.
+
+## Comparación de ejecuciones
+
+- `GET /api/projects/{id}/runs` devuelve hasta 100 ejecuciones del proyecto. `?before=<id>` continúa por debajo de la última ejecución visible, con desempate por ID. Los elementos contienen `id`, `scenario_id`, `scenario_name`, `scenario_version_id`, `created_at`, `engine_version`, `seed`, `horizon_minutes`, `replications` y `throughput_per_hour`.
+- `POST /api/projects/{id}/comparisons` acepta `baseline_run_id` y `alternative_run_id`. Con dos ejecuciones válidas devuelve 200 con metadatos, semillas, desviaciones muestrales, indicadores, estaciones e intervalo cuando corresponda. El cambio siempre es alternativa menos base. Los valores desconocidos se representan como `null`.
+- La selección repetida devuelve 422. Se devuelve 404 si alguna ejecución no está en el proyecto del usuario. Se devuelve 409 si las ejecuciones guardadas contienen metadatos inconsistentes. La comparación lee las instantáneas persistidas y no vuelve a simular.

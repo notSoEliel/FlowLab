@@ -146,3 +146,58 @@ async def test_concurrent_scenario_updates_preserve_single_new_revision(account,
         assert sorted(response.status_code for response in updates) == [200, 409]
         committed = next(response.json() for response in updates if response.status_code == 200)
         assert (await client.get(path)).json() == committed
+
+
+@pytest.mark.anyio
+async def test_compare_saved_versions_and_scope_cursor_to_project(account, linear_config):
+    async with client_for() as client:
+        signup = await client.post("/api/auth/register", json=account, headers=ORIGIN)
+        assert signup.status_code == 201
+        project = await client.post("/api/projects", json={"name": "Comparación"}, headers=ORIGIN)
+        assert project.status_code == 201
+        project_url = f"/api/projects/{project.json()['id']}"
+        linear_config["seed"] = 2**32 - 1
+        scenario = await client.post(
+            f"{project_url}/scenarios",
+            json={"name": "Escenario", "config": linear_config},
+            headers=ORIGIN,
+        )
+        assert scenario.status_code == 201
+        scenario_url = f"{project_url}/scenarios/{scenario.json()['id']}"
+        original = await client.post(f"{scenario_url}/runs", headers=ORIGIN)
+        assert original.status_code == 201
+
+        linear_config["stations"][0]["service"]["minutes"] = 1
+        updated = await client.patch(scenario_url, json={"config": linear_config}, headers=ORIGIN)
+        assert updated.status_code == 200
+        latest = await client.post(f"{scenario_url}/runs", headers=ORIGIN)
+        assert latest.status_code == 201
+        first, second = original.json(), latest.json()
+
+        listed = await client.get(f"{project_url}/runs")
+        assert listed.status_code == 200
+        assert [row["id"] for row in listed.json()] == [second["id"], first["id"]]
+        assert all(row["seed"] == 2**32 - 1 for row in listed.json())
+        earlier = await client.get(f"{project_url}/runs", params={"before": second["id"]})
+        assert earlier.status_code == 200
+        assert [row["id"] for row in earlier.json()] == [first["id"]]
+
+        payload = {"baseline_run_id": first["id"], "alternative_run_id": second["id"]}
+        compared = await client.post(f"{project_url}/comparisons", json=payload, headers=ORIGIN)
+        assert compared.status_code == 200
+        body = compared.json()
+        assert body["uncertainty"]["reason"] == "few_replications"
+        assert body["baseline"]["scenario_version_id"] != body["alternative"]["scenario_version_id"]
+        assert next(row for row in body["metrics"] if row["key"] == "completed")["delta"] == 1
+        payload["alternative_run_id"] = first["id"]
+        duplicate = await client.post(f"{project_url}/comparisons", json=payload, headers=ORIGIN)
+        assert duplicate.status_code == 422
+
+        other = await client.post("/api/projects", json={"name": "Otro proyecto"}, headers=ORIGIN)
+        assert other.status_code == 201
+        other_url = f"/api/projects/{other.json()['id']}"
+        cursor = await client.get(f"{other_url}/runs", params={"before": first["id"]})
+        assert cursor.status_code == 404
+        payload["alternative_run_id"] = second["id"]
+        wrong_project = await client.post(f"{other_url}/comparisons", json=payload, headers=ORIGIN)
+        assert wrong_project.status_code == 404
