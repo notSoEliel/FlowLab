@@ -11,6 +11,20 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      db:
+        image: postgres:17.12-alpine
+        env:
+          POSTGRES_DB: flowlab_test
+          POSTGRES_USER: flowlab_test
+          POSTGRES_PASSWORD: flowlab_ci_postgres
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U flowlab_test -d flowlab_test"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -27,6 +41,11 @@ jobs:
         with:
           version: 0.11.6
           enable-cache: true
+      - name: Conexión a PostgreSQL de pruebas
+        env:
+          FLOWLAB_CI_DB_PORT: ${{ job.services.db.ports['5432'] }}
+        run: |
+          printf 'FLOWLAB_TEST_DATABASE_URL=postgresql+psycopg://flowlab_test:flowlab_ci_postgres@127.0.0.1:%s/flowlab_test\n' "$FLOWLAB_CI_DB_PORT" >> "$GITHUB_ENV"
       - name: Backend
         working-directory: backend
         run: |
@@ -44,7 +63,11 @@ jobs:
           npm run build
           npm audit --audit-level=moderate
       - name: Navegador y contrato integrado
+        env:
+          FLOWLAB_REQUIRE_PERSISTENCE: "1"
         run: |
+          export FLOWLAB_DATABASE_URL="$FLOWLAB_TEST_DATABASE_URL"
+          (cd backend && uv run --locked alembic upgrade head)
           npm ci
           npm audit --audit-level=moderate
           npx playwright install --with-deps chromium

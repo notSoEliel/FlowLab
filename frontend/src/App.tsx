@@ -1,14 +1,21 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   ArrowDown, ArrowUp, ChevronDown, CircleAlert, FlaskConical, GitFork, Pencil, Play, RotateCcw, Settings2, Trash2,
 } from 'lucide-react'
 import { DistributionFields, NumberField } from './fields'
 import { ProcessDiagram } from './ProcessDiagram'
+import { formatRunDate, ProjectLibraryPanel } from './ProjectLibrary'
 import { Results } from './Results'
 import type { RunStatus } from './Results'
-import { exampleModel, limits, moveStation, runSimulation, toSimulationRequest } from './simulation'
+import {
+  exampleModel, fromSimulationRequest, limits, matchesSavedModel, moveStation, runSimulation, toSimulationRequest,
+} from './simulation'
 import type { ModelDraft, SimulationResult, StationDraft } from './simulation'
+import { useProjectLibrary } from './useProjectLibrary'
+import { AccountDialog } from './WorkspaceDialog'
+import { workspaceApi } from './workspaceApi'
+import type { Account, RunDetail, Scenario } from './workspaceApi'
 
 function StationInspector({
   stations,
@@ -170,14 +177,84 @@ export function App() {
   const [selectedId, setSelectedId] = useState('recepcion')
   const [status, setStatus] = useState<RunStatus>('ready')
   const [result, setResult] = useState<SimulationResult | null>(null)
+  const [resultContext, setResultContext] = useState('')
   const [error, setError] = useState('')
   const [announcement, setAnnouncement] = useState('')
+  const [user, setUser] = useState<Account | null>(null)
+  const [accountDialogOpen, setAccountDialogOpen] = useState(false)
+  const sessionRequest = useRef<AbortController | null>(null)
   const nextStation = useRef(1)
   const running = status === 'running'
+
+  function loadDraft(next: ModelDraft) {
+    setDraft(next)
+    setSelectedId(next.stations[0]?.id ?? '')
+    setResult(null)
+    setResultContext('')
+    setError('')
+    setStatus('ready')
+  }
+
+  function loadScenario(scenario: Scenario) {
+    loadDraft(fromSimulationRequest(scenario.name, scenario.config))
+  }
+
+  function showSavedRun(run: RunDetail, historical: boolean) {
+    setError('')
+    setResult(run.result)
+    setResultContext(historical ? `Historial · ${formatRunDate(run.created_at)}` : 'Ejecución guardada')
+    setStatus('complete')
+    setAnnouncement('Resultado del escenario guardado disponible.')
+  }
+
+  const library = useProjectLibrary({
+    clearDraft: () => loadDraft(exampleModel()),
+    loadScenario,
+    showRun: showSavedRun,
+    expireSession: () => {
+      setUser(null)
+      loadDraft(exampleModel())
+      setAnnouncement('Sesión cerrada.')
+    },
+  })
+  const { receiveProjects, reportError } = library
+
+  useEffect(() => {
+    const controller = new AbortController()
+    sessionRequest.current = controller
+    async function restoreSession() {
+      const { user: currentUser } = await workspaceApi.session(controller.signal)
+      if (!currentUser || controller.signal.aborted) return
+      setUser(currentUser)
+      try {
+        const projects = await workspaceApi.listProjects(controller.signal)
+        if (!controller.signal.aborted) receiveProjects(projects)
+      } catch (problem) {
+        if (!controller.signal.aborted) {
+          reportError(problem instanceof Error ? problem.message : 'No se pudieron cargar los proyectos.')
+        }
+      }
+    }
+    void restoreSession().catch(() => {
+      // A local instance without storage can still run the manual simulator.
+    })
+    return () => controller.abort()
+  }, [receiveProjects, reportError])
+
+  const busy = running || Boolean(library.pending)
+  const editingScenario = Boolean(library.scenario &&
+    !matchesSavedModel(draft, library.scenario.name, library.scenario.config))
+
+  function signIn(account: Account) {
+    sessionRequest.current?.abort()
+    setUser(account)
+    void library.listProjects()
+  }
 
   function updateDraft(values: Partial<ModelDraft>) {
     setDraft((current) => ({ ...current, ...values }))
     setResult(null)
+    setResultContext('')
     setError('')
     setAnnouncement('')
     if (status === 'complete') setStatus('stale')
@@ -190,7 +267,10 @@ export function App() {
 
   function addStation() {
     if (draft.stations.length >= limits.stations) return
-    const id = `estacion-${nextStation.current++}`
+    let id: string
+    do {
+      id = `estacion-${nextStation.current++}`
+    } while (draft.stations.some((station) => station.id === id))
     updateDraft({
       stations: [
         ...draft.stations,
@@ -218,20 +298,17 @@ export function App() {
   }
 
   function loadExample() {
-    setDraft(exampleModel())
-    setSelectedId('recepcion')
-    setResult(null)
-    setError('')
-    setStatus('ready')
+    loadDraft(exampleModel())
     setAnnouncement('Ejemplo de atención ambulatoria cargado.')
   }
 
   async function simulate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (running) return
+    if (busy) return
     setError('')
     setAnnouncement('')
     setResult(null)
+    setResultContext('')
     try {
       const request = toSimulationRequest(draft)
       setStatus('running')
@@ -258,13 +335,30 @@ export function App() {
             <a href="#modelo">Modelo</a>
             <a href="#resultados">Resultados</a>
           </nav>
-          <span className="topbar__caption">Simulación de eventos discretos</span>
+          {user ? (
+            <a href="#proyectos" className="topbar__account">Proyectos</a>
+          ) : (
+            <button type="button" className="topbar__account" onClick={() => setAccountDialogOpen(true)}>
+              Iniciar sesión
+            </button>
+          )}
         </div>
       </header>
       <main className="workspace" id="modelo" tabIndex={-1}>
         <h1 className="sr-only">Editor de simulación</h1>
+        {user ? (
+          <ProjectLibraryPanel
+            user={user}
+            library={library}
+            editing={editingScenario}
+            disabled={busy}
+            configured={() => toSimulationRequest(draft)}
+            draftName={draft.name}
+            renameDraft={(name) => setDraft((current) => ({ ...current, name }))}
+          />
+        ) : null}
         <form onSubmit={simulate} noValidate>
-          <fieldset disabled={running} className="workspace__controls">
+          <fieldset disabled={busy} className="workspace__controls">
             <header className="workspace-heading">
               <div className="workspace-heading__project">
                 <label htmlFor="model-name">Nombre del proceso</label>
@@ -312,8 +406,9 @@ export function App() {
           </fieldset>
         </form>
         <div className="sr-only" role="status">{announcement}</div>
-        <Results result={result} status={status} />
+        <Results result={result} status={status} context={resultContext} />
       </main>
+      {accountDialogOpen ? <AccountDialog onClose={() => setAccountDialogOpen(false)} onSignIn={signIn} /> : null}
     </>
   )
 }

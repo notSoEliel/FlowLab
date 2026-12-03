@@ -6,4 +6,5 @@
 | FL-03 | Motor y panel de resultados | Casos analíticos, comparación respuesta ↔ navegador y ejecución sin completadas |
 | FL-04 | Estado de la ejecución | Prueba de integración de validación y estado recuperable |
 | FL-09 | Estilos, canvas y controles | Pantallas a 1280, 1440 y 390 px, controles por teclado y axe |
-| FL-05 a FL-08 | Persistencia, escenarios e IA | Vinculación pendiente de implementación |
+| FL-05 | Cuenta, proyectos, escenarios e historial | `test_storage.py`, `projects.spec.ts`, migración de PostgreSQL y verificación del historial tras reiniciar los servicios |
+| FL-06 a FL-08 | Comparación e IA | Vinculación pendiente de implementación |

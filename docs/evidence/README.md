@@ -11,3 +11,7 @@ Las capturas originales y respuestas JSON del motor se guardaron en la carpeta a
 | Análisis estático de SonarQube | `verificaciones/sonarqube.json` |
 
 La evidencia del trabajo de los agentes y la corrección del error de precisión se documentan en el [AI Development Log](../AI_DEVELOPMENT_LOG.md). Para verificar la comparación de skills, usa las [respuestas originales y el evaluador](../evaluations/skill-simulation/PROTOCOL.md).
+
+## Incremento 2
+
+Los resultados en Docker se comprobaron con una instancia PostgreSQL desechable. En la carpeta auxiliar, `capturas/persistencia/04-proyecto-y-ejecuciones-1440.png` muestra las versiones ejecutadas y `capturas/persistencia/05-proyecto-390.png` el espacio de trabajo en móvil. `verificaciones/persistencia-reinicio.json` conserva la respuesta de una ejecución recuperada después de reiniciar los servicios. `verificaciones/persistencia-sonarqube.json` y `verificaciones/persistencia-coverage.xml` contienen el análisis estático y la cobertura observada.

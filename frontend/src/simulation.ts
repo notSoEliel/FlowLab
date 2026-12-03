@@ -230,3 +230,41 @@ export async function runSimulation(request: SimulationRequest): Promise<Simulat
     clearTimeout(timeout)
   }
 }
+
+function draftDistribution(value: Distribution): DraftDistribution {
+  return {
+    kind: value.kind,
+    time: String(value.kind === 'constant' ? value.minutes : value.mean_minutes),
+  }
+}
+
+export function fromSimulationRequest(name: string, config: SimulationRequest): ModelDraft {
+  const { arrivals } = config
+  return {
+    name,
+    horizon: String(config.horizon_minutes),
+    seed: String(config.seed),
+    replications: String(config.replications),
+    arrivals: {
+      enabled: arrivals.interval !== null,
+      interval: arrivals.interval ? draftDistribution(arrivals.interval) : { kind: 'constant', time: '6' },
+      limit: String(arrivals.limit),
+    },
+    stations: config.stations.map((station) => ({
+      id: station.id,
+      name: station.name,
+      capacity: String(station.capacity),
+      service: draftDistribution(station.service),
+    })),
+  }
+}
+
+export function matchesSavedModel(draft: ModelDraft, name: string, config: SimulationRequest): boolean {
+  if (draft.name.trim() !== name) return false
+  try {
+    return JSON.stringify(toSimulationRequest(draft)) ===
+      JSON.stringify(toSimulationRequest(fromSimulationRequest(name, config)))
+  } catch {
+    return false
+  }
+}

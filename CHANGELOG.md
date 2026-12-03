@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.2.0 · 3 de diciembre de 2026
+
+- Cuentas locales con sesiones revocables y proyectos privados en PostgreSQL.
+- Escenarios guardados, versiones inmutables e historial recuperable.
+- Protección contra sobrescritura concurrente y separación de recursos por propietario.
+- Arranque en Compose con migraciones Alembic y base desechable para CI.
+
 ## 0.1.0 · 3 de diciembre de 2026
 
 - Editor visual de procesos lineales en español con parámetros de estaciones, llegadas y replicaciones.
