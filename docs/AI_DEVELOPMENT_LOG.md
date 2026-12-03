@@ -1,0 +1,20 @@
+# AI Development Log
+
+Eliel García · 1GS242 · 3 de diciembre de 2026  
+Pregunta académica: ¿cómo utilizar IA para acelerar el ciclo de desarrollo conservando la calidad del software?
+
+| Etapa | Participación real | Decisión o evidencia |
+| --- | --- | --- |
+| Requisitos | Agente principal, a partir del enunciado y la propuesta de Eliel | Transformó el alcance aprobado en criterios verificables FL-01 a FL-09. El corte de la primera sesión se fijó en un flujo manual de extremo a extremo. |
+| Diseño | Agente de frontend | Contrastó dos composiciones de herramienta profesional. Aplicó Anthropic frontend-design y Chrome Modern Web Guidance. Ver [DESIGN.md](../DESIGN.md). |
+| Arquitectura | Agente principal y agente de simulación | Mantuvieron el backend modular y el contrato lineal, y fijaron límites, métricas y reproducibilidad. |
+| Implementación | Agentes de simulación y frontend | Implementaron motor y editor en directorios separados. El agente principal construyó la integración entre ambos. |
+| Pruebas y revisión | Revisor independiente y agente principal | El revisor detectó que la suma binaria de diez intervalos de 0,1 min admitía eventos en el corte. Se aplicó reloj decimal y se agregaron regresiones. El revisor contrastó 160 combinaciones contra un cálculo independiente de disponibilidad de servidores sin encontrar discrepancias tras la corrección. |
+| Seguridad | Agente de simulación, revisor independiente y agente principal | Se añadieron validación estricta, presupuesto de simulación, límite de 64 KiB, mensajes públicos de error y auditoría de dependencias. |
+| Integración | Agente principal | Configuró un flujo local navegador → API → SimPy → indicadores. Se comprobó cambiar la capacidad de Consulta y simular de nuevo con los mismos parámetros. |
+| Diseño de skills | Agente de skills | Creó `flowlab-simulation-review` y validó su estructura con Skill Creator nativo. Cuatro sesiones resolvieron pares de casos con y sin la skill. El evaluador cualitativo desconocía las condiciones. [Evidencia del ensayo](evaluations/skill-simulation/PROTOCOL.md). |
+| Documentación | Agente principal | Conservó el outcome y el diagrama originales, documentó el contrato nuevo y registró los resultados y pendientes. |
+
+La segunda simulación de la demo cambió un solo parámetro: de uno a dos recursos en Consulta. En el ejemplo sintético y determinista, las entidades completadas pasaron de 14 a 18, las pendientes de 6 a 2 y la espera promedio de 13 a 0 min. Es una observación del modelo configurado para 120 minutos, sin inferencia sobre una clínica real.
+
+La evaluación de la skill empató en la puntuación numérica. Con la guía, los revisores hicieron más explícita la conciliación de entidades y la naturaleza manual de los resultados. El experimento no mide tiempo de desarrollo humano ni demuestra una mejora general de productividad.

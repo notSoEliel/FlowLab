@@ -4,7 +4,7 @@
 
 Las estaciones forman una cadena lineal. Cada entidad admitida solicita un servidor de cada estación en orden. Si todos están ocupados, espera en una cola FIFO. El recurso se libera al terminar el servicio y la entidad pasa de inmediato a la estación siguiente. Las colas tienen capacidad ilimitada en el modelo y el número de llegadas está acotado por solicitud.
 
-Cada réplica empieza vacía en el minuto cero. La primera llegada ocurre en cero con llegadas habilitadas y límite positivo. El intervalo posterior y los servicios pueden ser constantes o exponenciales. El intervalo de observación es `[0, H)`. Un evento de llegada o finalización en el minuto exacto de corte queda fuera de la réplica. Al terminar, las entidades admitidas que siguen en cola o en servicio quedan pendientes. Se preserva la identidad admitidas = completadas + pendientes.
+Cada réplica empieza vacía en el minuto cero. La primera llegada ocurre en cero con llegadas habilitadas y límite positivo. El intervalo posterior y los servicios pueden ser constantes o exponenciales. El intervalo de observación es `[0, H)`. Un evento de llegada o finalización en el minuto exacto de corte queda fuera de la réplica. El reloj acumula tiempos decimales para excluir correctamente los empates con el corte (por ejemplo, diez intervalos de 0,1 min). Al terminar, las entidades admitidas que siguen en cola o en servicio quedan pendientes. Se preserva la identidad admitidas = completadas + pendientes.
 
 ## Indicadores
 

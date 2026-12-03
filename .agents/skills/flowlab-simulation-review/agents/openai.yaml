@@ -1,0 +1,4 @@
+interface:
+  display_name: "FlowLab Simulation Review"
+  short_description: "Revisa métricas, horizonte y reproducibilidad"
+  default_prompt: "Revisa el modelo y las métricas de simulación de FlowLab con un caso verificable."

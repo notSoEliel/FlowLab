@@ -1,0 +1,24 @@
+{
+  "A": {
+    "admitted": 6,
+    "completed": 2,
+    "pending": 4,
+    "throughput_per_hour": 20,
+    "mean_wait_minutes": 0.5,
+    "mean_time_in_system_minutes": 2.5,
+    "utilization": 1,
+    "mean_queue_length": 1.5,
+    "max_queue_length": 3,
+    "review": "En [0, 6) se admiten las llegadas de t=0 a t=5 y terminan los servicios de t=2 y t=4. Esas dos entidades esperaron 0 y 1 minutos y pasaron 2 y 3 minutos en el sistema. El servidor está ocupado los 6 minutos. Las longitudes estables de cola por minuto son 0, 1, 1, 2, 2 y 3, con media 9/6 y máximo 3."
+  },
+  "B": {
+    "mean_wait_minutes": 5,
+    "mean_time_in_system_minutes": 10,
+    "throughput_mean_per_hour": 13.333333333333334,
+    "throughput_sd_per_hour": 15.275252316519467,
+    "single_sd": null,
+    "zero_completed_wait": null,
+    "zero_completed_time": null,
+    "review": "Las cuatro entidades completadas dan medias ponderadas de (1×2 + 3×6)/4 y (1×7 + 3×11)/4. Las tres tasas, incluida la tasa cero, dan una media de 40/3 y una desviación muestral de √(700/3). La desviación muestral requiere al menos dos réplicas y cada media de tiempos requiere al menos una entidad completada."
+  }
+}

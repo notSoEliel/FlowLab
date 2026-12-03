@@ -1,0 +1,319 @@
+import { useRef, useState } from 'react'
+import type { FormEvent } from 'react'
+import {
+  ArrowDown, ArrowUp, ChevronDown, CircleAlert, FlaskConical, GitFork, Pencil, Play, RotateCcw, Settings2, Trash2,
+} from 'lucide-react'
+import { DistributionFields, NumberField } from './fields'
+import { ProcessDiagram } from './ProcessDiagram'
+import { Results } from './Results'
+import type { RunStatus } from './Results'
+import { exampleModel, limits, moveStation, runSimulation, toSimulationRequest } from './simulation'
+import type { ModelDraft, SimulationResult, StationDraft } from './simulation'
+
+function StationInspector({
+  stations,
+  selectedId,
+  select,
+  update,
+  move,
+  remove,
+}: {
+  stations: StationDraft[]
+  selectedId: string
+  select: (id: string) => void
+  update: (station: StationDraft) => void
+  move: (id: string, step: -1 | 1) => void
+  remove: (id: string) => void
+}) {
+  const selectRef = useRef<HTMLSelectElement>(null)
+  const index = stations.findIndex((station) => station.id === selectedId)
+  const station = stations[index]
+  if (!station) return null
+
+  return (
+    <section className="inspector frame" aria-labelledby="inspector-title">
+      <header className="inspector__header">
+        <div className="section-icon"><Settings2 size={18} aria-hidden="true" /></div>
+        <div>
+          <h2 id="inspector-title">Propiedades</h2>
+          <p>Estación {index + 1} de {stations.length}</p>
+        </div>
+      </header>
+      <div className="inspector__fields">
+        <div className="field">
+          <label htmlFor="active-station">Estación activa</label>
+          <select id="active-station" ref={selectRef} value={selectedId} onChange={(event) => select(event.target.value)}>
+            {stations.map((item, position) => (
+              <option key={item.id} value={item.id}>
+                {position + 1}. {item.name.trim() || 'Sin nombre'}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="station-name">Nombre de la estación</label>
+          <input
+            id="station-name"
+            value={station.name}
+            maxLength={80}
+            required
+            onChange={(event) => update({ ...station, name: event.target.value })}
+          />
+        </div>
+        <NumberField
+          key={`capacity-${station.id}`}
+          label="Capacidad"
+          unit="recursos"
+          value={station.capacity}
+          onChange={(capacity) => update({ ...station, capacity })}
+          min={1}
+          max={limits.capacity}
+        />
+        <DistributionFields
+          key={`service-${station.id}`}
+          label="Distribución de servicio"
+          durationLabel="Tiempo de servicio"
+          value={station.service}
+          onChange={(service) => update({ ...station, service })}
+        />
+      </div>
+      <div className="inspector__footer">
+        <button type="button" className="button button--icon" aria-label="Mover estación antes" title="Mover antes" disabled={index === 0} onClick={() => move(station.id, -1)}>
+          <ArrowUp size={17} aria-hidden="true" />
+        </button>
+        <button type="button" className="button button--icon" aria-label="Mover estación después" title="Mover después" disabled={index === stations.length - 1} onClick={() => move(station.id, 1)}>
+          <ArrowDown size={17} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="button button--remove"
+          disabled={stations.length <= 1}
+          onClick={() => {
+            remove(station.id)
+            selectRef.current?.focus()
+          }}
+        >
+          <Trash2 size={15} aria-hidden="true" /> Quitar estación
+        </button>
+      </div>
+    </section>
+  )
+}
+
+function SimulationParameters({ draft, update }: { draft: ModelDraft; update: (values: Partial<ModelDraft>) => void }) {
+  const arrivals = draft.arrivals
+  return (
+    <details className="run-config frame">
+      <summary>
+        <span className="section-icon"><FlaskConical size={17} aria-hidden="true" /></span>
+        <span><strong>Parámetros de simulación</strong><small>Horizonte, llegadas y réplicas</small></span>
+        <ChevronDown size={19} aria-hidden="true" className="run-config__chevron" />
+      </summary>
+      <div className="run-config__content">
+        <fieldset>
+          <legend>Ejecución</legend>
+          <div className="run-config__fields">
+            <NumberField
+              label="Horizonte (min)"
+              unit="min"
+              value={draft.horizon}
+              onChange={(horizon) => update({ horizon })}
+              min={limits.durationMin}
+              max={limits.durationMax}
+              step="any"
+            />
+            <NumberField label="Semilla" value={draft.seed} onChange={(seed) => update({ seed })} min={0} max={limits.seed} />
+            <NumberField
+              label="Réplicas"
+              value={draft.replications}
+              onChange={(replications) => update({ replications })}
+              min={1}
+              max={limits.replications}
+            />
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Llegadas</legend>
+          <label className="checkbox">
+            <input
+              type="checkbox"
+              checked={arrivals.enabled}
+              onChange={(event) => update({ arrivals: { ...arrivals, enabled: event.target.checked } })}
+            />
+            Generar llegadas
+          </label>
+          {arrivals.enabled ? (
+            <div className="run-config__fields">
+              <DistributionFields
+                label="Distribución de llegadas"
+                durationLabel="Intervalo de llegada"
+                value={arrivals.interval}
+                onChange={(interval) => update({ arrivals: { ...arrivals, interval } })}
+              />
+              <NumberField
+                label="Límite de llegadas"
+                value={arrivals.limit}
+                onChange={(limit) => update({ arrivals: { ...arrivals, limit } })}
+                min={0}
+                max={limits.arrivalLimit}
+              />
+            </div>
+          ) : null}
+        </fieldset>
+      </div>
+    </details>
+  )
+}
+
+export function App() {
+  const [draft, setDraft] = useState(exampleModel)
+  const [selectedId, setSelectedId] = useState('recepcion')
+  const [status, setStatus] = useState<RunStatus>('ready')
+  const [result, setResult] = useState<SimulationResult | null>(null)
+  const [error, setError] = useState('')
+  const [announcement, setAnnouncement] = useState('')
+  const nextStation = useRef(1)
+  const running = status === 'running'
+
+  function updateDraft(values: Partial<ModelDraft>) {
+    setDraft((current) => ({ ...current, ...values }))
+    setResult(null)
+    setError('')
+    setAnnouncement('')
+    if (status === 'complete') setStatus('stale')
+    if (status === 'failed') setStatus('ready')
+  }
+
+  function replaceStation(updated: StationDraft) {
+    updateDraft({ stations: draft.stations.map((station) => station.id === updated.id ? updated : station) })
+  }
+
+  function addStation() {
+    if (draft.stations.length >= limits.stations) return
+    const id = `estacion-${nextStation.current++}`
+    updateDraft({
+      stations: [
+        ...draft.stations,
+        { id, name: `Estación ${draft.stations.length + 1}`, capacity: '1', service: { kind: 'constant', time: '5' } },
+      ],
+    })
+    setSelectedId(id)
+    setAnnouncement('Estación agregada al final del proceso.')
+  }
+
+  function reorderStation(id: string, step: -1 | 1) {
+    updateDraft({ stations: moveStation(draft.stations, id, step) })
+    setAnnouncement('Se actualizó el orden de las estaciones.')
+  }
+
+  function removeStation(id: string) {
+    if (draft.stations.length <= 1) return
+    const index = draft.stations.findIndex((station) => station.id === id)
+    const stations = draft.stations.filter((station) => station.id !== id)
+    const next = stations[Math.min(index, stations.length - 1)]
+    if (!next) return
+    updateDraft({ stations })
+    setSelectedId(next.id)
+    setAnnouncement('Estación quitada del proceso.')
+  }
+
+  function loadExample() {
+    setDraft(exampleModel())
+    setSelectedId('recepcion')
+    setResult(null)
+    setError('')
+    setStatus('ready')
+    setAnnouncement('Ejemplo de atención ambulatoria cargado.')
+  }
+
+  async function simulate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (running) return
+    setError('')
+    setAnnouncement('')
+    setResult(null)
+    try {
+      const request = toSimulationRequest(draft)
+      setStatus('running')
+      const outcome = await runSimulation(request)
+      setResult(outcome)
+      setStatus('complete')
+      setAnnouncement('Simulación completada. Ya puedes revisar los resultados.')
+    } catch (problem) {
+      setStatus('failed')
+      setError(problem instanceof Error ? problem.message : 'No se pudo completar la simulación. Inténtalo de nuevo.')
+    }
+  }
+
+  return (
+    <>
+      <a href="#modelo" className="skip-link">Saltar al modelo</a>
+      <header className="topbar">
+        <div className="topbar__inner">
+          <div className="wordmark">
+            <span className="wordmark__icon"><GitFork size={21} aria-hidden="true" /></span>
+            <span>FlowLab</span>
+          </div>
+          <nav aria-label="Secciones de la simulación" className="topbar__nav">
+            <a href="#modelo">Modelo</a>
+            <a href="#resultados">Resultados</a>
+          </nav>
+          <span className="topbar__caption">Simulación de eventos discretos</span>
+        </div>
+      </header>
+      <main className="workspace" id="modelo" tabIndex={-1}>
+        <h1 className="sr-only">Editor de simulación</h1>
+        <form onSubmit={simulate} noValidate>
+          <fieldset disabled={running} className="workspace__controls">
+            <header className="workspace-heading">
+              <div className="workspace-heading__project">
+                <label htmlFor="model-name">Nombre del proceso</label>
+                <div className="editable-title">
+                  <input
+                    id="model-name"
+                    value={draft.name}
+                    maxLength={100}
+                    onChange={(event) => updateDraft({ name: event.target.value })}
+                    required
+                  />
+                  <Pencil size={16} aria-hidden="true" />
+                </div>
+              </div>
+              <div className="workspace-heading__actions">
+                <button type="button" className="button button--secondary" onClick={loadExample}>
+                  <RotateCcw size={16} aria-hidden="true" /> Cargar ejemplo
+                </button>
+                <button type="submit" className="button button--primary">
+                  <Play size={16} aria-hidden="true" fill="currentColor" /> {running ? 'Simulando…' : 'Ejecutar simulación'}
+                </button>
+              </div>
+            </header>
+            {error ? (
+              <p className="run-error" role="alert"><CircleAlert size={18} aria-hidden="true" />{error}</p>
+            ) : null}
+            <div className="model-grid">
+              <ProcessDiagram
+                stations={draft.stations}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
+                onAdd={addStation}
+                atCapacity={draft.stations.length >= limits.stations}
+              />
+              <StationInspector
+                stations={draft.stations}
+                selectedId={selectedId}
+                select={setSelectedId}
+                update={replaceStation}
+                move={reorderStation}
+                remove={removeStation}
+              />
+            </div>
+            <SimulationParameters draft={draft} update={updateDraft} />
+          </fieldset>
+        </form>
+        <div className="sr-only" role="status">{announcement}</div>
+        <Results result={result} status={status} />
+      </main>
+    </>
+  )
+}

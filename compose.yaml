@@ -1,0 +1,21 @@
+name: flowlab
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../infrastructure/backend.Dockerfile
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    init: true
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/web.Dockerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FLOWLAB_PORT:-4173}:8080"
