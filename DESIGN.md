@@ -57,3 +57,9 @@ Se consultó frontend-design de Anthropic en el commit `6e83444ffacecd38b93d1be8
 El editor usa React Flow 12.12.1. La prueba con React Flow 13 incorporó un runtime que emitía una advertencia de bundling. Se verificó la misma interacción en la versión 12, sin esa advertencia y con un bundle JavaScript de 432,84 kB (137,61 kB gzip). La aplicación distribuye avisos OFL de las dos familias tipográficas en `/licenses/`.
 
 La revisión visual de 390 px llevó a comprimir la tabla y mantener los nombres completos. La barra de utilización cede su espacio al valor numérico en pantallas estrechas. El enlace de salto enfoca el contenido principal y conserva el foco visible cuando se navega por teclado.
+
+## Biblioteca de proyectos
+
+Se consideró un panel lateral desplegable y una biblioteca visible sobre el editor. La biblioteca visible conserva el contexto de proyecto, escenario e historial sin estrechar el lienzo. En móvil, las tres zonas mantienen el orden de lectura y se apilan. La ejecución guardada solo se habilita cuando el modelo coincide con la versión persistida.
+
+Los formularios de cuenta, nombres y confirmaciones usan `dialog` nativo. El nombre accesible proviene del encabezado. El foco inicial va a la primera entrada o a Cancelar en las confirmaciones destructivas. Se preserva el soporte de autocompletado de credenciales y el editor conserva su modo manual. La revisión se hizo con Anthropic frontend-design y las guías `dialog`, `forms` y `form-factor-adaptation` de Modern Web Guidance.

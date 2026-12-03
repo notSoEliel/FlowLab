@@ -7,6 +7,7 @@ export type RunStatus = 'ready' | 'running' | 'complete' | 'stale' | 'failed'
 type ResultsProps = {
   result: SimulationResult | null
   status: RunStatus
+  context?: string
 }
 
 const placeholders = {
@@ -38,7 +39,7 @@ function Indicator({
   )
 }
 
-export function Results({ result, status }: ResultsProps) {
+export function Results({ result, status, context }: ResultsProps) {
   const stations = result ? stationMetrics(result) : []
   const priority = bottleneck(stations)
   const replicas = result?.replications.length ?? 0
@@ -54,7 +55,7 @@ export function Results({ result, status }: ResultsProps) {
               : 'Rendimiento, tiempos de espera y utilización'}
           </p>
         </div>
-        {result ? <span className="result-badge"><span /> Ejecución completada</span> : null}
+        {result ? <span className="result-badge"><span /> {context || 'Ejecución completada'}</span> : null}
       </header>
       {result && summary ? (
         <>
