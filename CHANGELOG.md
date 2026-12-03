@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.3.0 · 3 de diciembre de 2026
+
+- Comparación privada de dos ejecuciones guardadas, con diferencias por indicador y por estación.
+- Intervalo aproximado del 95 % para la diferencia de rendimiento cuando las réplicas permiten estimarlo. La interfaz explica cuándo la comparación es descriptiva.
+- Historial de ejecuciones del proyecto paginado para comparar versiones anteriores.
+
 ## 0.2.0 · 3 de diciembre de 2026
 
 - Cuentas locales con sesiones revocables y proyectos privados en PostgreSQL.

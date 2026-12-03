@@ -15,3 +15,7 @@ La evidencia del trabajo de los agentes y la corrección del error de precisión
 ## Incremento 2
 
 Los resultados en Docker se comprobaron con una instancia PostgreSQL desechable. En la carpeta auxiliar, `capturas/persistencia/04-proyecto-y-ejecuciones-1440.png` muestra las versiones ejecutadas y `capturas/persistencia/05-proyecto-390.png` el espacio de trabajo en móvil. `verificaciones/persistencia-reinicio.json` conserva la respuesta de una ejecución recuperada después de reiniciar los servicios. `verificaciones/persistencia-sonarqube.json` y `verificaciones/persistencia-coverage.xml` contienen el análisis estático y la cobertura observada.
+
+## Incremento 3
+
+`capturas/comparacion/comparacion-1280.png` y `comparacion-390.png` muestran la misma comparación en el navegador. `capturas/comparacion/comparacion-pareada.json` conserva la respuesta real de FastAPI. Para repetir la captura, apunta `FLOWLAB_E2E_BASE_URL` a una instancia local con PostgreSQL, activa `FLOWLAB_REQUIRE_PERSISTENCE=1` y define `FLOWLAB_COMPARISON_EVIDENCE_DIR` antes de ejecutar `npm run test:e2e -- tests/e2e/comparison.spec.ts`.
