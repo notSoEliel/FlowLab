@@ -666,6 +666,12 @@ fieldset { margin: 0; padding: 0; min-inline-size: 0; border: 0; }
   .usage-cell span { min-inline-size: 0; }
   .usage-meter { display: none; }
 }
+@media (max-width: 23rem) {
+  .results-table table { table-layout: fixed; }
+  .results-table thead th:nth-child(-n+2) { inline-size: 27%; }
+  .results-table thead th:nth-child(3) { inline-size: 21%; }
+  .results-table thead th:last-child { inline-size: 25%; }
+}
 @media (forced-colors: active) {
   .usage-meter { forced-color-adjust: none; }
   .diagram-station:has(button[aria-pressed='true']) { outline: 2px solid Highlight; }
