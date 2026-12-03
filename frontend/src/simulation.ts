@@ -96,6 +96,14 @@ export function exampleModel(): ModelDraft {
 
 const number = new Intl.NumberFormat('es-PA', { maximumFractionDigits: 3 })
 
+const date = new Intl.DateTimeFormat('es-PA', {
+  day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit',
+})
+
+export function formatRunDate(value: string): string {
+  return date.format(new Date(value))
+}
+
 export function formatNumber(value: number | null) {
   return value === null ? '—' : number.format(value)
 }
