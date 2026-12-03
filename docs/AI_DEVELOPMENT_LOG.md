@@ -19,3 +19,11 @@ Pregunta académica: ¿cómo utilizar IA para acelerar el ciclo de desarrollo co
 La segunda simulación de la demo cambió un solo parámetro: de uno a dos recursos en Consulta. En el ejemplo sintético y determinista, las entidades completadas pasaron de 14 a 18, las pendientes de 6 a 2 y la espera promedio de 13 a 0 min. Es una observación del modelo configurado para 120 minutos, sin inferencia sobre una clínica real.
 
 La evaluación de la skill empató en la puntuación numérica. Con la guía, los revisores hicieron más explícita la conciliación de entidades y la naturaleza manual de los resultados. El experimento no mide tiempo de desarrollo humano ni demuestra una mejora general de productividad.
+
+## Incremento 2 · Proyectos e historial
+
+El subagente de persistencia preparó el esquema, la migración, las sesiones y los endpoints privados. El subagente de interfaz preparó los componentes y el cliente de proyectos. Un tercer subagente escribió los recorridos de navegador y las comprobaciones HTTP por propietario. Los tres alcanzaron el límite de uso de la sesión. Codex completó la conexión con el editor, los estilos, la configuración de Compose y CI y la verificación directa.
+
+La revisión hizo explícito el contrato de versión esperada para impedir que un borrador antiguo sobrescriba un escenario compartido entre pestañas. La prueba en PostgreSQL repite dos cambios concurrentes sobre la misma revisión y solo deja que se confirme uno. La prueba en navegador contrasta el resultado guardado con su versión anterior después de volver a iniciar sesión.
+
+La revisión visual conservó el lienzo del motor y agregó una biblioteca de escenarios que se puede gestionar con teclado. Playwright comprobó el foco inicial del formulario y la acción segura en confirmaciones destructivas. Se guardaron capturas de las ejecuciones reales con cuentas desechables y datos ficticios.
