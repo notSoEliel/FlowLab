@@ -69,3 +69,9 @@ Los formularios de cuenta, nombres y confirmaciones usan `dialog` nativo. El nom
 Se exploraron un diálogo de análisis y un panel desplegable en la biblioteca. El panel conserva el contexto de las ejecuciones junto a los controles del proyecto y mantiene accesible el editor. Presenta primero la procedencia de las ejecuciones, luego el rendimiento en una escala compartida y las diferencias con unidades. El detalle por estación se abre según necesidad.
 
 La implementación aplicó Anthropic frontend-design y las guías Responsive Table, Form Factor Adaptation y Accessible Error Announcement de Modern Web Guidance. El gráfico complementa los valores numéricos y el intervalo se comunica también en texto. En pantallas pequeñas se mantiene el orden de lectura.
+
+## Asistencia generativa
+
+Se consideró un panel lateral junto al lienzo y un diálogo nativo de revisión. El diálogo ordena la entrada y el borrador en la misma vista y protege el foco antes de aplicar una propuesta al editor. El formulario conserva los campos y validaciones del modo manual. Permite revisar los parámetros, las llegadas y las estaciones antes de confirmar. El bloque de explicación vive junto con el resultado guardado y se retira si se modifica el escenario activo.
+
+Anthropic frontend-design orientó la composición. Modern Web Guidance guio el diálogo, los formularios y los anuncios de errores. La interacción real con Ollama se capturó en Chromium. La revisión con una API de prueba comprobó foco, edición, cancelación y ajuste en 390, 1280 y 1440 px.

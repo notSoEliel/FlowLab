@@ -19,3 +19,7 @@ Los resultados en Docker se comprobaron con una instancia PostgreSQL desechable.
 ## Incremento 3
 
 `capturas/comparacion/comparacion-1280.png` y `comparacion-390.png` muestran la misma comparación en el navegador. `capturas/comparacion/comparacion-pareada.json` conserva la respuesta real de FastAPI. Para repetir la captura, apunta `FLOWLAB_E2E_BASE_URL` a una instancia local con PostgreSQL, activa `FLOWLAB_REQUIRE_PERSISTENCE=1` y define `FLOWLAB_COMPARISON_EVIDENCE_DIR` antes de ejecutar `npm run test:e2e -- tests/e2e/comparison.spec.ts`.
+
+## Incremento 4
+
+`capturas/asistente/` conserva la descripción ingresada, el borrador revisable, la explicación en escritorio y móvil, y `interaccion-real.json` con la conversación y los resultados verificados. Las imágenes corresponden al recorrido Chromium con el puente MCP real. `verificaciones/asistente-mcp-real.json` guarda el informe de evaluación de Ollama. `verificaciones/asistente-mcp-desactivado.json` conserva las verificaciones del modo manual sin proveedor. Repite los casos con el [runner y su oráculo](../evaluations/assistant/README.md).

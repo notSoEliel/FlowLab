@@ -10,4 +10,4 @@ El MVP amplía ese flujo con proyectos, usuarios, escenarios persistentes y asis
 
 ## Contexto académico
 
-La evidencia del desarrollo asistido vive en [AI Development Log](AI_DEVELOPMENT_LOG.md). La IA generativa del producto se incorporará con una integración controlada y tendrá su propia evaluación. El [diagrama de alto nivel presentado](../docs/design/Arquitectura_Alto_Nivel.drawio) es la referencia del MVP. La entrega vence el 14 de diciembre de 2026 a las 17:30 de Panamá en Teams. Su guía adjunta indica 16 de diciembre a las 17:30. Se toma el plazo anterior para planificar.
+La evidencia del desarrollo asistido vive en [AI Development Log](AI_DEVELOPMENT_LOG.md). La IA generativa del producto usa [MCP y un modelo local](ARCHITECTURE.md) y cuenta con [su propia evaluación](evaluations/assistant/README.md). El [diagrama de alto nivel presentado](design/Arquitectura_Alto_Nivel.drawio) es la referencia original del MVP. Teams fija el vencimiento el 14 de diciembre de 2026 a las 17:30 de Panamá. Su guía adjunta indica 16 de diciembre a las 17:30. Se toma el plazo anterior para planificar.

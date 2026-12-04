@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
-  ArrowDown, ArrowUp, ChevronDown, CircleAlert, FlaskConical, GitFork, Pencil, Play, RotateCcw, Settings2, Trash2,
+  ArrowDown, ArrowUp, ChevronDown, CircleAlert, FlaskConical, GitFork, Pencil, Play, RotateCcw, Settings2, Sparkles, Trash2,
 } from 'lucide-react'
-import { DistributionFields, NumberField } from './fields'
+import { AssistantDraftDialog, AssistantRunExplanation, useAssistantStatus } from './Assistant'
+import { DistributionFields, NumberField, SimulationParameterFields } from './fields'
 import { ProcessDiagram } from './ProcessDiagram'
 import { ProjectLibraryPanel } from './ProjectLibrary'
 import { Results } from './Results'
@@ -108,7 +109,6 @@ function StationInspector({
 }
 
 function SimulationParameters({ draft, update }: { draft: ModelDraft; update: (values: Partial<ModelDraft>) => void }) {
-  const arrivals = draft.arrivals
   return (
     <details className="run-config frame">
       <summary>
@@ -116,58 +116,7 @@ function SimulationParameters({ draft, update }: { draft: ModelDraft; update: (v
         <span><strong>Parámetros de simulación</strong><small>Horizonte, llegadas y réplicas</small></span>
         <ChevronDown size={19} aria-hidden="true" className="run-config__chevron" />
       </summary>
-      <div className="run-config__content">
-        <fieldset>
-          <legend>Ejecución</legend>
-          <div className="run-config__fields">
-            <NumberField
-              label="Horizonte (min)"
-              unit="min"
-              value={draft.horizon}
-              onChange={(horizon) => update({ horizon })}
-              min={limits.durationMin}
-              max={limits.durationMax}
-              step="any"
-            />
-            <NumberField label="Semilla" value={draft.seed} onChange={(seed) => update({ seed })} min={0} max={limits.seed} />
-            <NumberField
-              label="Réplicas"
-              value={draft.replications}
-              onChange={(replications) => update({ replications })}
-              min={1}
-              max={limits.replications}
-            />
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>Llegadas</legend>
-          <label className="checkbox">
-            <input
-              type="checkbox"
-              checked={arrivals.enabled}
-              onChange={(event) => update({ arrivals: { ...arrivals, enabled: event.target.checked } })}
-            />
-            Generar llegadas
-          </label>
-          {arrivals.enabled ? (
-            <div className="run-config__fields">
-              <DistributionFields
-                label="Distribución de llegadas"
-                durationLabel="Intervalo de llegada"
-                value={arrivals.interval}
-                onChange={(interval) => update({ arrivals: { ...arrivals, interval } })}
-              />
-              <NumberField
-                label="Límite de llegadas"
-                value={arrivals.limit}
-                onChange={(limit) => update({ arrivals: { ...arrivals, limit } })}
-                min={0}
-                max={limits.arrivalLimit}
-              />
-            </div>
-          ) : null}
-        </fieldset>
-      </div>
+      <SimulationParameterFields draft={draft} update={update} />
     </details>
   )
 }
@@ -177,11 +126,20 @@ export function App() {
   const [selectedId, setSelectedId] = useState('recepcion')
   const [status, setStatus] = useState<RunStatus>('ready')
   const [result, setResult] = useState<SimulationResult | null>(null)
+  const [savedResult, setSavedResult] = useState<{ runId: string; projectId: string; scenarioId: string } | null>(null)
   const [resultContext, setResultContext] = useState('')
   const [error, setError] = useState('')
   const [announcement, setAnnouncement] = useState('')
   const [user, setUser] = useState<Account | null>(null)
   const [accountDialogOpen, setAccountDialogOpen] = useState(false)
+  const [assistantEditor, setAssistantEditor] = useState<{
+    draft: ModelDraft
+    userId?: string
+    projectId?: string
+    scenarioId?: string
+  } | null>(null)
+  const assistantAvailability = useAssistantStatus()
+  const editorName = useRef<HTMLInputElement>(null)
   const sessionRequest = useRef<AbortController | null>(null)
   const nextStation = useRef(1)
   const running = status === 'running'
@@ -190,18 +148,21 @@ export function App() {
     setDraft(next)
     setSelectedId(next.stations[0]?.id ?? '')
     setResult(null)
+    setSavedResult(null)
     setResultContext('')
     setError('')
     setStatus('ready')
+    setAssistantEditor(null)
   }
 
   function loadScenario(scenario: Scenario) {
     loadDraft(fromSimulationRequest(scenario.name, scenario.config))
   }
 
-  function showSavedRun(run: RunDetail, historical: boolean) {
+  function showSavedRun(run: RunDetail, historical: boolean, projectId: string, scenarioId: string) {
     setError('')
     setResult(run.result)
+    setSavedResult({ runId: run.id, projectId, scenarioId })
     setResultContext(historical ? `Historial · ${formatRunDate(run.created_at)}` : 'Ejecución guardada')
     setStatus('complete')
     setAnnouncement('Resultado del escenario guardado disponible.')
@@ -244,9 +205,17 @@ export function App() {
   const busy = running || Boolean(library.pending)
   const editingScenario = Boolean(library.scenario &&
     !matchesSavedModel(draft, library.scenario.name, library.scenario.config))
+  const assistantEditorCurrent = assistantEditor &&
+    assistantEditor.draft === draft &&
+    assistantEditor.userId === user?.id &&
+    assistantEditor.projectId === library.project?.id &&
+    assistantEditor.scenarioId === library.scenario?.id
+  const explainableResult = user && savedResult && result && status === 'complete' && !editingScenario &&
+    savedResult.projectId === library.project?.id && savedResult.scenarioId === library.scenario?.id
 
   function signIn(account: Account) {
     sessionRequest.current?.abort()
+    setAssistantEditor(null)
     setUser(account)
     void library.listProjects()
   }
@@ -254,9 +223,11 @@ export function App() {
   function updateDraft(values: Partial<ModelDraft>) {
     setDraft((current) => ({ ...current, ...values }))
     setResult(null)
+    setSavedResult(null)
     setResultContext('')
     setError('')
     setAnnouncement('')
+    setAssistantEditor(null)
     if (status === 'complete') setStatus('stale')
     if (status === 'failed') setStatus('ready')
   }
@@ -302,12 +273,24 @@ export function App() {
     setAnnouncement('Ejemplo de atención ambulatoria cargado.')
   }
 
+  function openAssistantEditor() {
+    setAssistantEditor({ draft, userId: user?.id, projectId: library.project?.id, scenarioId: library.scenario?.id })
+  }
+
+  function applyAssistantDraft(next: ModelDraft) {
+    if (!assistantEditorCurrent || busy) return
+    loadDraft(next)
+    setAnnouncement('Borrador aplicado al editor. Puedes revisar, guardar o ejecutar el proceso.')
+    editorName.current?.focus()
+  }
+
   async function simulate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy) return
     setError('')
     setAnnouncement('')
     setResult(null)
+    setSavedResult(null)
     setResultContext('')
     try {
       const request = toSimulationRequest(draft)
@@ -365,6 +348,7 @@ export function App() {
                 <div className="editable-title">
                   <input
                     id="model-name"
+                    ref={editorName}
                     value={draft.name}
                     maxLength={100}
                     onChange={(event) => updateDraft({ name: event.target.value })}
@@ -374,6 +358,9 @@ export function App() {
                 </div>
               </div>
               <div className="workspace-heading__actions">
+                <button type="button" className="button button--secondary" aria-haspopup="dialog" onClick={openAssistantEditor}>
+                  <Sparkles size={16} aria-hidden="true" /> Generar borrador con IA
+                </button>
                 <button type="button" className="button button--secondary" onClick={loadExample}>
                   <RotateCcw size={16} aria-hidden="true" /> Cargar ejemplo
                 </button>
@@ -406,8 +393,27 @@ export function App() {
           </fieldset>
         </form>
         <div className="sr-only" role="status">{announcement}</div>
-        <Results result={result} status={status} context={resultContext} />
+        <Results result={result} status={status} context={resultContext}>
+          {explainableResult && (
+            <AssistantRunExplanation
+              key={`${user.id}:${savedResult.projectId}:${savedResult.runId}`}
+              availability={assistantAvailability}
+              projectId={savedResult.projectId}
+              runId={savedResult.runId}
+              disabled={busy}
+            />
+          )}
+        </Results>
       </main>
+      {assistantEditorCurrent && (
+        <AssistantDraftDialog
+          availability={assistantAvailability}
+          signedIn={Boolean(user)}
+          editorName={draft.name}
+          onClose={() => setAssistantEditor(null)}
+          onApply={applyAssistantDraft}
+        />
+      )}
       {accountDialogOpen ? <AccountDialog onClose={() => setAccountDialogOpen(false)} onSignIn={signIn} /> : null}
     </>
   )

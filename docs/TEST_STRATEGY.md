@@ -8,3 +8,9 @@
 ## Persistencia
 
 La suite de proyecto utiliza PostgreSQL real en un servicio desechable. La integración de navegador habilita las pruebas de cuentas e historial con `FLOWLAB_REQUIRE_PERSISTENCE=1`. Verifica sesión, modificación de proyectos, conflicto de versión, regreso al historial y separación de dos cuentas. El reinicio de contenedores con el mismo volumen comprueba que la persistencia trasciende los procesos de la aplicación.
+
+## Asistente
+
+Las pruebas deterministas comprueban el intercambio MCP con un sustituto HTTP aislado de Ollama, los límites del proveedor, la autorización y los esquemas. `test_assistant.py` contrasta observaciones con datos de SimPy y rechaza hechos fuera del catálogo. `test_storage.py` verifica respuestas de acceso y que la simulación manual permanece disponible.
+
+El recorrido real se habilita con `FLOWLAB_REQUIRE_LLM=1` en una instancia desechable con Ollama. Playwright confirma que aplicar un borrador no emite una solicitud de simulación ni guarda un escenario. Guarda y simula después con acciones explícitas, contrasta la salida de SimPy y verifica la explicación en el navegador. El [runner de evaluación](evaluations/assistant/README.md) comprueba descripciones completas, parámetros ausentes, límites del MVP y resistencia ante una instrucción fuera de contexto.

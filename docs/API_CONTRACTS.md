@@ -67,3 +67,15 @@ Las rutas privadas devuelven 401 sin sesión válida y 404 para recursos ausente
 - `GET /api/projects/{id}/runs` devuelve hasta 100 ejecuciones del proyecto. `?before=<id>` continúa por debajo de la última ejecución visible, con desempate por ID. Los elementos contienen `id`, `scenario_id`, `scenario_name`, `scenario_version_id`, `created_at`, `engine_version`, `seed`, `horizon_minutes`, `replications` y `throughput_per_hour`.
 - `POST /api/projects/{id}/comparisons` acepta `baseline_run_id` y `alternative_run_id`. Con dos ejecuciones válidas devuelve 200 con metadatos, semillas, desviaciones muestrales, indicadores, estaciones e intervalo cuando corresponda. El cambio siempre es alternativa menos base. Los valores desconocidos se representan como `null`.
 - La selección repetida devuelve 422. Se devuelve 404 si alguna ejecución no está en el proyecto del usuario. Se devuelve 409 si las ejecuciones guardadas contienen metadatos inconsistentes. La comparación lee las instantáneas persistidas y no vuelve a simular.
+
+## Asistencia local mediante MCP
+
+| Recurso | Entrada | Respuesta 200 |
+| --- | --- | --- |
+| GET `/api/assistant/status` | Sin cuerpo | `enabled` de configuración y `model` nulo o activo |
+| POST `/api/assistant/drafts` | Sesión, origen y `description` de 1 a 2400 caracteres | `model`, `prompt_version` y exactamente uno entre `config` y `clarification` |
+| POST `/api/projects/{project_id}/runs/{run_id}/explanation` | Sesión y origen del propietario, sin cuerpo | `model`, `prompt_version`, `observations[]` con `label`, `value` y `unit`, `inference` nula o textual, y `proposals[]` con `label` y `detail` |
+
+Las dos operaciones de IA son de lectura. La generación devuelve un borrador listo para revisar, sin crear proyectos ni ejecutar SimPy. Solicitar una explicación conserva la ejecución original. El cliente debe volver al editor o solicitar un análisis explícitamente si cambia la selección.
+
+Los estados 429, 502 y 503 representan capacidad ocupada, respuesta del modelo fuera del contrato y proveedor ausente o fallido. Un resultado histórico inconsistente devuelve 409 y una ejecución ajena devuelve 404. El estado configurado no acredita que Ollama esté disponible.

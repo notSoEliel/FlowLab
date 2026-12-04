@@ -9,6 +9,9 @@ x-backend: &backend
     FLOWLAB_DATABASE_URL: postgresql+psycopg://flowlab:${FLOWLAB_DB_PASSWORD:?Ejecuta bash scripts/dev-up.sh para preparar PostgreSQL}@db:5432/flowlab
     FLOWLAB_COOKIE_SECURE: ${FLOWLAB_COOKIE_SECURE:-false}
     FLOWLAB_PUBLIC_ORIGIN: ${FLOWLAB_PUBLIC_ORIGIN:-}
+    FLOWLAB_LLM_PROVIDER: ${FLOWLAB_LLM_PROVIDER:-}
+    FLOWLAB_OLLAMA_URL: ${FLOWLAB_OLLAMA_URL:-http://host.docker.internal:11434}
+    FLOWLAB_OLLAMA_MODEL: ${FLOWLAB_OLLAMA_MODEL:-qwen3:4b-instruct}
 
 services:
   db:

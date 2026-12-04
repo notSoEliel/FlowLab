@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import type { DraftDistribution } from './simulation'
+import type { DraftDistribution, ModelDraft } from './simulation'
 import { formatNumber, limits } from './simulation'
 
 type NumberFieldProps = {
@@ -77,5 +77,66 @@ export function DistributionFields({
         unit="min"
       />
     </>
+  )
+}
+
+export function SimulationParameterFields({ draft, update }: {
+  draft: ModelDraft
+  update: (values: Partial<ModelDraft>) => void
+}) {
+  const arrivals = draft.arrivals
+  return (
+    <div className="run-config__content">
+      <fieldset>
+        <legend>Ejecución</legend>
+        <div className="run-config__fields">
+          <NumberField
+            label="Horizonte (min)"
+            unit="min"
+            value={draft.horizon}
+            onChange={(horizon) => update({ horizon })}
+            min={limits.durationMin}
+            max={limits.durationMax}
+            step="any"
+          />
+          <NumberField label="Semilla" value={draft.seed} onChange={(seed) => update({ seed })} min={0} max={limits.seed} />
+          <NumberField
+            label="Réplicas"
+            value={draft.replications}
+            onChange={(replications) => update({ replications })}
+            min={1}
+            max={limits.replications}
+          />
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Llegadas</legend>
+        <label className="checkbox">
+          <input
+            type="checkbox"
+            checked={arrivals.enabled}
+            onChange={(event) => update({ arrivals: { ...arrivals, enabled: event.target.checked } })}
+          />
+          Generar llegadas
+        </label>
+        {arrivals.enabled ? (
+          <div className="run-config__fields">
+            <DistributionFields
+              label="Distribución de llegadas"
+              durationLabel="Intervalo de llegada"
+              value={arrivals.interval}
+              onChange={(interval) => update({ arrivals: { ...arrivals, interval } })}
+            />
+            <NumberField
+              label="Límite de llegadas"
+              value={arrivals.limit}
+              onChange={(limit) => update({ arrivals: { ...arrivals, limit } })}
+              min={0}
+              max={limits.arrivalLimit}
+            />
+          </div>
+        ) : null}
+      </fieldset>
+    </div>
   )
 }

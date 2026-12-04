@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.4.0 · 3 de diciembre de 2026
+
+- Borradores de procesos en español, con salida validada, revisión editable y confirmación explícita.
+- Explicación de ejecuciones guardadas con observaciones, inferencias e hipótesis pendientes de simular.
+- Integración opcional mediante MCP privado y Ollama con el Qwen3 de 4B probado. El editor manual funciona sin el proveedor.
+- Oráculos reproducibles para los borradores, los resultados de SimPy y los casos de proveedor desactivado.
+
 ## 0.3.0 · 3 de diciembre de 2026
 
 - Comparación privada de dos ejecuciones guardadas, con diferencias por indicador y por estación.

@@ -47,3 +47,19 @@ FlowLab 0.3.0 permite comparar dos ejecuciones del mismo proyecto con sus versio
 Con ocho réplicas pareadas, aumentar de una a dos ventanillas elevó el rendimiento medio de 19,3125 a 29,5625 entidades por hora. El intervalo t aproximado al 95 % de la diferencia fue [7,1864; 13,3136] entidades por hora dentro del modelo ficticio. Las capturas y la respuesta de la API están en el [índice de evidencia](evidence/README.md).
 
 Siguiente incremento: incorporar la generación de borradores y la interpretación de ejecuciones guardadas con un proveedor local. Una consulta inicial a Ollama confirmó que el equipo puede devolver JSON restringido por esquema con `qwen3:4b-instruct`.
+
+## 3 de diciembre de 2026 · Asistencia local
+
+FlowLab 0.4.0 completa FL-06 y FL-08 con un puente MCP privado. El editor revisa y confirma el borrador antes de aplicarlo. La explicación obtiene valores de PostgreSQL y del resultado calculado por SimPy. El proveedor puede sugerir un experimento pendiente y la interfaz lo presenta como tal.
+
+| Control | Resultado observado |
+| --- | --- |
+| Backend | 53 pruebas en PostgreSQL desechable. Incluyen una sesión MCP real por stdio con un sustituto local de Ollama, orígenes, propiedad, tiempo máximo y entradas inválidas. |
+| Frontend | 7 pruebas de Vitest, ESLint limpio y compilación TypeScript/Vite. |
+| Chromium en Compose | 13 de 13 pruebas, incluido el recorrido con Ollama local y PostgreSQL. |
+| WebKit en Compose | 12 de 12 pruebas del entorno sin IA, más el recorrido real de asistente en ejecución separada. |
+| Oráculos de IA | Dos borradores completos, tres aclaraciones, y una explicación coincidieron con los criterios. Con el proveedor desactivado, se verificaron ambos errores 503, la simulación manual y el historial. |
+| Auditoría de paquetes | pip-audit sin vulnerabilidades conocidas al ejecutar. |
+| SonarQube Community Build | Análisis de 47 archivos, Quality Gate OK con una línea base sin condiciones evaluadas. El único aviso abierto fue `python:S2245` por el generador pseudoaleatorio reproducible del simulador. Las sesiones usan `secrets`. |
+
+En el caso analítico de Consulta con llegadas fijas cada 2 minutos y servicio de 3 minutos, SimPy obtuvo 18 entidades por hora, 6 completadas, 4 pendientes y 2,5 minutos de espera media en 20 minutos de horizonte. La explicación citó esos valores y usó la cola media de 1,65 para proponer evaluar un recurso adicional. La ejecución de referencia y la propuesta permanecen separadas.

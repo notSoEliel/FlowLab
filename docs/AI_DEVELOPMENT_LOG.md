@@ -4,6 +4,8 @@ Eliel García · 1GS242 · 3 de diciembre de 2026
 
 Pregunta académica: ¿cómo utilizar IA para acelerar el ciclo de desarrollo conservando la calidad del software?
 
+Eliel definió el problema, el outcome, el alcance del proyecto individual y el planteamiento original de arquitectura. El historial del repositorio identifica a Codex como autor de las implementaciones y de la integración. Las intervenciones de los subagentes se atribuyen en el cuerpo de los commits y en este registro.
+
 | Etapa | Participación real | Decisión o evidencia |
 | --- | --- | --- |
 | Requisitos | Agente principal, a partir del enunciado y la propuesta de Eliel | Transformó el alcance aprobado en criterios verificables FL-01 a FL-09. El corte de la primera sesión se fijó en un flujo manual de extremo a extremo. |
@@ -35,3 +37,11 @@ El agente principal implementó el análisis de resultados persistidos y el cont
 Un subagente de frontend implementó los selectores, la tabla de indicadores y la visualización en la biblioteca de proyectos. Aplicó Anthropic frontend-design y Chrome Modern Web Guidance. El agente principal integró el recorrido de navegador con ejecuciones reales de SimPy y verificó los valores presentados contra la API.
 
 La prueba de capacidad se sirve de una estación ficticia con llegadas exponenciales y dos configuraciones de capacidad. Ambas ejecuciones comparten ocho semillas. El resultado se interpreta dentro del modelo simulado. El uso de un modelo generativo local se limitó a una prueba de disponibilidad de salida estructurada para el siguiente incremento.
+
+## Incremento 4 · IA local mediante MCP
+
+El agente principal implementó los prompts, la validación y el servidor MCP privado. El subagente de interfaz creó el flujo de revisión del borrador y el bloque de explicación. Un revisor independiente comprobó límites de red, liberación de conexiones de PostgreSQL, propiedad de la ejecución y cita de las métricas. Otro subagente preparó el oráculo y el runner. El agente principal completó las ejecuciones reales tras alcanzarse el límite de uso de los agentes de revisión.
+
+En la primera prueba real, Qwen generó una configuración estructuralmente válida que omitía el intervalo de llegadas. Se añadieron ejemplos para distribuciones y un invariante que impide un límite positivo sin intervalo en borradores generados. La primera explicación devolvió una referencia fuera del catálogo. El esquema pasó a enumerar los IDs posibles de cada ejecución. Las dos salidas se volvieron a comprobar con los oráculos y el recorrido completo de navegador tras conectar MCP.
+
+Se registró el uso de IA de desarrollo en los commits y las revisiones. La IA del producto genera borradores y elige referencias de una ejecución existente. SimPy calcula las métricas. Las duraciones observadas en el runner corresponden a llamadas HTTP locales e incluyen el puente MCP.

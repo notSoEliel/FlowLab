@@ -1,5 +1,7 @@
 # Registro local de issues
 
+FL-01 a FL-09 quedaron verificados para 0.4.0 con los [criterios de aceptación](REQUIREMENTS.md) y la [matriz de trazabilidad](TRACEABILITY_MATRIX.md). Las ramas de cada incremento y sus commits de integración conservan el historial de cambios y revisiones.
+
 | ID | Seguimiento | Criterio de cierre |
 | --- | --- | --- |
 | FL-01 | Editor de cadena y configuración | Editor operativo y controles verificados por teclado |

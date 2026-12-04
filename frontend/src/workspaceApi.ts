@@ -28,6 +28,21 @@ export type RunDetail = SavedRun & {
   result: SimulationResult
 }
 
+export type AssistantStatus = { enabled: boolean; model: string | null }
+
+type AssistantProvenance = { model: string; prompt_version: string }
+
+export type AssistantDraft = AssistantProvenance & (
+  | { config: SimulationRequest; clarification: null }
+  | { config: null; clarification: string }
+)
+
+export type AssistantExplanation = AssistantProvenance & {
+  observations: { label: string; value: number; unit: string }[]
+  inference: string | null
+  proposals: { label: string; detail: string }[]
+}
+
 export type RunChoice = {
   id: string
   scenario_id: string
@@ -90,12 +105,12 @@ const messages: Partial<Record<number, string>> = {
   503: 'El espacio de proyectos está temporalmente fuera de servicio.',
 }
 
-async function request<T>(path: string, signal: AbortSignal, options: RequestInit = {}): Promise<T> {
+async function request<T>(path: string, signal: AbortSignal, options: RequestInit = {}, timeoutMs = 25_000): Promise<T> {
   const controller = new AbortController()
   const cancel = () => controller.abort()
   if (signal.aborted) cancel()
   signal.addEventListener('abort', cancel, { once: true })
-  const timeout = setTimeout(cancel, 25_000)
+  const timeout = setTimeout(cancel, timeoutMs)
   try {
     let response: Response
     const headers = new Headers(options.headers)
@@ -139,6 +154,14 @@ const scenario = (projectId: string, id: string) => `${scenarios(projectId)}/${e
 const runs = (projectId: string, scenarioId: string) => `${scenario(projectId, scenarioId)}/runs`
 
 export const workspaceApi = {
+  assistantStatus: (signal: AbortSignal) =>
+    request<AssistantStatus>('/api/assistant/status', signal),
+  draftWithAssistant: (description: string, signal: AbortSignal) =>
+    request<AssistantDraft>('/api/assistant/drafts', signal, body('POST', { description }), 32_000),
+  explainRun: (projectId: string, runId: string, signal: AbortSignal) =>
+    request<AssistantExplanation>(
+      `${project(projectId)}/runs/${encodeURIComponent(runId)}/explanation`, signal, { method: 'POST' }, 32_000,
+    ),
   session: (signal: AbortSignal) => request<{ user: Account | null }>('/api/auth/session', signal),
   authenticate: (mode: 'login' | 'register', email: string, password: string, signal: AbortSignal) =>
     request<{ user: Account }>(`/api/auth/${mode}`, signal, body('POST', { email, password })),
