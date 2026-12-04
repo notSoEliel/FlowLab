@@ -5,12 +5,13 @@ import type { Account } from './workspaceApi'
 import { workspaceApi } from './workspaceApi'
 
 export function WorkspaceDialog({
-  title, blocked, onClose, children,
+  title, blocked, onClose, children, className,
 }: {
   title: string
   blocked?: boolean
   onClose: () => void
   children: ReactNode
+  className?: string
 }) {
   const element = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -28,7 +29,7 @@ export function WorkspaceDialog({
 
   return (
     <dialog
-      className="workspace-dialog"
+      className={className ? `workspace-dialog ${className}` : 'workspace-dialog'}
       ref={element}
       aria-labelledby={titleId}
       onCancel={(event) => { if (blocked) event.preventDefault() }}

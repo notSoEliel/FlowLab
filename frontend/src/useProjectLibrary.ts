@@ -8,7 +8,7 @@ export function useProjectLibrary({
 }: {
   clearDraft: () => void
   loadScenario: (scenario: Scenario) => void
-  showRun: (run: RunDetail, historical: boolean) => void
+  showRun: (run: RunDetail, historical: boolean, projectId: string, scenarioId: string) => void
   expireSession: () => void
 }) {
   const [projects, setProjects] = useState<Project[] | null>(null)
@@ -200,14 +200,14 @@ export function useProjectLibrary({
     return perform('Ejecutando escenario guardado…', (signal) => workspaceApi.run(projectId, scenario, signal), (run) => {
       setHistory((current) => [run, ...current].slice(0, 100))
       setRunsRevision((current) => current + 1)
-      showRun(run, false)
+      showRun(run, false, projectId, scenario.id)
       setNotice('Ejecución guardada en el historial.')
     })
   }
 
   function openRun(id: string) {
     return perform('Cargando resultado…', (signal) => workspaceApi.getRun(projectId, scenarioId, id, signal), (run) => {
-      showRun(run, true)
+      showRun(run, true, projectId, scenarioId)
       setNotice('Resultado del historial abierto.')
     })
   }

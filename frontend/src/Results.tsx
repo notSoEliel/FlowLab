@@ -1,4 +1,5 @@
 import { BarChart3, ChartNoAxesCombined, Clock3, Gauge, Hourglass } from 'lucide-react'
+import type { ReactNode } from 'react'
 import type { SimulationResult } from './simulation'
 import { bottleneck, formatNumber, stationMetrics } from './simulation'
 
@@ -8,6 +9,7 @@ type ResultsProps = {
   result: SimulationResult | null
   status: RunStatus
   context?: string
+  children?: ReactNode
 }
 
 const placeholders = {
@@ -39,7 +41,7 @@ function Indicator({
   )
 }
 
-export function Results({ result, status, context }: ResultsProps) {
+export function Results({ result, status, context, children }: ResultsProps) {
   const stations = result ? stationMetrics(result) : []
   const priority = bottleneck(stations)
   const replicas = result?.replications.length ?? 0
@@ -134,6 +136,7 @@ export function Results({ result, status, context }: ResultsProps) {
           <p>{placeholders[status]}</p>
         </div>
       )}
+      {children}
     </section>
   )
 }
