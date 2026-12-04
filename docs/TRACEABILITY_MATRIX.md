@@ -8,4 +8,5 @@
 | FL-09 | Estilos, canvas y controles | Pantallas a 1280, 1440 y 390 px, controles por teclado y axe |
 | FL-05 | Cuenta, proyectos, escenarios e historial | `test_storage.py`, `projects.spec.ts`, migración de PostgreSQL y verificación del historial tras reiniciar los servicios |
 | FL-07 | Comparación privada de ejecuciones guardadas | `test_comparison.py`, `test_storage.py` y `comparison.spec.ts`. Casos numéricos conocidos, paginación, propiedad de los datos y resultados en el navegador. |
-| FL-06, FL-08 | IA del producto | Vinculación pendiente de implementación |
+| FL-06 | Borradores con IA local mediante MCP | `test_assistant.py`, `test_storage.py`, `assistant.spec.ts` y casos D01–D05 |
+| FL-08 | Explicación basada en una ejecución privada | `test_storage.py`, caso E01 con oráculo analítico y recorrido Playwright con Ollama real |

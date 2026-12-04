@@ -12,6 +12,24 @@ bash scripts/dev-up.sh
 
 Abre [FlowLab local](http://127.0.0.1:4173). El script prepara una contraseña aleatoria en `.env` la primera vez, arranca PostgreSQL y ejecuta las migraciones. El volumen de PostgreSQL conserva los proyectos al detener y volver a iniciar los servicios. Usa `FLOWLAB_PORT=4180 bash scripts/dev-up.sh` para cambiar el puerto o `docker compose down` para detenerlos.
 
+### Asistente opcional
+
+Para usar la generación y la explicación en Docker Desktop, instala Ollama y descarga el modelo con `ollama pull qwen3:4b-instruct`. Arranca una instancia local con funciones de nube desactivadas. El ejemplo usa un segundo puerto para evitar conflictos con Ollama Desktop.
+
+```sh
+OLLAMA_HOST=127.0.0.1:11435 OLLAMA_NO_CLOUD=1 ollama serve
+```
+
+En otra terminal, dentro del repositorio:
+
+```sh
+FLOWLAB_LLM_PROVIDER=ollama FLOWLAB_OLLAMA_URL=http://host.docker.internal:11435 bash scripts/dev-up.sh
+```
+
+Crea una cuenta y abre «Generar borrador con IA». Revisa y aplica la propuesta antes de guardar o simular. «Explicar ejecución con IA» aparece al ver una ejecución guardada. Con el asistente desactivado, el comando de inicio normal permite simular, guardar y comparar. En una API iniciada fuera de Docker usa `FLOWLAB_OLLAMA_URL=http://127.0.0.1:11435` y la configuración de PostgreSQL.
+
+Se verificó Ollama 0.40.19 con `qwen3:4b-instruct`, digest `0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0`. El [proveedor local](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features), el [contrato MCP y HTTP](docs/API_CONTRACTS.md) y la [evaluación del asistente](docs/evaluations/assistant/README.md) describen cómo reproducir las pruebas.
+
 ## Desarrollo local
 
 Necesitas Python 3.12, uv y Node 24. Inicia cada servicio en una terminal.
