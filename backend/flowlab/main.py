@@ -1,8 +1,11 @@
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from sqlalchemy.exc import OperationalError, ProgrammingError, TimeoutError
+from starlette.exceptions import HTTPException
 
+from flowlab.assistant import router as assistant_router
 from flowlab.auth import router as auth_router
 from flowlab.contracts import MAX_VISITS, SimulationConfig, SimulationResult
 from flowlab.database import DATABASE_UNAVAILABLE
@@ -11,8 +14,9 @@ from flowlab.projects import router as projects_router
 from flowlab.request_limits import RequestBodyLimit
 from flowlab.simulation import simulate
 
-app = FastAPI(title="FlowLab API", version="0.3.0")
+app = FastAPI(title="FlowLab API", version="0.4.0")
 app.add_middleware(RequestBodyLimit)
+app.include_router(assistant_router)
 app.include_router(auth_router)
 app.include_router(projects_router)
 app.include_router(comparison_router)
@@ -26,6 +30,13 @@ VALIDATION_MESSAGES = {
     "union_tag_invalid": "Selecciona una distribución conocida.",
     "union_tag_not_found": "Indica el tipo de distribución.",
 }
+
+
+@app.exception_handler(HTTPException)
+async def report_http_error(request: Request, exc: HTTPException) -> Response:
+    response = await http_exception_handler(request, exc)
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.exception_handler(OperationalError)
@@ -45,6 +56,7 @@ async def report_missing_database_schema(_: Request, exc: ProgrammingError) -> J
 async def report_validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
     return JSONResponse(
         status_code=422,
+        headers={"Cache-Control": "no-store"},
         content={
             "detail": [
                 {

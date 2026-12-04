@@ -1,6 +1,7 @@
 from asyncio import gather
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
+from json import dumps
 from os import getenv
 from pathlib import Path
 from secrets import token_urlsafe
@@ -12,6 +13,7 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import delete, select, update
 
+from flowlab import assistant
 from flowlab.auth import COOKIE_NAME
 from flowlab.database import session_factory
 from flowlab.main import app
@@ -112,6 +114,105 @@ async def test_session_and_simulation_remain_separate_without_storage(monkeypatc
     async with client_for() as client:
         assert (await client.get("/api/auth/session")).status_code == 503
         assert (await client.post("/api/simulations", json=linear_config)).status_code == 200
+
+
+@pytest.mark.anyio
+async def test_assistant_draft_does_not_simulate_and_rejects_bad_provider_output(
+    account, linear_config, monkeypatch
+):
+    class Provider:
+        model = "provider-fixture"
+        response = {"config": linear_config, "reason": None}
+        calls = []
+
+        async def generate(self, *, operation, data, schema):
+            self.calls.append(data)
+            return dumps(self.response)
+
+    provider = Provider()
+    monkeypatch.setattr(assistant, "configured_provider", lambda: provider)
+    draft_path = "/api/assistant/drafts"
+    description = {"description": "Describe una recepción de ejemplo."}
+    async with client_for() as client:
+        assert (await client.post(draft_path, headers=ORIGIN, json=description)).status_code == 401
+        assert not provider.calls
+        assert (
+            await client.post("/api/auth/register", headers=ORIGIN, json=account)
+        ).status_code == 201
+        bad_origin = {"Origin": "http://other.example"}
+        assert (
+            await client.post(draft_path, headers=bad_origin, json=description)
+        ).status_code == 403
+        assert not provider.calls
+        outcome = await client.post(draft_path, headers=ORIGIN, json=description)
+        assert outcome.status_code == 200
+        assert outcome.headers["cache-control"] == "no-store"
+        assert outcome.json()["config"] == linear_config
+        assert outcome.json()["clarification"] is None
+        assert "summary" not in outcome.json()
+        assert (await client.get("/api/projects")).json() == []
+        provider.response = {"config": None, "reason": "missing_parameters"}
+        clarification = await client.post(draft_path, headers=ORIGIN, json=description)
+        assert clarification.json()["config"] is None
+        assert "horizonte" in clarification.json()["clarification"]
+        provider.response = {"config": None, "reason": None, "internal": "provider-only-data"}
+        rejection = await client.post(draft_path, headers=ORIGIN, json=description)
+        assert rejection.status_code == 502
+        assert "provider-only-data" not in rejection.text
+        assert (await client.post("/api/simulations", json=linear_config)).status_code == 200
+
+
+@pytest.mark.anyio
+async def test_assistant_uses_only_owned_run_facts(account, linear_config, storage, monkeypatch):
+    class Provider:
+        model = "provider-fixture"
+        response = {"facts": ["throughput", "util_1"], "inference": None, "proposals": []}
+        calls = []
+
+        async def generate(self, *, operation, data, schema):
+            self.calls.append(data)
+            return dumps(self.response)
+
+    provider = Provider()
+    monkeypatch.setattr(assistant, "configured_provider", lambda: provider)
+    stranger = {"email": f"flowlab-{uuid4().hex}@example.com", "password": token_urlsafe(24)}
+    try:
+        async with client_for() as owner, client_for() as other:
+            for client, identity in [(owner, account), (other, stranger)]:
+                assert (
+                    await client.post("/api/auth/register", headers=ORIGIN, json=identity)
+                ).status_code == 201
+            project = await owner.post("/api/projects", headers=ORIGIN, json={"name": "Recepción"})
+            base = f"/api/projects/{project.json()['id']}"
+            scenario = await owner.post(
+                base + "/scenarios", headers=ORIGIN, json={"name": "Base", "config": linear_config}
+            )
+            run = await owner.post(f"{base}/scenarios/{scenario.json()['id']}/runs", headers=ORIGIN)
+            run_id = run.json()["id"]
+            path = f"{base}/runs/{run_id}/explanation"
+            assert (await other.post(path, headers=ORIGIN)).status_code == 404
+            wrong_project = f"/api/projects/{uuid4()}/runs/{run_id}/explanation"
+            assert (await owner.post(wrong_project, headers=ORIGIN)).status_code == 404
+            assert not provider.calls
+            analysis = await owner.post(path, headers=ORIGIN)
+            assert analysis.status_code == 200
+            assert analysis.json()["observations"] == [
+                {
+                    "label": "Rendimiento medio",
+                    "value": run.json()["summary"]["throughput_mean_per_hour"],
+                    "unit": "ent./h",
+                },
+                {"label": "Utilización de Recepción", "value": 100.0, "unit": "%"},
+            ]
+            assert "Recepción" not in provider.calls[-1]
+            provider.response["facts"] = ["throughput", "private_extra_fact"]
+            assert (await owner.post(path, headers=ORIGIN)).status_code == 502
+            monkeypatch.setattr(assistant, "configured_provider", lambda: None)
+            assert (await owner.post(path, headers=ORIGIN)).status_code == 503
+            assert (await owner.post("/api/simulations", json=linear_config)).status_code == 200
+    finally:
+        with storage.begin() as db:
+            db.execute(delete(Account).where(Account.email == stranger["email"]))
 
 
 @pytest.mark.anyio
