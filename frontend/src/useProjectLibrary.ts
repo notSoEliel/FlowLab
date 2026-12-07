@@ -6,8 +6,8 @@ import type { Project, Scenario, SavedRun, RunDetail } from './workspaceApi'
 export function useProjectLibrary({
   clearDraft, loadScenario, showRun, expireSession,
 }: {
-  clearDraft: () => void
-  loadScenario: (scenario: Scenario) => void
+  clearDraft: (projectId?: string, keepUnboundDraft?: boolean) => void
+  loadScenario: (projectId: string, scenario: Scenario, reason: 'opened' | 'saved' | 'created') => void
   showRun: (run: RunDetail, historical: boolean, projectId: string, scenarioId: string) => void
   expireSession: () => void
 }) {
@@ -27,8 +27,8 @@ export function useProjectLibrary({
 
   useEffect(() => () => operation.current?.abort(), [])
 
-  function unbindScenario() {
-    if (scenarioId) clearDraft()
+  function unbindScenario(nextProjectId?: string, keepUnboundDraft?: boolean) {
+    clearDraft(nextProjectId, keepUnboundDraft)
     setScenarioId('')
     setHistory([])
     setConflict(false)
@@ -88,8 +88,8 @@ export function useProjectLibrary({
     return perform('Cargando proyectos…', workspaceApi.listProjects, setProjects)
   }
 
-  function chooseProject(id: string) {
-    if (id === projectId) return
+  function chooseProject(id: string, refresh = false) {
+    if (id === projectId && !refresh) return
     if (id === '') {
       unbindScenario()
       setProjectId('')
@@ -97,7 +97,7 @@ export function useProjectLibrary({
       return
     }
     return perform('Cargando escenarios…', (signal) => workspaceApi.listScenarios(id, signal), (items) => {
-      unbindScenario()
+      unbindScenario(id, !projectId)
       setProjectId(id)
       setScenarios(items)
     })
@@ -109,6 +109,7 @@ export function useProjectLibrary({
       if (!projectId) {
         setProjectId(created.id)
         setScenarios([])
+        clearDraft(created.id, true)
       }
       setNotice('Proyecto creado.')
     })
@@ -134,7 +135,7 @@ export function useProjectLibrary({
   function chooseScenario(id: string) {
     if (id === scenarioId) return
     if (id === '') {
-      unbindScenario()
+      unbindScenario(projectId)
       return
     }
     const selected = scenarios.find((item) => item.id === id)
@@ -143,7 +144,7 @@ export function useProjectLibrary({
       setScenarioId(id)
       setHistory(runs)
       setConflict(false)
-      loadScenario(selected)
+      loadScenario(projectId, selected, 'opened')
     })
   }
 
@@ -158,19 +159,21 @@ export function useProjectLibrary({
       setScenarios(items)
       setHistory(runs)
       setConflict(false)
-      loadScenario(latest)
+      loadScenario(projectId, latest, 'opened')
       setNotice('Escenario recargado.')
     })
   }
 
-  function createScenario(name: string, config: () => SimulationRequest) {
+  function createScenario(name: string, config: () => SimulationRequest, activate = true) {
     return perform('Guardando escenario…', (signal) => workspaceApi.createScenario(projectId, name, config(), signal), (created) => {
       setScenarios((current) => [created, ...current])
-      setScenarioId(created.id)
-      setHistory([])
-      setConflict(false)
-      loadScenario(created)
-      setNotice('Escenario guardado.')
+      if (activate) {
+        setScenarioId(created.id)
+        setHistory([])
+        setConflict(false)
+        loadScenario(projectId, created, 'created')
+      }
+      setNotice(activate ? 'Escenario guardado.' : 'Copia creada en la lista de escenarios.')
     })
   }
 
@@ -181,7 +184,7 @@ export function useProjectLibrary({
       setConflict(false)
       if (updated.name !== scenario.name) setRunsRevision((current) => current + 1)
       if (renamed) renamed(updated.name)
-      else loadScenario(updated)
+      else loadScenario(projectId, updated, 'saved')
       setNotice(renamed ? 'Nombre del escenario actualizado.' : 'Cambios guardados.')
     })
   }
@@ -190,7 +193,7 @@ export function useProjectLibrary({
     return perform('Eliminando escenario…', (signal) => workspaceApi.removeScenario(projectId, scenarioId, signal), () => {
       setScenarios((current) => current.filter((item) => item.id !== scenarioId))
       setRunsRevision((current) => current + 1)
-      unbindScenario()
+      unbindScenario(projectId)
       setNotice('Escenario eliminado.')
     })
   }

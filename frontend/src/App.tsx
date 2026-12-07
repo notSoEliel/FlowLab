@@ -1,11 +1,10 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   ArrowDown, ArrowUp, ChevronDown, CircleAlert, FlaskConical, Pencil, Play, RotateCcw, Settings2, Sparkles, Trash2,
 } from 'lucide-react'
 import { AssistantDraftDialog, AssistantRunExplanation, useAssistantStatus } from './Assistant'
 import { DistributionFields, NumberField, SimulationParameterFields } from './fields'
-import { ProcessDiagram } from './ProcessDiagram'
 import { ProjectLibraryPanel } from './ProjectLibrary'
 import { Results } from './Results'
 import type { RunStatus } from './Results'
@@ -14,12 +13,18 @@ import {
 } from './simulation'
 import type { ModelDraft, SimulationRequest, SimulationResult, StationDraft } from './simulation'
 import { useProjectLibrary } from './useProjectLibrary'
+import { removeDraftIfCurrent, useEditorRecovery } from './useEditorRecovery'
 import { AccountDialog, WorkspaceDialog } from './WorkspaceDialog'
+import { readRecentProjects, recordRecentProject, removeRecentProject, removeWorkspaceDraft } from './workspaceMemory'
+import type { RecentProjects } from './workspaceMemory'
 import { workspaceApi } from './workspaceApi'
 import type { Account, RunDetail, Scenario } from './workspaceApi'
 import { IntervaloPublic } from './IntervaloPublic'
 import { projectPath, RouteLink, runPath, useNavigation } from './navigation'
 import './intervalo-workspace.css'
+import './editor-workshop.css'
+
+const ProcessDiagram = lazy(() => import('./ProcessDiagram'))
 
 function StationInspector({
   stations,
@@ -137,6 +142,8 @@ export function App() {
   const [error, setError] = useState('')
   const [announcement, setAnnouncement] = useState('')
   const [user, setUser] = useState<Account | null>(null)
+  const [recentProjects, setRecentProjects] = useState<RecentProjects>({})
+  const [routeNotice, setRouteNotice] = useState('')
   const [sessionKnown, setSessionKnown] = useState(false)
   const [accountDialogOpen, setAccountDialogOpen] = useState(false)
   const [assistantEditor, setAssistantEditor] = useState<{
@@ -150,6 +157,7 @@ export function App() {
   const sessionRequest = useRef<AbortController | null>(null)
   const nextStation = useRef(1)
   const routeAttempt = useRef('')
+  const recovery = useEditorRecovery()
   const running = status === 'running'
 
   function loadDraft(next: ModelDraft) {
@@ -164,8 +172,27 @@ export function App() {
     setAssistantEditor(null)
   }
 
-  function loadScenario(scenario: Scenario) {
+  function setRecent(projectId: string, scenarioId?: string) {
+    if (user && recordRecentProject(user.id, projectId, scenarioId)) {
+      setRecentProjects(readRecentProjects(user.id).value)
+    }
+  }
+
+  function openProjectDraft(projectId?: string, keepUnboundDraft = false) {
+    const hasRecovery = recovery.enter(user && projectId ? { accountId: user.id, projectId } : null)
+    if (user && projectId) setRecent(projectId, readRecentProjects(user.id).value[projectId]?.scenarioId)
+    if (keepUnboundDraft && localEdits && !hasRecovery) recovery.persist(draft, selectedId)
+    else loadDraft(exampleModel())
+  }
+
+  function loadScenario(projectId: string, scenario: Scenario, reason: 'opened' | 'saved' | 'created') {
+    if (reason === 'saved') removeDraftIfCurrent(recovery.receipt())
     loadDraft(fromSimulationRequest(scenario.name, scenario.config))
+    recovery.enter(user ? { accountId: user.id, projectId, scenarioId: scenario.id } : null, scenario.scenario_version_id)
+    setRecent(projectId, scenario.id)
+    if (reason === 'created' && route.page === 'model') {
+      navigate(projectPath('model', projectId, scenario.id), { replace: true, preserveFocus: true })
+    }
   }
 
   function showSavedRun(run: RunDetail, historical: boolean, projectId: string, scenarioId: string) {
@@ -178,11 +205,13 @@ export function App() {
   }
 
   const library = useProjectLibrary({
-    clearDraft: () => loadDraft(exampleModel()),
+    clearDraft: openProjectDraft,
     loadScenario,
     showRun: showSavedRun,
     expireSession: () => {
       setUser(null)
+      setRecentProjects({})
+      setRouteNotice('')
       loadDraft(exampleModel())
       setAnnouncement('Sesión cerrada.')
     },
@@ -196,6 +225,7 @@ export function App() {
       const { user: currentUser } = await workspaceApi.session(controller.signal)
       if (!currentUser || controller.signal.aborted) return
       setUser(currentUser)
+      setRecentProjects(readRecentProjects(currentUser.id).value)
       try {
         const projects = await workspaceApi.listProjects(controller.signal)
         if (!controller.signal.aborted) receiveProjects(projects)
@@ -216,6 +246,10 @@ export function App() {
   const busy = running || Boolean(library.pending)
   const editingScenario = Boolean(library.scenario &&
     !matchesSavedModel(draft, library.scenario.name, library.scenario.config))
+  const dirtyWorkspace = library.scenario ? editingScenario : Boolean(library.project && localEdits)
+  const draftProtected = recovery.slot?.persisted === true
+  const awaitingRecovery = Boolean(recovery.slot?.pending)
+  const draftConflict = recovery.conflict || library.conflict
   const currentProjectId = library.project?.id
   const wrongProject = Boolean(route.projectId && route.projectId !== currentProjectId)
   const wrongScenario = Boolean(route.scenarioId && route.scenarioId !== library.scenario?.id)
@@ -226,10 +260,18 @@ export function App() {
     !library.scenarios.some((scenario) => scenario.id === route.scenarioId))
 
   const selectFromRoute = useEffectEvent(() => {
-    if (!route.projectId || !user || !library.projects || busy || projectUnavailable || scenarioUnavailable) return
-    if ((wrongProject || wrongScenario) && editingScenario) {
-      navigate(projectPath('model', currentProjectId), { replace: true, preserveFocus: true })
-      setAnnouncement('Guarda los cambios del escenario antes de abrir otro modelo.')
+    if (!route.projectId || !user || !library.projects || busy || projectUnavailable) return
+    if (scenarioUnavailable) {
+      if (route.page === 'model') {
+        setRecent(route.projectId)
+        setRouteNotice('Ese escenario ya no está disponible. Elige otro en el proyecto.')
+        navigate(projectPath('model', route.projectId), { replace: true, preserveFocus: true })
+      }
+      return
+    }
+    if ((wrongProject || wrongScenario) && dirtyWorkspace && !draftProtected) {
+      navigate(projectPath('model', currentProjectId, library.scenario?.id), { replace: true, preserveFocus: true })
+      setRouteNotice('Conserva los cambios del editor antes de abrir otro escenario.')
       return
     }
     const target = wrongProject ? route.projectId : wrongScenario ? route.scenarioId : wrongRun ? route.runId : undefined
@@ -253,10 +295,12 @@ export function App() {
     requestAnimationFrame(() => document.getElementById('contenido')?.focus({ preventScroll: true }))
   })
   useEffect(() => {
-    const restoreFocus = () => focusAfterHistory()
+    function restoreFocus() {
+      if (window.location.pathname !== path) focusAfterHistory()
+    }
     window.addEventListener('popstate', restoreFocus)
     return () => window.removeEventListener('popstate', restoreFocus)
-  }, [])
+  }, [path])
   const assistantEditorCurrent = assistantEditor &&
     assistantEditor.draft === draft &&
     assistantEditor.userId === user?.id &&
@@ -269,12 +313,16 @@ export function App() {
     sessionRequest.current?.abort()
     setAssistantEditor(null)
     setUser(account)
+    setRecentProjects(readRecentProjects(account.id).value)
     setSessionKnown(true)
     void library.listProjects()
   }
 
-  function updateDraft(values: Partial<ModelDraft>) {
-    setDraft((current) => ({ ...current, ...values }))
+  function updateDraft(values: Partial<ModelDraft>, nextSelection = selectedId) {
+    const updated = { ...draft, ...values }
+    setDraft(updated)
+    setSelectedId(nextSelection)
+    recovery.persist(updated, nextSelection)
     setLocalEdits(true)
     setResult(null)
     setSavedResult(null)
@@ -284,6 +332,11 @@ export function App() {
     setAssistantEditor(null)
     if (status === 'complete') setStatus('stale')
     if (status === 'failed') setStatus('ready')
+  }
+
+  function selectStation(id: string) {
+    setSelectedId(id)
+    if (localEdits) recovery.persist(draft, id)
   }
 
   function replaceStation(updated: StationDraft) {
@@ -301,8 +354,7 @@ export function App() {
         ...draft.stations,
         { id, name: `Estación ${draft.stations.length + 1}`, capacity: '1', service: { kind: 'constant', time: '5' } },
       ],
-    })
-    setSelectedId(id)
+    }, id)
     setAnnouncement('Estación agregada al final del proceso.')
   }
 
@@ -317,13 +369,13 @@ export function App() {
     const stations = draft.stations.filter((station) => station.id !== id)
     const next = stations[Math.min(index, stations.length - 1)]
     if (!next) return
-    updateDraft({ stations })
-    setSelectedId(next.id)
+    updateDraft({ stations }, next.id)
     setAnnouncement('Estación quitada del proceso.')
   }
 
   function loadExample() {
-    loadDraft(exampleModel())
+    const example = exampleModel()
+    updateDraft(example, example.stations[0]?.id ?? '')
     setAnnouncement('Ejemplo de atención ambulatoria cargado.')
   }
 
@@ -333,14 +385,13 @@ export function App() {
 
   function applyAssistantDraft(next: ModelDraft) {
     if (!assistantEditorCurrent || busy) return
-    loadDraft(next)
-    setLocalEdits(true)
+    updateDraft(next, next.stations[0]?.id ?? '')
     setAnnouncement('Borrador aplicado al editor. Puedes revisar, guardar o ejecutar el proceso.')
     editorName.current?.focus()
   }
 
   function loadDemoCopy(config: SimulationRequest) {
-    library.unbindScenario()
+    void library.chooseProject('')
     loadDraft(fromSimulationRequest('Atención ambulatoria · copia de la demo', config))
     setSelectedId('consulta')
     setAnnouncement('Copia de la demo abierta en el editor.')
@@ -354,7 +405,7 @@ export function App() {
 
   async function simulate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (busy) return
+    if (busy || awaitingRecovery) return
     setError('')
     setAnnouncement('')
     setResult(null)
@@ -374,6 +425,7 @@ export function App() {
   }
 
   async function chooseProject(id: string) {
+    setRouteNotice('')
     const selected = await library.chooseProject(id)
     if (selected === false) return false
     if (route.page === 'model' || route.page === 'history' || route.page === 'compare') {
@@ -383,9 +435,56 @@ export function App() {
   }
 
   async function openEditor(id: string) {
-    const selected = await library.chooseProject(id)
-    if (selected !== false) navigate(projectPath('model', id))
+    setRouteNotice('')
+    const selected = await library.chooseProject(id, true)
+    if (selected !== false) {
+      const recent = user ? readRecentProjects(user.id).value[id] : undefined
+      navigate(projectPath('model', id, recent?.scenarioId))
+    }
     return selected
+  }
+
+  async function chooseScenario(id: string) {
+    setRouteNotice('')
+    const selected = await library.chooseScenario(id)
+    if (selected !== false && route.page === 'model') {
+      navigate(projectPath('model', currentProjectId, id), { replace: true, preserveFocus: true })
+    }
+    return selected
+  }
+
+  async function saveAlternative(name: string) {
+    if (awaitingRecovery) return false
+    const receipt = recovery.receipt()
+    const saved = await library.createScenario(name, () => toSimulationRequest(draft))
+    if (saved) removeDraftIfCurrent(receipt)
+    return saved
+  }
+
+  function duplicateScenario(scenario: Scenario, name: string) {
+    return library.createScenario(name, () => scenario.config, false)
+  }
+
+  function retakeDraft() {
+    const stored = recovery.retake()
+    if (!stored) return
+    loadDraft(stored.model)
+    setLocalEdits(true)
+    if (stored.model.stations.some(({ id }) => id === stored.selectedId)) setSelectedId(stored.selectedId)
+    setAnnouncement('Borrador recuperado en el editor.')
+    requestAnimationFrame(() => editorName.current?.focus())
+  }
+
+  function renameEditor(name: string) {
+    const renamed = { ...draft, name }
+    setDraft(renamed)
+    if (localEdits) recovery.persist(renamed, selectedId)
+  }
+
+  function discardDraft() {
+    if (!recovery.discard()) return
+    setAnnouncement('Borrador descartado.')
+    requestAnimationFrame(() => editorName.current?.focus())
   }
 
   function openRun(id: string) {
@@ -393,8 +492,30 @@ export function App() {
   }
 
   async function removeProject() {
+    const scenarios = library.scenarios
     const removed = await library.removeProject()
+    if (removed && user && currentProjectId) {
+      removeWorkspaceDraft({ accountId: user.id, projectId: currentProjectId })
+      for (const scenario of scenarios) {
+        removeWorkspaceDraft({ accountId: user.id, projectId: currentProjectId, scenarioId: scenario.id })
+      }
+      removeRecentProject(user.id, currentProjectId)
+      setRecentProjects(readRecentProjects(user.id).value)
+    }
     if (removed && route.projectId) navigate('/proyectos', { replace: true })
+    return removed
+  }
+
+  async function removeScenario() {
+    const scenarioId = library.scenario?.id
+    const removed = await library.removeScenario()
+    if (removed && user && currentProjectId && scenarioId) {
+      removeWorkspaceDraft({ accountId: user.id, projectId: currentProjectId, scenarioId })
+    }
+    if (removed && currentProjectId && route.page === 'model') {
+      setRecent(currentProjectId)
+      navigate(projectPath('model', currentProjectId), { replace: true, preserveFocus: true })
+    }
     return removed
   }
 
@@ -408,12 +529,13 @@ export function App() {
     : page === 'about' ? 'Cómo funciona' : pageTitle
   useEffect(() => { document.title = `FlowLab · ${browserTitle}` }, [browserTitle])
   const contextProject = route.projectId || currentProjectId
+  const contextScenario = library.project?.id === contextProject ? library.scenario?.id : route.scenarioId
   const navigation = publicPage
     ? [['Inicio', '/', page === 'home'], ['Cómo funciona', '/como-funciona', page === 'about'], ['Demo', '/demo', page === 'demo'], ['Proyectos', '/proyectos', false]] as const
-    : [['Proyectos', '/proyectos', page === 'projects'], ['Modelo', projectPath('model', contextProject), page === 'model'],
+    : [['Proyectos', '/proyectos', page === 'projects'], ['Modelo', projectPath('model', contextProject, contextScenario), page === 'model'],
         ['Ejecuciones', projectPath('history', contextProject), page === 'history' || page === 'run'],
         ['Comparar', projectPath('compare', contextProject), page === 'compare'], ['Resultados', '/resultados', page === 'results']] as const
-  const routeUnavailable = projectUnavailable || scenarioUnavailable
+  const routeUnavailable = projectUnavailable || (scenarioUnavailable && page !== 'model')
   const routeLoading = (wrongProject || wrongScenario || wrongRun) && Boolean(library.pending || !library.projects)
   const routeError = (wrongProject || wrongScenario || wrongRun) && Boolean(library.error)
   const panelView = page === 'projects' || page === 'history' || page === 'compare' || page === 'model' ? page : null
@@ -472,21 +594,47 @@ export function App() {
           <ProjectLibraryPanel
             user={user}
             library={library}
-            editing={editingScenario}
+            editing={dirtyWorkspace && !awaitingRecovery}
             disabled={busy}
             configured={() => toSimulationRequest(draft)}
             draftName={draft.name}
-            renameDraft={(name) => setDraft((current) => ({ ...current, name }))}
+            renameDraft={renameEditor}
             view={panelView}
             chooseProject={chooseProject}
             openEditor={openEditor}
             openRun={openRun}
             removeProject={removeProject}
+            onRemoveScenario={removeScenario}
+            onSelectScenario={chooseScenario}
+            onDuplicateScenario={duplicateScenario}
+            onSaveAlternative={saveAlternative}
+            recentProjects={recentProjects}
+            draftProtected={draftProtected}
+            draftPending={awaitingRecovery}
+            draftGuarded={awaitingRecovery || draftConflict}
           />
         ) : null}
         {page === 'model' && (
+        <>
+        {routeNotice && <p className="workshop-notice" role="status">{routeNotice}</p>}
+        {(awaitingRecovery || recovery.conflict) && (
+          <section className="workshop-recovery" aria-labelledby="workshop-recovery-title">
+            <div>
+              <h2 id="workshop-recovery-title">{recovery.conflict ? 'La versión guardada cambió' : 'Hay un borrador en este navegador'}</h2>
+              <p>{recovery.conflict
+                ? 'Puedes revisar tu edición y guardarla como alternativa. La versión más reciente del escenario se conservará.'
+                : 'Retoma tu edición donde la dejaste o continúa con la versión guardada.'}</p>
+            </div>
+            {awaitingRecovery && (
+              <div className="workshop-recovery__actions">
+                <button type="button" className="button button--primary" onClick={retakeDraft}>Retomar borrador</button>
+                <button type="button" className="button button--secondary" onClick={discardDraft}>Descartar borrador</button>
+              </div>
+            )}
+          </section>
+        )}
         <form onSubmit={simulate} noValidate>
-          <fieldset disabled={busy} className="workspace__controls">
+          <fieldset disabled={busy || awaitingRecovery} className="workspace__controls">
             <header className="workspace-heading">
               <div className="workspace-heading__project">
                 <label htmlFor="model-name">Nombre del proceso</label>
@@ -501,6 +649,15 @@ export function App() {
                   />
                   <Pencil size={16} aria-hidden="true" />
                 </div>
+                {library.project && (
+                  <p className="workshop-draft-state" role="status">
+                    <span>{draftProtected ? 'Borrador en este navegador'
+                      : recovery.slot?.warning === 'other-tab' ? 'Otra pestaña guardó un borrador de este escenario. Tu edición sigue abierta.'
+                        : localEdits && recovery.slot?.warning === 'unavailable' ? 'El navegador no pudo guardar el borrador.'
+                          : library.scenario ? 'Versión guardada del escenario' : 'Modelo del proyecto sin escenario'}</span>
+                    {draftProtected && recovery.slot?.recovered && <small>Recuperado</small>}
+                  </p>
+                )}
               </div>
               <div className="workspace-heading__actions">
                 <button type="button" className="button button--secondary" aria-haspopup="dialog" disabled={!sessionKnown} onClick={openAssistantEditor}>
@@ -518,17 +675,19 @@ export function App() {
               <p className="run-error" role="alert"><CircleAlert size={18} aria-hidden="true" />{error}</p>
             ) : null}
             <div className="model-grid">
-              <ProcessDiagram
-                stations={draft.stations}
-                selectedId={selectedId}
-                onSelect={setSelectedId}
-                onAdd={addStation}
-                atCapacity={draft.stations.length >= limits.stations}
-              />
+              <Suspense fallback={<p className="workspace-state" role="status">Cargando el diagrama…</p>}>
+                <ProcessDiagram
+                  stations={draft.stations}
+                  selectedId={selectedId}
+                  onSelect={selectStation}
+                  onAdd={addStation}
+                  atCapacity={draft.stations.length >= limits.stations}
+                />
+              </Suspense>
               <StationInspector
                 stations={draft.stations}
                 selectedId={selectedId}
-                select={setSelectedId}
+                select={selectStation}
                 update={replaceStation}
                 move={reorderStation}
                 remove={removeStation}
@@ -537,6 +696,7 @@ export function App() {
             <SimulationParameters draft={draft} update={updateDraft} />
           </fieldset>
         </form>
+        </>
         )}
         {(page === 'model' || page === 'results' || page === 'run') && (
         <Results result={result} status={status} context={resultContext}>

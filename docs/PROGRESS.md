@@ -91,3 +91,19 @@ La demo guía las dos ejecuciones de la clínica desde la portada, deja consulta
 | Revisión visual y accesibilidad | Capturas reales en escritorio y móvil. Se verificaron el teclado, el movimiento reducido y las reglas de axe ejecutadas. |
 
 El caso determinista conserva 13 frente a 0 minutos de espera promedio y 14 frente a 18 atenciones completadas. Con un recurso, aparece una persona en cola en el minuto 10 y se contabilizan cinco al corte. Las tasas y el intervalo del proyecto estocástico se verifican por separado. La recuperación de borradores queda para un ciclo posterior. [Recorrido](../README.md#recorrido-de-prueba) · [Evidencia](evidence/README.md#incremento-6--demo-de-intervalo)
+
+## 7 de diciembre de 2026 · Editor y proyectos
+
+La biblioteca ofrece Continuar para volver al último escenario de cada proyecto. El editor distingue la configuración guardada de un borrador local y permite retomar incluso campos incompletos tras cerrar la pestaña. Si cambió la revisión base, la edición recuperada puede guardarse como alternativa. Se mantuvo disponible el editor si el navegador bloquea el almacenamiento.
+
+Duplicar toma la configuración guardada y conserva el escenario activo. Guardar como alternativa usa la edición actual y abre el nuevo escenario al terminar. Se comprobó que ambos métodos conservan la configuración, la versión y el historial del escenario original. En la clínica, las dos configuraciones siguieron dando 14 y 18 atenciones completadas en las respectivas ejecuciones de SimPy.
+
+La composición elegida conserva el diagrama como superficie principal y lleva la gestión de escenarios a una franja superior. La revisión y las capturas de escritorio y móvil están en el material auxiliar. El código del diagrama se carga al abrir el editor. [Guía](../README.md#retomar-y-preparar-una-alternativa) · [Evidencias](evidence/README.md#incremento-7--editor-y-proyectos)
+
+| Control | Resultado observado |
+| --- | --- |
+| Motor y PostgreSQL | 62 pruebas de Pytest con PostgreSQL desechable. Ruff y formato correctos. |
+| Frontend | 17 pruebas de Vitest. ESLint, TypeScript y Vite correctos. |
+| Chromium | 22 pruebas de navegador contra Compose, incluida la integración con Ollama. En la instancia habitual pasaron las 10 pruebas del editor y la demo pública. |
+| WebKit | Pasaron los 6 recorridos del editor y proyectos, más la regresión de Ollama. La prueba de teclado a 390 px pasó seis veces seguidas. La matriz completa se vio afectada por clics desplazados, reproducidos también en una página mínima de control. |
+| Revisión visual | Antes y después del editor a 1440 y 390 px, biblioteca con recientes, conflicto y comparación a 1280 px. Se revisaron foco, movimiento reducido y las reglas de axe ejecutadas. |

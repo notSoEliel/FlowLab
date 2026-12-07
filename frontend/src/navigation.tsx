@@ -25,13 +25,16 @@ export function readRoute(path: string): Route {
   if (page) return { page }
   const run = normalized.match(new RegExp(`^/proyectos/(${idPattern})/escenarios/(${idPattern})/ejecuciones/(${idPattern})$`))
   if (run) return { page: 'run', projectId: run[1], scenarioId: run[2], runId: run[3] }
+  const model = normalized.match(new RegExp(`^/proyectos/(${idPattern})/escenarios/(${idPattern})/modelo$`))
+  if (model) return { page: 'model', projectId: model[1], scenarioId: model[2] }
   const project = normalized.match(new RegExp(`^/proyectos/(${idPattern})(?:/(modelo|ejecuciones|comparar))?$`))
   if (!project) return { page: 'missing' }
   const segment = (project[2] || 'modelo') as keyof typeof pageBySegment
   return { page: pageBySegment[segment], projectId: project[1] }
 }
 
-export function projectPath(page: ProjectView, projectId?: string) {
+export function projectPath(page: ProjectView, projectId?: string, scenarioId?: string) {
+  if (page === 'model' && projectId && scenarioId) return `/proyectos/${projectId}/escenarios/${scenarioId}/modelo`
   return projectId ? `/proyectos/${projectId}/${projectPages[page]}` : `/${projectPages[page]}`
 }
 

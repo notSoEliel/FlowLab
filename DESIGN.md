@@ -91,3 +91,11 @@ El objetivo de interoperabilidad sigue siendo Web Baseline Widely available para
 La portada presenta la decisión de capacidad y enlaza a un recorrido de tres pasos. En la demo, cada resultado ofrece la siguiente acción y sigue disponible al cambiar de capacidad. La gráfica escalonada subraya que la cola cambia en instantes concretos. El eje vertical conserva una escala común una vez disponibles ambas ejecuciones. La reproducción empieza a petición del visitante y el cursor nativo y la tabla permiten consultar los datos sin movimiento.
 
 La comparación pública reúne el ajuste y sus dos efectos sobre un fondo violeta profundo. En la vista privada, «Qué cambió» precede a los indicadores y a la procedencia de las ejecuciones. La carga de esa vista se difiere hasta abrir Comparar. Los resultados descriptivos tienen un rótulo y su motivo, y los intervalos se muestran solo cuando corresponde. La copia de la clínica pide confirmación si el editor tiene cambios sin guardar. El foco inicial del diálogo se coloca en Cancelar.
+
+### Espacio de trabajo y proyectos
+
+Se exploraron dos composiciones antes de implementar. Una barra de proyecto y escenario encima del diagrama permite separar el inventario con un desplegable. Una biblioteca permanente al lado del diagrama y el inspector exige tres columnas y reduce el espacio de lectura a 1280 px. Se eligió la barra compacta. El orden en móvil conserva las acciones, el diagrama y luego las propiedades.
+
+La biblioteca ordena primero los proyectos abiertos recientemente en este navegador. Las filas ofrecen el acceso principal y separan la evidencia del último acceso y la fecha de edición. La lista de escenarios marca el activo y coloca Duplicar junto al modelo de origen. La barra distingue la versión guardada de la edición local. Cuando el borrador espera una decisión, se muestran Retomar y Descartar antes del formulario. Un conflicto de revisión deja disponible Guardar como alternativa tras recuperar el borrador.
+
+Se aplicaron Anthropic frontend-design y Modern Web Guidance de Google para las composiciones, los controles nativos, los anchos y los estados de foco. El módulo del diagrama y sus estilos se cargan al abrir el editor.

@@ -33,3 +33,9 @@ Los resultados en Docker se comprobaron con una instancia PostgreSQL desechable.
 `capturas/intervalo-demo/` en el material auxiliar reúne la portada, la cola de Consulta con una persona en espera en el minuto 10, la comparación tras ejecutar las dos capacidades y la copia abierta en el editor. En `privada/` están las capturas de la comparación a 1280 y 390 px y la respuesta real del motor de comparación con configuraciones históricas.
 
 Para regenerar las capturas de la demo, define `FLOWLAB_INTERVALO_EVIDENCE_DIR` y ejecuta `npm run test:e2e -- tests/e2e/intervalo.spec.ts`. Para las privadas, usa `FLOWLAB_COMPARISON_EVIDENCE_DIR` y las condiciones de PostgreSQL del incremento 3. Las pruebas trabajan con configuraciones ficticias.
+
+## Incremento 7 · Editor y proyectos
+
+`capturas/editor-proyectos/antes/` en el material auxiliar conserva el editor y la biblioteca del commit anterior con la clínica ficticia. `despues/` reúne el editor renovado, la recuperación de un borrador a 1440 px, una edición incompleta a 390 px, el conflicto de revisión a 1280 px y la comparación de las simulaciones conservadas.
+
+Para regenerar las capturas del recorrido, apunta `FLOWLAB_E2E_BASE_URL` a una instancia con PostgreSQL desechable, activa `FLOWLAB_REQUIRE_PERSISTENCE=1`, define `FLOWLAB_WORKSHOP_EVIDENCE_DIR` y ejecuta `npm run test:e2e -- tests/e2e/editor-projects.spec.ts`.

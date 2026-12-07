@@ -3,6 +3,7 @@ import { Background, BackgroundVariant, Handle, MarkerType, Panel, Position, Rea
 import type { Edge, Node, NodeProps, NodeTypes } from '@xyflow/react'
 import { stationCount } from './simulation'
 import type { StationDraft } from './simulation'
+import '@xyflow/react/dist/style.css'
 
 type StationNode = Node<{
   name: string
@@ -86,7 +87,7 @@ function ViewportControls() {
   )
 }
 
-export function ProcessDiagram({
+export default function ProcessDiagram({
   stations,
   selectedId,
   onSelect,

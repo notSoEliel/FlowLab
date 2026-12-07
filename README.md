@@ -12,6 +12,13 @@ El simulador permite editar una cadena de estaciones, configurar llegadas y recu
 4. Usa **Abrir esta configuración en el editor** para trabajar en una copia del caso seleccionado. Puedes editar la cadena, los tiempos de servicio y las llegadas. **Resultados** abre la última simulación de la sesión.
 5. Inicia sesión y abre **Proyectos** para guardar escenarios. Usa **Ejecutar y guardar** para registrar la versión simulada. **Ejecuciones** recupera el historial. **Comparar** muestra los parámetros que cambiaron y la diferencia de los indicadores a partir de las versiones de las dos ejecuciones elegidas.
 
+## Retomar y preparar una alternativa
+
+En **Proyectos**, pulsa **Continuar** para abrir el último escenario del proyecto en este navegador. Al volver a un escenario con una edición local, usa **Retomar borrador** o **Descartar borrador**. Si la revisión guardada cambió, puedes recuperar tu edición y guardarla como alternativa. Si el navegador bloquea el almacenamiento, avisa al editar y permite seguir simulando y guardando como de costumbre.
+
+- **Duplicar**, en **Escenarios del proyecto**, copia la configuración guardada del escenario elegido y crea otro escenario con nombre propio.
+- **Guardar como alternativa**, en el editor, usa la configuración que estás editando. Puedes ejecutar ambas versiones y compararlas sin alterar la configuración ni el historial del escenario base.
+
 ## Ejecutar con Docker
 
 ```sh

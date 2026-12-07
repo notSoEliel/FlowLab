@@ -1,0 +1,329 @@
+.workspace--model .workspace-page-heading {
+  margin-block-end: clamp(0.75rem, 1.7vw, 1.2rem);
+  padding-block-end: 0.8rem;
+}
+
+.workspace--model .workspace-page-heading h1 {
+  font-size: clamp(2.25rem, calc(1.4rem + 2.65vw), 4rem);
+}
+
+.workspace--model .workspace-page-heading p { margin-block-start: 0.42rem; }
+
+.workspace--model .workspace-breadcrumb {
+  margin-block-end: 0.28rem;
+  overflow-wrap: anywhere;
+}
+
+.workspace--model .workspace-heading { margin-block-end: 0.96rem; }
+.workspace--model .workspace-heading__project { flex-basis: 19rem; }
+.workspace--model .workspace-heading__actions { gap: 0.45rem; }
+
+@media (min-width: 65rem) {
+  .workspace--model .model-grid { grid-template-columns: minmax(0, 2.8fr) minmax(19rem, 1fr); }
+}
+
+.project-library--model {
+  margin-block-end: 0.95rem;
+}
+
+.project-library--model :is(.project-library__header, .project-library__execution) {
+  padding-block: 0.58rem;
+}
+
+.project-library--model .project-library__selection {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.72rem 1.2rem;
+  padding-block: 0.72rem;
+}
+
+.project-library--model .project-library__slot + .project-library__slot {
+  border-inline-start: 1px solid var(--frame);
+  padding-inline-start: 1.05rem;
+}
+
+.project-library--model .library-heading h2 { font-size: 1rem; }
+.project-library--model .library-heading .section-icon {
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+}
+.project-library--model .project-library__account .button { min-block-size: 2.15rem; }
+.project-library__editor-jump { display: none; }
+
+.project-library--model .button:disabled {
+  border-color: var(--frame);
+  background: #f0ebf5;
+  color: #5b5367;
+}
+
+.project-library--model .project-library__execution {
+  background: var(--surface-low);
+}
+
+.workshop-draft-status {
+  min-inline-size: 0;
+  font-size: 0.85rem;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+
+.workshop-notice,
+.workshop-recovery {
+  margin-block: 0 0.9rem;
+  padding: 0.8rem clamp(0.75rem, 2vw, 1rem);
+  border: 1px solid var(--frame);
+  border-inline-start: 3px solid var(--action);
+  border-radius: 0.4rem;
+  background: #f0edf9;
+}
+
+.workshop-notice {
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.workshop-recovery {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  border-inline-start-color: #8b673a;
+  background: #fbf5ea;
+}
+
+.workshop-recovery h2 { font-size: 1.05rem; }
+
+.workshop-recovery p {
+  max-inline-size: 68ch;
+  margin-block-start: 0.28rem;
+  color: var(--text-muted);
+  font-size: 0.87rem;
+  line-height: 1.45;
+}
+
+.workshop-recovery__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.workshop-draft-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.14rem 0.55rem;
+  margin-block-start: 0.32rem;
+  padding-inline-start: 0.52rem;
+  border-inline-start: 2px solid #b6a7cf;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.workshop-draft-state small { color: var(--action-hover); font-size: inherit; font-weight: 620; }
+
+.workshop-invalid {
+  padding: 0.65rem clamp(0.75rem, 2vw, 1.15rem);
+  border-block-start: 1px solid var(--frame);
+  color: var(--danger);
+  font-size: 0.84rem;
+}
+
+.project-workshop {
+  border-block-start: 1px solid var(--frame);
+}
+
+.project-workshop__heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  padding: 1.05rem clamp(0.75rem, 2vw, 1.25rem) 0.85rem;
+  background: var(--surface-low);
+}
+
+.project-workshop__heading h3 {
+  font: 500 clamp(1.75rem, calc(1.1rem + 1.3vw), 2.45rem) / 1.1 var(--editorial);
+  letter-spacing: -0.032em;
+}
+
+.project-workshop__heading p, .project-workshop__heading > span {
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.project-workshop__heading p { margin-block-start: 0.28rem; }
+
+.project-workshop .project-directory li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem clamp(0.55rem, 2vw, 1rem);
+  padding: 0.78rem clamp(0.75rem, 2vw, 1.25rem);
+}
+
+.project-workshop .project-directory li[aria-current] {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  background: #f6f2fb;
+  box-shadow: inset 3px 0 var(--action);
+}
+
+.project-workshop__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border: 1px solid var(--frame);
+  border-radius: 0.37rem;
+  color: var(--action);
+  background: var(--surface);
+}
+
+.project-workshop__item {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.project-workshop__item h4 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.03rem;
+  font-weight: 635;
+  letter-spacing: -0.025em;
+}
+
+.workshop-current {
+  justify-self: start;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding: 0.22rem 0.4rem;
+  border: 1px solid #c8c0dd;
+  border-radius: 0.33rem;
+  background: #efeaf8;
+  color: #473361;
+  font-size: 0.75rem;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+
+.scenario-workshop {
+  border-block-start: 1px solid var(--frame);
+}
+
+.scenario-workshop summary {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.5rem;
+  gap: 0.48rem;
+  padding-inline: clamp(0.75rem, 2vw, 1.15rem);
+  list-style: none;
+  font-size: 0.86rem;
+  font-weight: 620;
+}
+
+.scenario-workshop summary::-webkit-details-marker { display: none; }
+.scenario-workshop summary:hover { background: var(--surface-low); }
+.scenario-workshop summary:focus-visible { outline-offset: -3px; }
+
+.scenario-workshop__count {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.scenario-workshop__chevron {
+  flex: none;
+  color: var(--action-hover);
+}
+
+.scenario-workshop[open] .scenario-workshop__chevron { rotate: 180deg; }
+.scenario-workshop__list { margin: 0; padding: 0; list-style: none; }
+
+.scenario-workshop__list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  min-block-size: 2.7rem;
+  gap: 0.4rem 0.8rem;
+  padding: 0.45rem clamp(0.75rem, 2vw, 1.15rem);
+  border-block-start: 1px solid var(--frame);
+}
+
+.scenario-workshop__list li[aria-current] {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  background: #f6f2fb;
+  box-shadow: inset 3px 0 var(--action);
+}
+
+.scenario-workshop__list strong {
+  min-inline-size: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.scenario-workshop__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.scenario-workshop__actions .button {
+  min-block-size: 2.1rem;
+  padding-inline: 0.5rem;
+}
+
+@media (max-width: 51rem) {
+  .project-library--model .project-library__selection { grid-template-columns: minmax(0, 1fr); }
+
+  .project-library--model .project-library__slot + .project-library__slot {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--frame);
+    padding-block-start: 0.64rem;
+    padding-inline-start: 0;
+  }
+}
+
+@media (max-width: 30rem) {
+  .workspace--model { padding-block-start: 1.2rem; }
+  .workspace--model .workspace-heading__actions .button { flex: 1 1 auto; }
+  .workshop-recovery__actions { inline-size: 100%; }
+  .workshop-recovery__actions .button { flex: 1 1 auto; }
+
+  .project-library__editor-jump {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 1.75rem;
+    color: var(--action-hover);
+    font-size: 0.82rem;
+    font-weight: 610;
+    text-underline-offset: 0.18em;
+  }
+
+  .project-library--model .project-library__account {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .project-library--model .project-library__selection .resource-actions .button,
+  .project-library--model .project-library__execution .resource-actions .button {
+    padding-inline: 0.58rem;
+    font-size: 0.82rem;
+  }
+
+  .project-workshop .project-directory li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .project-workshop .project-directory li[aria-current] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .project-workshop .project-directory .button,
+  .project-workshop .project-directory .workshop-current { grid-column: 2; justify-self: start; }
+
+  .scenario-workshop__list li, .scenario-workshop__list li[aria-current] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

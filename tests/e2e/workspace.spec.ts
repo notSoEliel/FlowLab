@@ -5,10 +5,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 const results = (page: Page) => page.getByRole('region', { name: 'Resultados de la simulación' });
 
-async function run(page: Page) {
+async function run(page: Page, start = () => page.getByRole('button', { name: 'Ejecutar simulación' }).click()) {
   const response = page.waitForResponse((item) =>
     item.url().endsWith('/api/simulations') && item.request().method() === 'POST');
-  await page.getByRole('button', { name: 'Ejecutar simulación' }).click();
+  await start();
   const execution = await response;
   expect(execution.status()).toBe(200);
   await expect(results(page).getByText('Ejecución completada')).toBeVisible();
@@ -112,10 +112,11 @@ for (const width of [1280, 390, 320]) {
     await expect(page.getByRole('main')).toBeFocused();
     const capacity = page.getByRole('spinbutton', { name: 'Capacidad', exact: true });
     await capacity.focus();
-    await page.keyboard.press('ArrowUp');
+    await expect(capacity).toBeFocused();
+    await capacity.press('ArrowUp');
     await expect(capacity).toHaveValue('3');
 
-    await run(page);
+    await run(page, () => capacity.press('Enter'));
     const metrics = results(page).getByRole('table');
     await expect(metrics).toBeVisible();
     expect(await metrics.evaluate((table) => table.scrollWidth <= table.parentElement!.clientWidth))

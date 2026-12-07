@@ -9,6 +9,11 @@ const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 test.use({ trace: 'off' });
 
+async function activate(control: Locator) {
+  await expect(control).toBeEnabled();
+  await control.press('Enter');
+}
+
 async function capture(page: Page, locator: Locator, filename: string) {
   const output = process.env.FLOWLAB_ASSISTANT_EVIDENCE_DIR;
   if (!output) return;
@@ -65,13 +70,13 @@ test('revisa un borrador de Ollama y explica después una ejecución de SimPy', 
   try {
     await page.goto('/modelo');
     await page.getByLabel('Proyecto activo').selectOption(project.id);
-    await page.getByRole('button', { name: 'Generar borrador con IA' }).click();
+    await activate(page.getByRole('button', { name: 'Generar borrador con IA' }));
     const dialog = page.getByRole('dialog', { name: 'Generar borrador con IA' });
     await expect(dialog.getByLabel('Descripción del proceso')).toBeFocused();
     await dialog.getByLabel('Descripción del proceso').fill(description);
     await capture(page, dialog, '06-descripcion-real-1440.png');
     const response = page.waitForResponse((value) => value.url().endsWith('/api/assistant/drafts'));
-    await dialog.getByRole('button', { name: 'Generar borrador', exact: true }).click();
+    await activate(dialog.getByRole('button', { name: 'Generar borrador', exact: true }));
     const draftResponse = await response;
     expect(draftResponse.status()).toBe(200);
     const draft = await draftResponse.json();
@@ -82,24 +87,24 @@ test('revisa un borrador de Ollama y explica después una ejecución de SimPy', 
     });
     await expect(dialog.getByRole('heading', { name: 'Borrador propuesto' })).toBeVisible();
     await capture(page, dialog, '07-borrador-real-1440.png');
-    await dialog.getByRole('button', { name: 'Aplicar borrador al editor' }).click();
+    await activate(dialog.getByRole('button', { name: 'Aplicar borrador al editor' }));
     await expect(dialog).toHaveCount(0);
     expect(unsolicitedWrites).toBe(0);
     page.off('request', recordWrites);
 
-    await page.getByRole('button', { name: 'Guardar como escenario' }).click();
+    await activate(page.getByRole('button', { name: 'Guardar como escenario' }));
     const scenarioDialog = page.getByRole('dialog', { name: 'Guardar como escenario' });
     await scenarioDialog.getByLabel('Nombre del escenario').fill('Escenario generado');
-    await scenarioDialog.getByRole('button', { name: 'Guardar escenario', exact: true }).click();
+    await activate(scenarioDialog.getByRole('button', { name: 'Guardar escenario', exact: true }));
     const simulationResponse = page.waitForResponse((value) =>
       value.request().method() === 'POST' && /\/scenarios\/[^/]+\/runs$/.test(value.url()));
-    await page.getByRole('button', { name: 'Ejecutar y guardar', exact: true }).click();
+    await activate(page.getByRole('button', { name: 'Ejecutar y guardar', exact: true }));
     const simulation = await simulationResponse;
     expect(simulation.status()).toBe(201);
     const run = await simulation.json();
     expect(run.result.summary).toMatchObject({ completed_mean: 6, throughput_mean_per_hour: 18 });
     const explanationResponse = page.waitForResponse((value) => value.url().endsWith('/explanation'));
-    await page.getByRole('button', { name: 'Explicar ejecución con IA' }).click();
+    await activate(page.getByRole('button', { name: 'Explicar ejecución con IA' }));
     const analysis = await explanationResponse;
     expect(analysis.status()).toBe(200);
     const explanation = await analysis.json();
