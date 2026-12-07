@@ -99,3 +99,9 @@ Se exploraron dos composiciones antes de implementar. Una barra de proyecto y es
 La biblioteca ordena primero los proyectos abiertos recientemente en este navegador. Las filas ofrecen el acceso principal y separan la evidencia del último acceso y la fecha de edición. La lista de escenarios marca el activo y coloca Duplicar junto al modelo de origen. La barra distingue la versión guardada de la edición local. Cuando el borrador espera una decisión, se muestran Retomar y Descartar antes del formulario. Un conflicto de revisión deja disponible Guardar como alternativa tras recuperar el borrador.
 
 Se aplicaron Anthropic frontend-design y Modern Web Guidance de Google para las composiciones, los controles nativos, los anchos y los estados de foco. El módulo del diagrama y sus estilos se cargan al abrir el editor.
+
+### Diagnóstico por estación
+
+Se consideraron filas expandibles dentro de la tabla y un panel propio después del diagnóstico. El panel se eligió para que la gráfica tenga todo el ancho disponible y los selectores mantengan su lectura en móvil. La jerarquía pasa de los indicadores generales a una estación y una réplica. Las tres mediciones destacan sobre un fondo lila, con los controles y encabezados de la variante Intervalo.
+
+La reproducción reutiliza el gráfico escalonado y el control nativo de la clínica. Empieza al pulsar Reproducir. El cursor funciona con teclado y la tabla permite consultar los instantes exactos. En pantallas estrechas los controles se apilan y el panel conserva las unidades junto a las cifras.

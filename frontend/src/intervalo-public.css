@@ -488,6 +488,7 @@
   align-items: start;
   gap: 0.55rem 1.4rem;
 }
+.intervalo-replay__header > div { min-inline-size: 0; overflow-wrap: anywhere; }
 .intervalo-replay__header h2,
 .intervalo-demo-comparison h2 {
   font: 500 clamp(2rem, 3vw, 3.45rem) / 1.02 var(--intervalo-heading);
@@ -512,7 +513,7 @@
 .intervalo-replay__figure { margin: 1.3rem 0 1.05rem; }
 .intervalo-replay__plot {
   display: grid;
-  grid-template-columns: 1.6rem minmax(0, 1fr);
+  grid-template-columns: minmax(1.6rem, max-content) minmax(0, 1fr);
   grid-template-rows: clamp(8rem, 17vw, 12rem) auto;
   gap: 0.3rem 0.5rem;
   color: var(--intervalo-muted);
@@ -554,10 +555,36 @@
   color: var(--intervalo-ink);
   font: 630 1.65rem / 1 var(--display);
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 .intervalo-replay__reading dd span { color: var(--intervalo-muted); font: 500 0.82rem / 1.1 'IBM Plex Sans Variable', sans-serif; }
 .intervalo-replay__data { margin-block-start: 0.8rem; font-size: 0.86rem; }
 .intervalo-replay__data summary { padding-block: 0.4rem; font-weight: 650; }
+.intervalo-replay__pages {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.65rem;
+  margin-block: 0.45rem 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+.intervalo-replay__pages .button { min-block-size: 2.2rem; padding-inline: 0.65rem; }
+.intervalo-replay__pages .button[aria-disabled='true'] {
+  border-color: var(--frame);
+  background: var(--surface-low);
+  color: var(--text-muted);
+  cursor: default;
+}
+.intervalo-replay__data-page {
+  max-block-size: 20rem;
+  max-inline-size: 28rem;
+  overflow: auto;
+}
+.intervalo-replay__data-page thead {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--intervalo-surface, var(--surface));
+}
 
 .intervalo-demo-comparison {
   display: grid;

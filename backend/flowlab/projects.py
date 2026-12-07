@@ -1,17 +1,24 @@
 from datetime import UTC, datetime
 from importlib.metadata import version
-from typing import Annotated, Self
+from typing import Annotated, Any, Self
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Response
-from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator, model_validator
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    StringConstraints,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 from sqlalchemy import select
 
 from flowlab.auth import CurrentUser, browser_request
-from flowlab.contracts import InputModel, SimulationConfig, SimulationResult, Summary
+from flowlab.contracts import InputModel, QueueTrace, SimulationConfig, SimulationResult, Summary
 from flowlab.database import Database
 from flowlab.persistence_models import Project, Scenario, ScenarioVersion, SimulationRun
-from flowlab.simulation import simulate
+from flowlab.simulation import run_replication, simulate
 
 RECENT_LIMIT = 100
 ENGINE_VERSION = f"flowlab-des/1+simpy-{version('simpy')}"
@@ -90,6 +97,13 @@ class RunSummary(BaseModel):
 class RunDetail(RunSummary):
     config: SimulationConfig
     result: SimulationResult
+
+
+class RunQueue(BaseModel):
+    queue: QueueTrace
+    replication: int
+    seed: int
+    horizon_minutes: float
 
 
 def not_found() -> HTTPException:
@@ -326,17 +340,16 @@ def run_detail(run: SimulationRun, config: SimulationConfig, result: SimulationR
     )
 
 
-@router.get("/{project_id}/scenarios/{scenario_id}/runs/{run_id}")
-def get_run(
-    project_id: UUID, scenario_id: UUID, run_id: UUID, db: Database, user: CurrentUser
-) -> RunDetail:
+def required_run(
+    db: Database, owner_id: UUID, project_id: UUID, scenario_id: UUID, run_id: UUID
+) -> tuple[SimulationRun, dict[str, Any]]:
     row = db.execute(
         select(SimulationRun, ScenarioVersion.config)
         .join(ScenarioVersion, ScenarioVersion.id == SimulationRun.scenario_version_id)
         .join(Scenario, Scenario.id == ScenarioVersion.scenario_id)
         .join(Project, Project.id == Scenario.project_id)
         .where(
-            Project.owner_id == user.id,
+            Project.owner_id == owner_id,
             Project.id == project_id,
             Scenario.id == scenario_id,
             SimulationRun.id == run_id,
@@ -344,10 +357,75 @@ def get_run(
     ).one_or_none()
     if row is None:
         raise not_found()
+    return row.SimulationRun, row.config
+
+
+@router.get("/{project_id}/scenarios/{scenario_id}/runs/{run_id}")
+def get_run(
+    project_id: UUID, scenario_id: UUID, run_id: UUID, db: Database, user: CurrentUser
+) -> RunDetail:
+    run, snapshot = required_run(db, user.id, project_id, scenario_id, run_id)
     return run_detail(
-        row.SimulationRun,
-        SimulationConfig.model_validate(row.config),
-        SimulationResult.model_validate(row.SimulationRun.result),
+        run,
+        SimulationConfig.model_validate(snapshot),
+        SimulationResult.model_validate(run.result),
+    )
+
+
+def unreproducible_run() -> HTTPException:
+    return HTTPException(
+        status_code=409, detail="La réplica guardada no se pudo reproducir con exactitud."
+    )
+
+
+@router.get("/{project_id}/scenarios/{scenario_id}/runs/{run_id}/queue")
+def get_run_queue(
+    project_id: UUID,
+    scenario_id: UUID,
+    run_id: UUID,
+    station_id: Annotated[str, Query(min_length=1, max_length=64)],
+    replication: Annotated[int, Query(ge=1, le=32)],
+    db: Database,
+    user: CurrentUser,
+    response: Response,
+) -> RunQueue:
+    run, snapshot = required_run(db, user.id, project_id, scenario_id, run_id)
+    engine, stored_result = run.engine_version, run.result
+    # The snapshot and result are immutable JSON. Release the connection before replaying.
+    db.rollback()
+
+    if engine != ENGINE_VERSION:
+        raise HTTPException(
+            status_code=409, detail="La ejecución corresponde a otra versión del motor."
+        )
+    try:
+        config = SimulationConfig.model_validate(snapshot)
+        result = SimulationResult.model_validate(stored_result)
+    except ValidationError as error:
+        raise unreproducible_run() from error
+
+    if (
+        result.horizon_minutes != config.horizon_minutes
+        or result.seed != config.seed
+        or len(result.replications) != config.replications
+    ):
+        raise unreproducible_run()
+    if replication > config.replications:
+        raise HTTPException(status_code=422, detail="La réplica no existe en la ejecución.")
+    if not any(station.id == station_id for station in config.stations):
+        raise HTTPException(status_code=422, detail="La estación no existe en la ejecución.")
+
+    saved = result.replications[replication - 1]
+    queue = QueueTrace(station_id=station_id)
+    if run_replication(config, saved.seed, queue=queue) != saved:
+        raise unreproducible_run()
+
+    response.headers["Cache-Control"] = "no-store"
+    return RunQueue(
+        queue=queue,
+        replication=replication,
+        seed=saved.seed,
+        horizon_minutes=config.horizon_minutes,
     )
 
 

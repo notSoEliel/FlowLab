@@ -18,7 +18,7 @@ import { AccountDialog, WorkspaceDialog } from './WorkspaceDialog'
 import { readRecentProjects, recordRecentProject, removeRecentProject, removeWorkspaceDraft } from './workspaceMemory'
 import type { RecentProjects } from './workspaceMemory'
 import { workspaceApi } from './workspaceApi'
-import type { Account, RunDetail, Scenario } from './workspaceApi'
+import type { Account, RunDetail, RunLocation, Scenario } from './workspaceApi'
 import { IntervaloPublic } from './IntervaloPublic'
 import { projectPath, RouteLink, runPath, useNavigation } from './navigation'
 import './intervalo-workspace.css'
@@ -137,7 +137,7 @@ export function App() {
   const [selectedId, setSelectedId] = useState('recepcion')
   const [status, setStatus] = useState<RunStatus>('ready')
   const [result, setResult] = useState<SimulationResult | null>(null)
-  const [savedResult, setSavedResult] = useState<{ runId: string; projectId: string; scenarioId: string } | null>(null)
+  const [savedResult, setSavedResult] = useState<RunLocation | null>(null)
   const [resultContext, setResultContext] = useState('')
   const [error, setError] = useState('')
   const [announcement, setAnnouncement] = useState('')
@@ -699,7 +699,7 @@ export function App() {
         </>
         )}
         {(page === 'model' || page === 'results' || page === 'run') && (
-        <Results result={result} status={status} context={resultContext}>
+        <Results result={result} status={status} context={resultContext} savedRun={savedResult}>
           {explainableResult && (
             <AssistantRunExplanation
               key={`${user.id}:${savedResult.projectId}:${savedResult.runId}`}

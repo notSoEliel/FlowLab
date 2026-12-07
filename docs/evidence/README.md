@@ -39,3 +39,9 @@ Para regenerar las capturas de la demo, define `FLOWLAB_INTERVALO_EVIDENCE_DIR` 
 `capturas/editor-proyectos/antes/` en el material auxiliar conserva el editor y la biblioteca del commit anterior con la clínica ficticia. `despues/` reúne el editor renovado, la recuperación de un borrador a 1440 px, una edición incompleta a 390 px, el conflicto de revisión a 1280 px y la comparación de las simulaciones conservadas.
 
 Para regenerar las capturas del recorrido, apunta `FLOWLAB_E2E_BASE_URL` a una instancia con PostgreSQL desechable, activa `FLOWLAB_REQUIRE_PERSISTENCE=1`, define `FLOWLAB_WORKSHOP_EVIDENCE_DIR` y ejecuta `npm run test:e2e -- tests/e2e/editor-projects.spec.ts`.
+
+## Incremento 8 · Diagnóstico de ejecuciones
+
+`capturas/diagnostico/` en el material auxiliar conserva el diagnóstico de Consulta en escritorio a 1440 px y móvil a 390 px. Las dos capturas muestran el minuto 10 de la réplica 2 reconstruida por SimPy, con una entidad en espera. La prueba verifica también el CSV descargado y que la cronología anterior se cierre al cambiar de estación.
+
+Para regenerar, usa `FLOWLAB_E2E_BASE_URL` con PostgreSQL desechable, define `FLOWLAB_REQUIRE_PERSISTENCE=1` y `FLOWLAB_DIAGNOSTIC_EVIDENCE_DIR` y ejecuta `npm run test:e2e -- tests/e2e/diagnostic.spec.ts`.

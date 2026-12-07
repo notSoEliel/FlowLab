@@ -1,4 +1,5 @@
 import type { SimulationRequest, SimulationResult } from './simulation'
+import type { QueuePoint } from './clinicDemo'
 
 export type Account = { id: string; email: string }
 
@@ -26,6 +27,15 @@ export type SavedRun = {
 export type RunDetail = SavedRun & {
   config: SimulationRequest
   result: SimulationResult
+}
+
+export type RunLocation = { projectId: string; scenarioId: string; runId: string }
+
+export type RunQueue = {
+  queue: { station_id: string; points: QueuePoint[] }
+  replication: number
+  seed: number
+  horizon_minutes: number
 }
 
 export type AssistantStatus = { enabled: boolean; model: string | null }
@@ -203,4 +213,8 @@ export const workspaceApi = {
     }),
   getRun: (projectId: string, scenarioId: string, runId: string, signal: AbortSignal) =>
     request<RunDetail>(`${runs(projectId, scenarioId)}/${encodeURIComponent(runId)}`, signal),
+  getRunQueue: (run: RunLocation, stationId: string, replication: number, signal: AbortSignal) => {
+    const query = new URLSearchParams({ station_id: stationId, replication: String(replication) })
+    return request<RunQueue>(`${runs(run.projectId, run.scenarioId)}/${encodeURIComponent(run.runId)}/queue?${query}`, signal)
+  },
 }

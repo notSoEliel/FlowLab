@@ -5,7 +5,7 @@ from json import dumps
 from os import getenv
 from pathlib import Path
 from secrets import token_urlsafe
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 import pytest
@@ -13,11 +13,11 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import delete, select, update
 
-from flowlab import assistant
+from flowlab import assistant, projects
 from flowlab.auth import COOKIE_NAME
 from flowlab.database import session_factory
 from flowlab.main import app
-from flowlab.persistence_models import Account, AccountSession
+from flowlab.persistence_models import Account, AccountSession, SimulationRun
 
 ORIGIN = {"Origin": "http://testserver"}
 
@@ -304,3 +304,139 @@ async def test_compare_saved_versions_and_scope_cursor_to_project(account, linea
         payload["alternative_run_id"] = second["id"]
         wrong_project = await client.post(f"{other_url}/comparisons", json=payload, headers=ORIGIN)
         assert wrong_project.status_code == 404
+
+
+@pytest.fixture
+async def clinic_history(account):
+    async with client_for() as client:
+        assert (
+            await client.post("/api/auth/register", json=account, headers=ORIGIN)
+        ).status_code == 201
+        demo = await client.post("/api/demos/clinica", json={"capacity": 1})
+        assert demo.status_code == 200
+        config = {**demo.json()["config"], "replications": 2}
+        project = await client.post("/api/projects", json={"name": "Clínica"}, headers=ORIGIN)
+        assert project.status_code == 201
+        scenarios = f"/api/projects/{project.json()['id']}/scenarios"
+        created = await client.post(
+            scenarios, json={"name": "Base", "config": config}, headers=ORIGIN
+        )
+        assert created.status_code == 201
+        scenario_url = f"{scenarios}/{created.json()['id']}"
+        original = await client.post(f"{scenario_url}/runs", headers=ORIGIN)
+        assert original.status_code == 201
+        yield client, scenario_url, original.json(), demo.json()["queue"]
+
+
+@pytest.mark.anyio
+async def test_saved_replica_queue_uses_historical_configuration_and_selected_station(
+    clinic_history,
+    storage,
+    monkeypatch,
+):
+    client, scenario_url, original, expected_queue = clinic_history
+    run_url = f"{scenario_url}/runs/{original['id']}"
+    params = {"station_id": "consulta", "replication": 2}
+    saved_replica = original["result"]["replications"][1]
+    assert saved_replica["completed"] == 14
+    assert saved_replica["seed"] != original["seed"]
+
+    simulate = projects.run_replication
+    replay_seeds = []
+
+    def record_replay(config, seed, *, queue):
+        assert storage.kw["bind"].pool.checkedout() == 0
+        replay_seeds.append(seed)
+        return simulate(config, seed, queue=queue)
+
+    monkeypatch.setattr(projects, "run_replication", record_replay)
+    observed = await client.get(f"{run_url}/queue", params=params)
+    assert observed.status_code == 200
+    assert observed.headers["cache-control"] == "no-store"
+    assert observed.json() == {
+        "queue": expected_queue,
+        "replication": 2,
+        "seed": saved_replica["seed"],
+        "horizon_minutes": 120,
+    }
+    assert replay_seeds == [saved_replica["seed"]]
+    assert expected_queue["points"][:2] == [
+        {"minute": 0, "waiting": 0},
+        {"minute": 10, "waiting": 1},
+    ]
+
+    reception = await client.get(f"{run_url}/queue", params={**params, "station_id": "recepcion"})
+    assert reception.status_code == 200
+    empty = [{"minute": 0, "waiting": 0}, {"minute": 120, "waiting": 0}]
+    assert reception.json()["queue"] == {"station_id": "recepcion", "points": empty}
+
+    config = {
+        **original["config"],
+        "stations": [
+            {**station, "capacity": 2} if station["id"] == "consulta" else station
+            for station in original["config"]["stations"]
+        ],
+    }
+    revised = await client.patch(scenario_url, json={"config": config}, headers=ORIGIN)
+    assert revised.status_code == 200
+    assert revised.json()["scenario_version_id"] != original["scenario_version_id"]
+    assert (await client.get(f"{run_url}/queue", params=params)).json() == observed.json()
+    assert (await client.get(run_url)).json() == original
+
+    latest = await client.post(f"{scenario_url}/runs", headers=ORIGIN)
+    assert latest.status_code == 201
+    assert latest.json()["summary"]["completed_mean"] == 18
+    selection = await client.get(f"{scenario_url}/runs/{latest.json()['id']}/queue", params=params)
+    assert selection.status_code == 200
+    assert selection.json()["queue"] == {"station_id": "consulta", "points": empty}
+
+
+@pytest.mark.anyio
+async def test_saved_replica_queue_rejects_wrong_owner_path_and_selection(clinic_history, storage):
+    client, scenario_url, original, _ = clinic_history
+    route = f"{scenario_url}/runs/{original['id']}/queue"
+    params = {"station_id": "consulta", "replication": 1}
+    async with client_for() as visitor:
+        assert (await visitor.get(route, params=params)).status_code == 401
+        identity = {"email": f"flowlab-{uuid4().hex}@example.com", "password": token_urlsafe(24)}
+        try:
+            signup = await visitor.post("/api/auth/register", json=identity, headers=ORIGIN)
+            assert signup.status_code == 201
+            assert (await visitor.get(route, params=params)).status_code == 404
+        finally:
+            with storage.begin() as db:
+                db.execute(delete(Account).where(Account.email == identity["email"]))
+
+    other_scenario = f"{scenario_url.rsplit('/', 1)[0]}/{uuid4()}/runs/{original['id']}/queue"
+    assert (await client.get(other_scenario, params=params)).status_code == 404
+
+    for changed in (
+        {"station_id": "ausente"},
+        {"station_id": ""},
+        {"replication": 0},
+        {"replication": 3},
+        {"replication": "1.5"},
+        {"replication": "primera"},
+    ):
+        assert (await client.get(route, params={**params, **changed})).status_code == 422
+    assert (await client.get(route, params={"station_id": "consulta"})).status_code == 422
+
+
+@pytest.mark.anyio
+async def test_saved_replica_queue_rejects_incompatible_engine_or_reconstructed_metrics(
+    clinic_history, storage
+):
+    client, scenario_url, original, _ = clinic_history
+    route = f"{scenario_url}/runs/{original['id']}/queue"
+    params = {"station_id": "consulta", "replication": 1}
+    change_run = update(SimulationRun).where(SimulationRun.id == UUID(original["id"]))
+    with storage.begin() as db:
+        db.execute(change_run.values(engine_version="version-anterior"))
+    assert (await client.get(route, params=params)).status_code == 409
+
+    corrupt = original["result"]
+    corrupt["replications"][0]["mean_wait_minutes"] = 999
+    with storage.begin() as db:
+        db.execute(change_run.values(engine_version=original["engine_version"], result=corrupt))
+    assert (await client.get(route, params=params)).status_code == 409
+    assert (await client.get(route, params={**params, "replication": 2})).status_code == 200

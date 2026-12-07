@@ -1,7 +1,10 @@
-import { BarChart3, ChartNoAxesCombined, Clock3, Gauge, Hourglass } from 'lucide-react'
+import { BarChart3, ChartNoAxesCombined, Clock3, Download, Gauge, Hourglass } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { ResultInspector } from './ResultInspector'
+import { downloadResultCsv } from './resultCsv'
 import type { SimulationResult } from './simulation'
 import { bottleneck, formatNumber, stationMetrics } from './simulation'
+import type { RunLocation } from './workspaceApi'
 
 export type RunStatus = 'ready' | 'running' | 'complete' | 'stale' | 'failed'
 
@@ -9,6 +12,7 @@ type ResultsProps = {
   result: SimulationResult | null
   status: RunStatus
   context?: string
+  savedRun?: RunLocation | null
   children?: ReactNode
 }
 
@@ -41,7 +45,7 @@ function Indicator({
   )
 }
 
-export function Results({ result, status, context, children }: ResultsProps) {
+export function Results({ result, status, context, savedRun, children }: ResultsProps) {
   const stations = result ? stationMetrics(result) : []
   const priority = bottleneck(stations)
   const replicas = result?.replications.length ?? 0
@@ -57,7 +61,14 @@ export function Results({ result, status, context, children }: ResultsProps) {
               : 'Rendimiento, tiempos de espera y utilización'}
           </p>
         </div>
-        {result ? <span className="result-badge"><span /> {context || 'Ejecución completada'}</span> : null}
+        {result && (
+          <div className="results__actions">
+            <span className="result-badge"><span /> {context || 'Ejecución completada'}</span>
+            <button type="button" className="button button--secondary" onClick={() => downloadResultCsv(result, savedRun?.runId)}>
+              <Download size={15} aria-hidden="true" /> Descargar CSV
+            </button>
+          </div>
+        )}
       </header>
       {result && summary ? (
         <>
@@ -129,6 +140,7 @@ export function Results({ result, status, context, children }: ResultsProps) {
             </section>
           </div>
           <p className="results__note">La espera y el tiempo en el sistema se calculan sobre salidas completadas. Con varias réplicas, la cola máxima muestra el pico más alto.</p>
+          <ResultInspector key={savedRun?.runId ?? 'manual'} result={result} initialStation={priority?.id} savedRun={savedRun} />
         </>
       ) : (
         <div className="results-placeholder">

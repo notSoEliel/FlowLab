@@ -61,12 +61,15 @@ Las rutas de persistencia usan la sesión del mismo origen. Las operaciones de e
 | GET, PATCH, DELETE `/api/projects/{id}/scenarios/{sid}` | PATCH acepta `name`, `config` o ambos | 200, escenario, o 204 al borrar |
 | GET, POST `/api/projects/{id}/scenarios/{sid}/runs` | POST ejecuta la versión guardada, sin cuerpo | 200, lista de resúmenes recientes, o 201, ejecución |
 | GET `/api/projects/{id}/scenarios/{sid}/runs/{rid}` | Sin cuerpo | 200, ejecución con configuración y resultados |
+| GET `/api/projects/{id}/scenarios/{sid}/runs/{rid}/queue` | `station_id` e índice `replication` desde 1 | 200, `queue`, `replication`, `seed`, `horizon_minutes` |
 
 Proyecto y escenario devuelven `id`, `name`, `created_at` y `updated_at`. Un escenario también devuelve `config` y `scenario_version_id`. Los nombres aceptan entre 1 y 100 caracteres tras recorte. El registro exige contraseñas de entre 12 y 128 caracteres. La sesión no devuelve tokens en el cuerpo.
 
 Cambiar la configuración crea una versión inmutable. Para detectar una edición concurrente, se puede enviar `X-FlowLab-Scenario-Version` en PATCH del escenario o POST de su ejecución. Un conflicto devuelve 409 y permite recargar el escenario. La ejecución contiene `id`, `created_at`, `engine_version`, `scenario_version_id`, `seed`, `summary`, `config` y `result`. Los resúmenes omiten los dos últimos campos.
 
 Las rutas privadas devuelven 401 sin sesión válida y 404 para recursos ausentes, ajenos o bajo un proyecto/escenario diferente. Si el entorno manual se ejecuta sin base de datos, las rutas de cuenta y persistencia devuelven 503; el contrato de la simulación manual sigue disponible.
+
+La cronología privada reconstruye una sola réplica con la configuración inmutable y la semilla guardada. `queue` tiene la misma estructura y semántica que en la demo. La respuesta lleva `Cache-Control: no-store`. Una estación o réplica ajena a la configuración devuelve 422. Si la versión del motor difiere o los indicadores recalculados discrepan de los guardados, la ruta devuelve 409.
 
 ## Comparación de ejecuciones
 

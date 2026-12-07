@@ -107,3 +107,15 @@ La composición elegida conserva el diagrama como superficie principal y lleva l
 | Chromium | 22 pruebas de navegador contra Compose, incluida la integración con Ollama. En la instancia habitual pasaron las 10 pruebas del editor y la demo pública. |
 | WebKit | Pasaron los 6 recorridos del editor y proyectos, más la regresión de Ollama. La prueba de teclado a 390 px pasó seis veces seguidas. La matriz completa se vio afectada por clics desplazados, reproducidos también en una página mínima de control. |
 | Revisión visual | Antes y después del editor a 1440 y 390 px, biblioteca con recientes, conflicto y comparación a 1280 px. Se revisaron foco, movimiento reducido y las reglas de axe ejecutadas. |
+
+## 7 de diciembre de 2026 · Diagnóstico de ejecuciones
+
+Resultados ofrece selección de estación y réplica, utilización y cola media y máxima. Las ejecuciones guardadas permiten visualizar los cambios de cola con un cursor, reproducción y tabla. El cálculo parte de la versión y semilla históricas y exige coincidencia con los indicadores guardados. El CSV incluye todas las estaciones y réplicas. [Guía](../README.md#inspeccionar-una-ejecución-guardada) · [Lista de mejoras](ROADMAP.md#lista-de-mejoras-de-intervalo)
+
+| Control | Resultado observado |
+| --- | --- |
+| Motor y PostgreSQL | 65 pruebas de Pytest con PostgreSQL desechable. Ruff y formato correctos. |
+| Frontend | 18 pruebas de Vitest. ESLint, TypeScript y Vite correctos. |
+| Chromium | 23 pruebas contra Compose, incluida la integración con Ollama. |
+| WebKit | Pasó el nuevo recorrido de diagnóstico, teclado y descarga. |
+| Revisión visual | Capturas a 1440 y 390 px. Sin desbordamiento a 390 px ni hallazgos de axe en las reglas ejecutadas. La clínica produjo 14 salidas y una entidad en espera en Consulta en el minuto 10. [Evidencia](evidence/README.md#incremento-8--diagnóstico-de-ejecuciones) |

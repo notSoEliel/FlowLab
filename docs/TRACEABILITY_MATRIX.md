@@ -14,3 +14,5 @@
 | FL-11 | Configuraciones históricas, diferencias e incertidumbre en Comparar | `test_storage.py`, `configurationChanges.test.ts` y `comparison.spec.ts`. Comparación tras editar el escenario, intervalos con réplicas y caso descriptivo |
 | FL-12 | Navegación por escenario, biblioteca y borradores locales | `workspaceMemory.test.ts` y `editor-projects.spec.ts`: recarga, cierre de pestaña, dato incompleto, cambio de cuenta y proyecto, revisión obsoleta, escenario eliminado y almacenamiento bloqueado |
 | FL-13 | Acciones de escenario en el editor y biblioteca | `editor-projects.spec.ts`: comprobación de las configuraciones originales, resultados SimPy de ambas ejecuciones y comparación |
+| FL-14 | Inspector de Resultados, reproducción de cola privada e historial | `test_storage.py` y `diagnostic.spec.ts`: versión histórica, propiedad, discrepancias, selección de réplica y minuto 10 en la clínica |
+| FL-15 | Descarga CSV en Resultados | `resultCsv.test.ts` y `diagnostic.spec.ts`: precisión, valores ausentes, protección de texto, archivo con métricas reales |

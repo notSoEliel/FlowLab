@@ -65,3 +65,7 @@ El usuario priorizó editor y proyectos. Acordó recuperar los borradores en el 
 El borrador se asocia a cuenta, proyecto y escenario. Conserva los valores editables y la revisión de origen. La integración detecta un borrador local distinto antes de reemplazarlo, mantiene el control de versión de PostgreSQL y ofrece guardar una alternativa si la versión de origen ya cambió. La creación de escenarios usa el contrato existente. Se consultaron frontend-design de Anthropic y las guías de adaptación, privacidad y seguridad de Modern Web Guidance.
 
 La revisión en navegador detectó que el salto móvil desplazaba la página y el manejador del historial volvía a enfocar el contenido principal. Se hizo explícito el foco del editor y se limitó la restauración de foco al cambio de ruta. Las pruebas ejercitan el salto móvil y la edición con teclado.
+
+## Incremento 8 · Diagnóstico de ejecuciones
+
+Un subagente implementó y probó la reconstrucción privada desde la versión histórica. Otro generalizó la reproducción de la clínica para representar las colas de cualquier estación. El agente principal integró la selección, la descarga CSV y la comprobación con el caso de la clínica. Se consultaron frontend-design de Anthropic y las guías de tablas responsivas y adaptación de Modern Web Guidance de Google.

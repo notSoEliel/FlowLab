@@ -19,6 +19,10 @@ En **Proyectos**, pulsa **Continuar** para abrir el último escenario del proyec
 - **Duplicar**, en **Escenarios del proyecto**, copia la configuración guardada del escenario elegido y crea otro escenario con nombre propio.
 - **Guardar como alternativa**, en el editor, usa la configuración que estás editando. Puedes ejecutar ambas versiones y compararlas sin alterar la configuración ni el historial del escenario base.
 
+## Inspeccionar una ejecución guardada
+
+En **Proyectos → Ejecuciones**, abre **Ver resultado**. En **Inspección por estación**, elige la estación y la réplica. **Ver cronología** reconstruye la cola con la configuración y la semilla de esa ejecución. Mueve el cursor o abre la tabla para consultar el minuto exacto de un cambio. **Descargar CSV** guarda las métricas de todas las réplicas y estaciones. Para probar con datos ficticios, guarda la configuración de la clínica con un recurso en Consulta y ejecútala. En el minuto 10 aparece una entidad en espera.
+
 ## Ejecutar con Docker
 
 ```sh
