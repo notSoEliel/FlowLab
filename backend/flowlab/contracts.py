@@ -93,3 +93,23 @@ class SimulationResult(BaseModel):
     seed: int
     replications: list[ReplicationResult]
     summary: Summary
+
+
+class ClinicDemoRequest(InputModel):
+    capacity: Annotated[int, Field(ge=1, le=2)]
+
+
+class QueuePoint(BaseModel):
+    minute: float
+    waiting: int
+
+
+class QueueTrace(BaseModel):
+    station_id: str
+    points: list[QueuePoint] = Field(default_factory=list)
+
+
+class ClinicDemoResult(BaseModel):
+    config: SimulationConfig
+    result: SimulationResult
+    queue: QueueTrace

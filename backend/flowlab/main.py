@@ -9,6 +9,7 @@ from flowlab.assistant import router as assistant_router
 from flowlab.auth import router as auth_router
 from flowlab.contracts import MAX_VISITS, SimulationConfig, SimulationResult
 from flowlab.database import DATABASE_UNAVAILABLE
+from flowlab.demos import router as demos_router
 from flowlab.project_comparison import router as comparison_router
 from flowlab.projects import router as projects_router
 from flowlab.request_limits import RequestBodyLimit
@@ -18,6 +19,7 @@ app = FastAPI(title="FlowLab API", version="0.4.0")
 app.add_middleware(RequestBodyLimit)
 app.include_router(assistant_router)
 app.include_router(auth_router)
+app.include_router(demos_router)
 app.include_router(projects_router)
 app.include_router(comparison_router)
 

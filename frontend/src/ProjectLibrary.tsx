@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import type { FormEvent } from 'react'
 import { FolderOpen, History, LogOut, Play, Plus, RotateCcw, Save, Trash2 } from 'lucide-react'
 import type { ProjectLibrary } from './useProjectLibrary'
@@ -6,7 +6,8 @@ import type { Account } from './workspaceApi'
 import { formatNumber, formatRunDate } from './simulation'
 import type { SimulationRequest } from './simulation'
 import { WorkspaceDialog } from './WorkspaceDialog'
-import { RunComparison } from './RunComparison'
+
+const RunComparison = lazy(() => import('./RunComparison'))
 
 type PanelView = 'projects' | 'model' | 'history' | 'compare'
 
@@ -253,13 +254,15 @@ export function ProjectLibraryPanel({
       </div>
 
       {view === 'compare' && project ? (
-        <RunComparison
-          key={`${user.id}:${project.id}`}
-          projectId={project.id}
-          revision={library.runsRevision}
-          disabled={disabled}
-          onSessionExpired={library.sessionExpired}
-        />
+        <Suspense fallback={<p className="project-library__empty" role="status">Cargando comparación…</p>}>
+          <RunComparison
+            key={`${user.id}:${project.id}`}
+            projectId={project.id}
+            revision={library.runsRevision}
+            disabled={disabled}
+            onSessionExpired={library.sessionExpired}
+          />
+        </Suspense>
       ) : null}
       {view === 'compare' && !project && <p className="project-library__empty">Selecciona el proyecto que contiene las ejecuciones.</p>}
 

@@ -12,9 +12,9 @@ import type { RunStatus } from './Results'
 import {
   exampleModel, formatRunDate, fromSimulationRequest, limits, matchesSavedModel, moveStation, runSimulation, toSimulationRequest,
 } from './simulation'
-import type { ModelDraft, SimulationResult, StationDraft } from './simulation'
+import type { ModelDraft, SimulationRequest, SimulationResult, StationDraft } from './simulation'
 import { useProjectLibrary } from './useProjectLibrary'
-import { AccountDialog } from './WorkspaceDialog'
+import { AccountDialog, WorkspaceDialog } from './WorkspaceDialog'
 import { workspaceApi } from './workspaceApi'
 import type { Account, RunDetail, Scenario } from './workspaceApi'
 import { IntervaloPublic } from './IntervaloPublic'
@@ -127,6 +127,8 @@ function SimulationParameters({ draft, update }: { draft: ModelDraft; update: (v
 export function App() {
   const { path, route, navigate } = useNavigation()
   const [draft, setDraft] = useState(exampleModel)
+  const [localEdits, setLocalEdits] = useState(false)
+  const [demoCopy, setDemoCopy] = useState<SimulationRequest | null>(null)
   const [selectedId, setSelectedId] = useState('recepcion')
   const [status, setStatus] = useState<RunStatus>('ready')
   const [result, setResult] = useState<SimulationResult | null>(null)
@@ -152,6 +154,7 @@ export function App() {
 
   function loadDraft(next: ModelDraft) {
     setDraft(next)
+    setLocalEdits(false)
     setSelectedId(next.stations[0]?.id ?? '')
     setResult(null)
     setSavedResult(null)
@@ -272,6 +275,7 @@ export function App() {
 
   function updateDraft(values: Partial<ModelDraft>) {
     setDraft((current) => ({ ...current, ...values }))
+    setLocalEdits(true)
     setResult(null)
     setSavedResult(null)
     setResultContext('')
@@ -330,8 +334,22 @@ export function App() {
   function applyAssistantDraft(next: ModelDraft) {
     if (!assistantEditorCurrent || busy) return
     loadDraft(next)
+    setLocalEdits(true)
     setAnnouncement('Borrador aplicado al editor. Puedes revisar, guardar o ejecutar el proceso.')
     editorName.current?.focus()
+  }
+
+  function loadDemoCopy(config: SimulationRequest) {
+    library.unbindScenario()
+    loadDraft(fromSimulationRequest('Atención ambulatoria · copia de la demo', config))
+    setSelectedId('consulta')
+    setAnnouncement('Copia de la demo abierta en el editor.')
+    navigate('/modelo')
+  }
+
+  function openDemoModel(config: SimulationRequest) {
+    if (busy || (library.scenario ? editingScenario : localEdits)) setDemoCopy(config)
+    else loadDemoCopy(config)
   }
 
   async function simulate(event: FormEvent<HTMLFormElement>) {
@@ -421,7 +439,7 @@ export function App() {
           )}
         </div>
       </header>
-      {publicPage ? <IntervaloPublic page={page} navigate={navigate} /> : (
+      {publicPage ? <IntervaloPublic page={page} navigate={navigate} onOpenDemoModel={openDemoModel} /> : (
       <main className={`workspace workspace--${page}`} id="contenido" tabIndex={-1}>
         <header className="workspace-page-heading">
           {library.project && page !== 'projects' && !wrongProject && (
@@ -552,6 +570,22 @@ export function App() {
         />
       )}
       {accountDialogOpen ? <AccountDialog onClose={() => setAccountDialogOpen(false)} onSignIn={signIn} /> : null}
+      {demoCopy && (
+        <WorkspaceDialog title="Abrir una copia de la demo" onClose={() => setDemoCopy(null)}>
+          <form className="workspace-dialog__form" method="dialog">
+            <div className="workspace-dialog__fields">
+              <p>{busy ? 'Espera a que termine la operación en curso.' : 'Abrir la copia reemplaza el modelo actual del editor. Los escenarios guardados siguen disponibles en tu proyecto.'}</p>
+              <div className="workspace-dialog__actions">
+                <button type="submit" className="button button--secondary" data-initial-focus>Cancelar</button>
+                <button type="button" className="button button--primary" disabled={busy} onClick={(event) => {
+                  event.currentTarget.closest('dialog')?.close()
+                  loadDemoCopy(demoCopy)
+                }}>Abrir copia</button>
+              </div>
+            </div>
+          </form>
+        </WorkspaceDialog>
+      )}
     </>
   )
 }

@@ -27,3 +27,9 @@ Los resultados en Docker se comprobaron con una instancia PostgreSQL desechable.
 ## Incremento 5 · Intervalo
 
 `capturas/intervalo/` en el material auxiliar contiene la portada y la demo a 1440 y 390 px, y el editor integrado a 1440 px. La captura `02-demo-comparada-1440.png` muestra las respuestas de dos simulaciones reales. El recorrido se puede repetir con `npm run test:e2e -- tests/e2e/intervalo.spec.ts`. Para guardar nuevas capturas se indica el directorio con `FLOWLAB_INTERVALO_EVIDENCE_DIR`.
+
+## Incremento 6 · Demo de Intervalo
+
+`capturas/intervalo-demo/` en el material auxiliar reúne la portada, la cola de Consulta con una persona en espera en el minuto 10, la comparación tras ejecutar las dos capacidades y la copia abierta en el editor. En `privada/` están las capturas de la comparación a 1280 y 390 px y la respuesta real del motor de comparación con configuraciones históricas.
+
+Para regenerar las capturas de la demo, define `FLOWLAB_INTERVALO_EVIDENCE_DIR` y ejecuta `npm run test:e2e -- tests/e2e/intervalo.spec.ts`. Para las privadas, usa `FLOWLAB_COMPARISON_EVIDENCE_DIR` y las condiciones de PostgreSQL del incremento 3. Las pruebas trabajan con configuraciones ficticias.

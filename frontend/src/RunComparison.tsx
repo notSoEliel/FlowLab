@@ -197,7 +197,7 @@ function ComparisonPanel({ projectId, revision, disabled, onSessionExpired }: Co
   )
 }
 
-export function RunComparison(props: ComparisonProps) {
+export default function RunComparison(props: ComparisonProps) {
   return (
     <div className="run-comparison">
       <ComparisonPanel {...props} />

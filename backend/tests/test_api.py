@@ -40,6 +40,94 @@ def test_health_and_simulation_contract(linear_config):
 
 
 @pytest.mark.parametrize(
+    ("capacity", "completed", "pending", "wait"), [(1, 14, 6, 13), (2, 18, 2, 0)]
+)
+def test_clinic_demo_returns_queue_and_metrics_for_the_same_configuration(
+    capacity, completed, pending, wait
+):
+    response = request("POST", "/api/demos/clinica", json={"capacity": capacity})
+    assert response.status_code == 200
+    demo = response.json()
+    config = {
+        "schema_version": 1,
+        "horizon_minutes": 120,
+        "seed": 42,
+        "replications": 1,
+        "arrivals": {"interval": {"kind": "constant", "minutes": 6}, "limit": 40},
+        "stations": [
+            ("recepcion", "Recepción", 2, 4),
+            ("consulta", "Consulta", capacity, 8),
+            ("alta", "Alta", 1, 3),
+        ],
+    }
+    config["stations"] = [
+        {
+            "id": key,
+            "name": name,
+            "capacity": servers,
+            "service": {"kind": "constant", "minutes": dt},
+        }
+        for key, name, servers, dt in config["stations"]
+    ]
+    assert demo["config"] == config
+    assert demo["result"]["summary"]["completed_mean"] == completed
+    assert demo["result"]["summary"]["pending_mean"] == pending
+    assert demo["result"]["summary"]["mean_wait_minutes"] == wait
+
+    run = request("POST", "/api/simulations", json=config)
+    assert run.status_code == 200
+    assert demo["result"] == run.json()
+
+    queue = demo["queue"]
+    assert queue["station_id"] == "consulta"
+    if capacity == 2:
+        assert queue["points"] == [{"minute": 0, "waiting": 0}, {"minute": 120, "waiting": 0}]
+        return
+
+    # Recepción libera a la entidad i en 4 + 6i. Consulta empieza cada servicio en 4 + 8i.
+    # La cola es la diferencia entre llegadas a Consulta y servicios iniciados hasta ese minuto.
+    arrivals = range(4, 120, 6)
+    starts = range(4, 120, 8)
+    expected = [{"minute": 0, "waiting": 0}]
+    for minute in sorted(set(arrivals) | set(starts)):
+        waiting = sum(time <= minute for time in arrivals) - sum(time <= minute for time in starts)
+        if waiting != expected[-1]["waiting"]:
+            expected.append({"minute": minute, "waiting": waiting})
+    expected.append({"minute": 120, "waiting": 5})
+    assert queue["points"] == expected
+    assert queue["points"][:3] == [
+        {"minute": 0, "waiting": 0},
+        {"minute": 10, "waiting": 1},
+        {"minute": 12, "waiting": 0},
+    ]
+    area = sum(
+        earlier["waiting"] * (later["minute"] - earlier["minute"])
+        for earlier, later in zip(expected, expected[1:], strict=False)
+    )
+    station = next(
+        row for row in demo["result"]["replications"][0]["stations"] if row["id"] == "consulta"
+    )
+    assert station["mean_queue_length"] == pytest.approx(area / 120)
+    assert station["max_queue_length"] == max(point["waiting"] for point in expected)
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {},
+        {"capacity": True},
+        {"capacity": 1.0},
+        {"capacity": "2"},
+        {"capacity": 0},
+        {"capacity": 3},
+        {"capacity": 1, "seed": 19},
+    ],
+)
+def test_clinic_demo_accepts_only_an_integer_capacity_of_one_or_two(payload):
+    assert request("POST", "/api/demos/clinica", json=payload).status_code == 422
+
+
+@pytest.mark.parametrize(
     ("field", "value", "error_type"),
     [
         ("schema_version", True, "int_type"),

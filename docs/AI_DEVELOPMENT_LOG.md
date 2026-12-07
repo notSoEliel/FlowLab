@@ -51,3 +51,9 @@ Se registró el uso de IA de desarrollo en los commits y las revisiones. La IA d
 El usuario eligió la variante Intervalo tras revisar tres prototipos. El subagente de frontend implementó la portada, el método y la demo, y verificó sus interacciones en Chrome. El agente principal integró la navegación, el editor y las vistas privadas, y ejecutó la verificación de regresión. Se consultaron Anthropic frontend-design y las guías Motion y Same-document transitions de Google Chrome Modern Web Guidance.
 
 La revisión detectó un pie sin estilo y ajustó el encabezado móvil. La prueba de recuperación interrumpió una petición de la demo y completó el reintento contra la API real con la misma capacidad. El arte de la portada es una ilustración generada para la variante. Las capturas de validación se tomaron del sitio en ejecución.
+
+## Incremento 6 · Recorrido de sustentación de Intervalo
+
+El usuario eligió la comparación como cierre, acotó la reproducción al caso público y dejó para después la recuperación de borradores. El subagente de requisitos verificó que las configuraciones históricas ya estaban en PostgreSQL y que el motor conservaba agregados de cola. Implementó el endpoint de la clínica y sus pruebas de referencia. Dos subagentes de frontend prepararon la gráfica, el cliente de la demo y la vista de diferencias. Los subagentes alcanzaron el límite de la sesión. El agente principal completó la integración, el diseño de las pantallas, las comprobaciones de navegador y la documentación.
+
+Se consultaron frontend-design de Anthropic y Modern Web Guidance de Google. La revisión de la captura de comparación detectó dos rótulos contiguos en la lectura de rendimiento. Se ajustó la jerarquía del indicador y se volvió a ejecutar la vista. La gráfica pública y sus tablas representan datos de SimPy. El asistente generativo se verificó como regresión separada.

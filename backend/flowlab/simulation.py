@@ -11,6 +11,8 @@ from flowlab.contracts import (
     SEED_COUNT,
     Constant,
     Distribution,
+    QueuePoint,
+    QueueTrace,
     ReplicationResult,
     SimulationConfig,
     SimulationResult,
@@ -108,7 +110,9 @@ class EntityTotals:
         self.system_minutes += in_system
 
 
-def run_replication(config: SimulationConfig, seed: int) -> ReplicationResult:
+def run_replication(
+    config: SimulationConfig, seed: int, *, queue: QueueTrace | None = None
+) -> ReplicationResult:
     env = simpy.Environment(initial_time=Decimal(0))
     arrivals_rng = stream(seed, "arrivals")
     stations = [
@@ -135,12 +139,35 @@ def run_replication(config: SimulationConfig, seed: int) -> ReplicationResult:
             totals.admitted += 1
             env.process(visit_stations())
 
+    observed = None
+    if queue is not None:
+        observed = next(
+            (station.monitor for station in stations if station.config.id == queue.station_id),
+            None,
+        )
+        if observed is None:
+            raise ValueError("La estación observada no existe en la simulación.")
+        queue.points = [QueuePoint(minute=0, waiting=0)]
+
     env.process(admit_entities())
     horizon = Decimal(str(config.horizon_minutes))
     # SimPy coerces a numeric run(until=...) to binary float. Step through the
     # decimal event times to exclude events exactly on the observation boundary.
-    while env.peek() < horizon:
+    while (event_minute := env.peek()) < horizon:
         env.step()
+        # Simultaneous callbacks can briefly add a waiter and start its service.
+        # Record the state after all events at this time have been processed.
+        if (
+            queue is not None
+            and observed is not None
+            and observed.waiting != queue.points[-1].waiting
+            and env.peek() != event_minute
+        ):
+            queue.points.append(QueuePoint(minute=float(event_minute), waiting=observed.waiting))
+    if queue is not None:
+        queue.points.append(
+            QueuePoint(minute=config.horizon_minutes, waiting=queue.points[-1].waiting)
+        )
     return ReplicationResult(
         seed=seed,
         admitted=totals.admitted,
@@ -180,9 +207,11 @@ def summarize(results: list[ReplicationResult]) -> Summary:
     )
 
 
-def simulate(config: SimulationConfig) -> SimulationResult:
+def simulate(config: SimulationConfig, *, queue: QueueTrace | None = None) -> SimulationResult:
+    if queue is not None and config.replications != 1:
+        raise ValueError("La cronología requiere una sola réplica.")
     results = [
-        run_replication(config, seed)
+        run_replication(config, seed, queue=queue)
         for seed in replication_seeds(config.seed, config.replications)
     ]
     return SimulationResult(

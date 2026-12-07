@@ -38,6 +38,10 @@ test('compara dos escenarios versionados y muestra el intervalo pareado del rend
     }), 201);
     const left = await payload(await page.request.post(`${route}/scenarios/${baseline.id}/runs`, { headers }), 201);
     const right = await payload(await page.request.post(`${route}/scenarios/${alternative.id}/runs`, { headers }), 201);
+    const later = await payload(await page.request.patch(`${route}/scenarios/${alternative.id}`, {
+      headers, data: { config: { ...config, stations: [{ ...config.stations[0], capacity: 5 }] } },
+    }), 200);
+    expect(later.scenario_version_id).not.toBe(right.scenario_version_id);
 
     await page.setViewportSize({ width: 1280, height: 980 });
     await page.goto(`/proyectos/${project.id}/comparar`);
@@ -52,6 +56,9 @@ test('compara dos escenarios versionados y muestra el intervalo pareado del rend
     const comparison = await api.json();
     expect(comparison.baseline.id).toBe(left.id);
     expect(comparison.alternative.id).toBe(right.id);
+    expect(comparison.baseline_config).toEqual(left.config);
+    expect(comparison.alternative_config).toEqual(right.config);
+    expect(comparison.alternative_config.stations[0].capacity).toBe(2);
     expect(comparison.baseline_seeds).toEqual(comparison.alternative_seeds);
     expect(comparison.uncertainty).toMatchObject({ method: 'paired_t', confidence_level: 0.95 });
     const delta = comparison.metrics.find(({ key }: { key: string }) => key === 'throughput_per_hour').delta;
@@ -59,6 +66,13 @@ test('compara dos escenarios versionados y muestra el intervalo pareado del rend
     expect(comparison.uncertainty.lower).toBeLessThan(delta);
     expect(comparison.uncertainty.upper).toBeGreaterThan(delta);
     await expect(page.getByRole('heading', { name: 'Comparación de ejecuciones' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Qué cambió' })).toBeVisible();
+    await expect(page.getByText(/IC aproximado del 95/)).toBeVisible();
+    await expect(page.getByText('Comparación descriptiva', { exact: true })).toHaveCount(0);
+    const changes = page.getByRole('table', { name: 'Configuración de las ejecuciones' });
+    const change = changes.getByRole('row', { name: /Capacidad de Consulta/ });
+    await expect(change.getByRole('cell').nth(0)).toHaveText(/^1\b/);
+    await expect(change.getByRole('cell').nth(1)).toHaveText(/^2\b/);
 
     const table = page.getByRole('table', { name: 'Indicadores de las ejecuciones' });
     await expect(table.getByText('Rendimiento', { exact: false })).toBeVisible();
@@ -85,6 +99,18 @@ test('compara dos escenarios versionados y muestra el intervalo pareado del rend
         path: join(output, 'comparacion-390.png'), animations: 'disabled',
       });
     }
+
+    const descriptiveScenario = await payload(await page.request.post(`${route}/scenarios`, {
+      headers, data: { name: 'Una réplica', config: { ...config, replications: 1 } },
+    }), 201);
+    const descriptiveRun = await payload(await page.request.post(`${route}/scenarios/${descriptiveScenario.id}/runs`, { headers }), 201);
+    await page.reload();
+    await page.getByRole('combobox', { name: 'Ejecución base' }).selectOption(left.id);
+    await page.getByRole('combobox', { name: 'Ejecución alternativa' }).selectOption(descriptiveRun.id);
+    await page.getByRole('button', { name: 'Comparar ejecuciones', exact: true }).click();
+    await expect(page.getByText('Comparación descriptiva', { exact: true })).toBeVisible();
+    await expect(page.getByText('Hay pocas réplicas para estimar un intervalo de confianza.')).toBeVisible();
+    await expect(page.getByText(/IC aproximado del 95/)).toHaveCount(0);
   } finally {
     expect((await page.request.delete(route, { headers })).status()).toBe(204);
   }

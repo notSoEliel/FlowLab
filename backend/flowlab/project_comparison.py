@@ -7,7 +7,7 @@ from sqlalchemy import BigInteger, select, tuple_
 
 from flowlab.auth import CurrentUser, browser_request
 from flowlab.comparison import Comparison, RunChoice, SavedResult, compare_runs
-from flowlab.contracts import SimulationResult
+from flowlab.contracts import SimulationConfig, SimulationResult
 from flowlab.database import Database
 from flowlab.persistence_models import Project, Scenario, ScenarioVersion, SimulationRun
 from flowlab.projects import RECENT_LIMIT, not_found, required_project
@@ -27,6 +27,11 @@ class CompareRequest(BaseModel):
         if self.baseline_run_id == self.alternative_run_id:
             raise ValueError("Elige dos ejecuciones distintas.")
         return self
+
+
+class SavedComparison(Comparison):
+    baseline_config: SimulationConfig
+    alternative_config: SimulationConfig
 
 
 def project_runs(owner_id: UUID, project_id: UUID):
@@ -80,10 +85,10 @@ def comparison_choices(
 @router.post("/{project_id}/comparisons")
 def compare_saved_runs(
     project_id: UUID, payload: CompareRequest, db: Database, user: CurrentUser
-) -> Comparison:
+) -> SavedComparison:
     query = (
         project_runs(user.id, project_id)
-        .add_columns(SimulationRun.result)
+        .add_columns(SimulationRun.result, ScenarioVersion.config)
         .where(SimulationRun.id.in_([payload.baseline_run_id, payload.alternative_run_id]))
     )
     rows = db.execute(query).mappings().all()
@@ -97,8 +102,14 @@ def compare_saved_runs(
             )
             for row in rows
         }
+        configs = {row.id: SimulationConfig.model_validate(row.config) for row in rows}
     except ValueError as error:
         raise HTTPException(
             status_code=409, detail="No se pueden comparar estas ejecuciones guardadas."
         ) from error
-    return compare_runs(runs[payload.baseline_run_id], runs[payload.alternative_run_id])
+    comparison = compare_runs(runs[payload.baseline_run_id], runs[payload.alternative_run_id])
+    return SavedComparison(
+        **comparison.model_dump(),
+        baseline_config=configs[payload.baseline_run_id],
+        alternative_config=configs[payload.alternative_run_id],
+    )

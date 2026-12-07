@@ -7,9 +7,10 @@ El simulador permite editar una cadena de estaciones, configurar llegadas y recu
 ## Recorrido de prueba
 
 1. En la portada, selecciona **Probar el simulador**. La demo incluye un caso ficticio de atención ambulatoria y funciona sin cuenta.
-2. Ejecuta con **1 recurso** en Consulta y vuelve a ejecutar con **2 recursos**. La comparación en la misma página muestra ambas mediciones del motor. Para el caso incluido, la espera promedio pasa de 13 a 0 min y las entidades completadas de 14 a 18.
-3. Abre **Modelo** para editar la cadena, los tiempos de servicio y las llegadas. **Resultados** abre la última simulación de la sesión.
-4. Inicia sesión y abre **Proyectos** para guardar escenarios. Usa **Ejecutar y guardar** desde el modelo para registrar la versión simulada. **Ejecuciones** abre su historial y los enlaces a cada resultado guardado. **Comparar** permite elegir dos ejecuciones del mismo proyecto y ver la diferencia entre sus métricas.
+2. Ejecuta con **1 recurso**. Abre **Ver la cola** y mueve el cursor al minuto 10 para ver cuándo aparece la primera persona en espera. También puedes reproducir y pausar el recorrido o consultar la tabla de cambios. Las mediciones provienen de la misma ejecución de SimPy.
+3. Selecciona **Simular con 2 recursos** y abre **Ver comparación**. La espera promedio de todo el recorrido entre las atenciones completadas pasa de 13 a 0 min. La cantidad de atenciones completadas pasa de 14 a 18. Puedes alternar entre las dos capacidades para revisar sus colas.
+4. Usa **Abrir esta configuración en el editor** para trabajar en una copia del caso seleccionado. Puedes editar la cadena, los tiempos de servicio y las llegadas. **Resultados** abre la última simulación de la sesión.
+5. Inicia sesión y abre **Proyectos** para guardar escenarios. Usa **Ejecutar y guardar** para registrar la versión simulada. **Ejecuciones** recupera el historial. **Comparar** muestra los parámetros que cambiaron y la diferencia de los indicadores a partir de las versiones de las dos ejecuciones elegidas.
 
 ## Ejecutar con Docker
 

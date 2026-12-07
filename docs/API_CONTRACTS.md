@@ -38,6 +38,12 @@ La respuesta conserva `schema_version`, `horizon_minutes` y `seed`. `replication
 
 Los errores de validación usan HTTP 422. El cuerpo de la petición tiene un límite de 64 KiB y devuelve 413 si lo supera. El cliente muestra un aviso y conserva los parámetros editables. La API no requiere base de datos ni credenciales para este incremento.
 
+## Demo de la clínica
+
+`POST /api/demos/clinica` recibe `{"capacity":1}` o `{"capacity":2}`. El campo es un entero JSON y controla los recursos de Consulta. Los valores de otros tipos, los campos adicionales y las capacidades fuera de rango devuelven 422. La ruta es pública y usa un escenario fijo de 120 minutos y una sola réplica.
+
+La respuesta 200 contiene `config` con el esquema de solicitud de simulación, `result` con los indicadores de esa ejecución y `queue` con `station_id: "consulta"` y `points`. Cada punto tiene `minute` y `waiting`. El valor describe cuántas entidades están en cola desde ese minuto hasta el punto siguiente. El primer punto está en el minuto 0. El último refleja el estado al cierre, antes de procesar cualquier evento en el minuto 120. El historial y la ruta de simulación general conservan sus contratos.
+
 ## Cuentas y trabajo guardado
 
 Las rutas de persistencia usan la sesión del mismo origen. Las operaciones de escritura usan el encabezado `Origin` de la aplicación. Los tiempos de auditoría se expresan en UTC. Los IDs son UUID.
@@ -65,7 +71,7 @@ Las rutas privadas devuelven 401 sin sesión válida y 404 para recursos ausente
 ## Comparación de ejecuciones
 
 - `GET /api/projects/{id}/runs` devuelve hasta 100 ejecuciones del proyecto. `?before=<id>` continúa por debajo de la última ejecución visible, con desempate por ID. Los elementos contienen `id`, `scenario_id`, `scenario_name`, `scenario_version_id`, `created_at`, `engine_version`, `seed`, `horizon_minutes`, `replications` y `throughput_per_hour`.
-- `POST /api/projects/{id}/comparisons` acepta `baseline_run_id` y `alternative_run_id`. Con dos ejecuciones válidas devuelve 200 con metadatos, semillas, desviaciones muestrales, indicadores, estaciones e intervalo cuando corresponda. El cambio siempre es alternativa menos base. Los valores desconocidos se representan como `null`.
+- `POST /api/projects/{id}/comparisons` acepta `baseline_run_id` y `alternative_run_id`. Con dos ejecuciones válidas devuelve 200 con metadatos, semillas, desviaciones muestrales, indicadores, estaciones e intervalo cuando corresponda. `baseline_config` y `alternative_config` contienen la configuración inmutable de cada ejecución, aunque el escenario haya cambiado desde entonces. El cambio siempre es alternativa menos base. Los valores desconocidos se representan como `null`.
 - La selección repetida devuelve 422. Se devuelve 404 si alguna ejecución no está en el proyecto del usuario. Se devuelve 409 si las ejecuciones guardadas contienen metadatos inconsistentes. La comparación lee las instantáneas persistidas y no vuelve a simular.
 
 ## Asistencia local mediante MCP

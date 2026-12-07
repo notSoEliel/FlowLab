@@ -42,3 +42,9 @@ El análisis destaca el rendimiento, en entidades por hora. Se muestra la desvia
 Para ambos métodos, las réplicas representan ejecuciones separadas del modelo, con las suposiciones del estimador. El intervalo resume incertidumbre Monte Carlo del modelo configurado. Los tiempos que dejan fuera entidades pendientes y los demás indicadores se muestran descriptivamente. Un intervalo que cruza cero no demuestra equivalencia. Las decisiones operativas requieren evaluar el modelo, sus parámetros y la calidad de los datos.
 
 Referencias [t pareada de NIST](https://itl.nist.gov/div898/handbook/prc/section3/prc311.htm), [Welch de NIST](https://itl.nist.gov/div898/handbook/eda/section3/eda353.htm) y [cuantil Student de SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.stdtrit.html).
+
+## Cronología de Consulta en la demo
+
+El escenario ficticio fija las llegadas cada 6 minutos y los tiempos de servicio en 4, 8 y 3 minutos para Recepción, Consulta y Alta. Solo cambia el número de recursos en Consulta. La cronología cuenta las entidades en espera de esa estación. La espera promedio de la ejecución suma las esperas de todas las estaciones y promedia sobre entidades completadas.
+
+La misma réplica de SimPy produce la serie y los indicadores. La cronología empieza vacía en el minuto 0, registra los cambios tras procesar todos los eventos simultáneos y conserva en el minuto 120 el estado inmediatamente anterior al corte. Entre puntos la cola permanece constante. Con un recurso aparecen la primera espera en el minuto 10 y cinco entidades en cola al cierre. Con dos recursos la cola queda vacía durante todo el horizonte.

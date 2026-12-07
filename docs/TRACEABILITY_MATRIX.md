@@ -10,3 +10,5 @@
 | FL-07 | Comparación privada de ejecuciones guardadas | `test_comparison.py`, `test_storage.py` y `comparison.spec.ts`. Casos numéricos conocidos, paginación, propiedad de los datos y resultados en el navegador. |
 | FL-06 | Borradores con IA local mediante MCP | `test_assistant.py`, `test_storage.py`, `assistant.spec.ts` y casos D01–D05 |
 | FL-08 | Explicación basada en una ejecución privada | `test_storage.py`, caso E01 con oráculo analítico y recorrido Playwright con Ollama real |
+| FL-10 | Demo pública, traza acotada de SimPy y copia temporal en el editor | Prueba analítica en `test_api.py`, recorrido y capturas de `intervalo.spec.ts`, verificación por teclado y reintento de red |
+| FL-11 | Configuraciones históricas, diferencias e incertidumbre en Comparar | `test_storage.py`, `configurationChanges.test.ts` y `comparison.spec.ts`. Comparación tras editar el escenario, intervalos con réplicas y caso descriptivo |

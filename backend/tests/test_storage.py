@@ -289,6 +289,8 @@ async def test_compare_saved_versions_and_scope_cursor_to_project(account, linea
         body = compared.json()
         assert body["uncertainty"]["reason"] == "few_replications"
         assert body["baseline"]["scenario_version_id"] != body["alternative"]["scenario_version_id"]
+        assert body["baseline_config"] == first["config"]
+        assert body["alternative_config"] == second["config"]
         assert next(row for row in body["metrics"] if row["key"] == "completed")["delta"] == 1
         payload["alternative_run_id"] = first["id"]
         duplicate = await client.post(f"{project_url}/comparisons", json=payload, headers=ORIGIN)

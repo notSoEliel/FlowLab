@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import type { ReactNode } from 'react'
+import { configurationChanges } from './configurationChanges'
 import { formatNumber, formatRunDate } from './simulation'
 import type { ComparisonMetricKey, ComparisonValues, RunChoice, RunComparisonResult } from './workspaceApi'
 
@@ -13,10 +14,10 @@ const metrics: Record<ComparisonMetricKey, [string, string]> = {
 }
 
 const reasons: Record<NonNullable<RunComparisonResult['uncertainty']['reason']>, string> = {
-  different_horizon: 'Los horizontes difieren. Los conteos corresponden a la duración de cada ejecución. Compara los resultados de forma descriptiva.',
-  different_engine: 'Las versiones del motor difieren. Compara los resultados de forma descriptiva.',
+  different_horizon: 'Los horizontes difieren. Los conteos corresponden a la duración de cada ejecución.',
+  different_engine: 'Las versiones del motor difieren.',
   few_replications: 'Hay pocas réplicas para estimar un intervalo de confianza.',
-  overlapping_seeds: 'Las semillas coinciden en parte. La comparación es descriptiva.',
+  overlapping_seeds: 'Las semillas coinciden en parte.',
   zero_variability: 'La variabilidad observada no permite estimar un intervalo de confianza.',
 }
 
@@ -31,7 +32,7 @@ function Provenance({ role, run, seeds, deviation }: {
 }) {
   return (
     <div className="comparison-provenance">
-      <h4>{role}</h4>
+      <h5>{role}</h5>
       <strong>{run.scenario_name}</strong>
       <time dateTime={run.created_at}>{formatRunDate(run.created_at)}</time>
       <dl>
@@ -66,6 +67,10 @@ function ThroughputChart({ result }: { result: RunComparisonResult }) {
   return (
     <figure className="comparison-chart">
       <figcaption>Rendimiento por hora</figcaption>
+      <p className="comparison-chart__delta">
+        <strong>{throughput?.delta == null ? 'Sin dato' : `${signed.format(throughput.delta)} ent./h`}</strong>
+        <span>Diferencia observada</span>
+      </p>
       <div className="comparison-chart__axis" aria-hidden="true"><span>0</span><span>{formatNumber(upper)} ent./h</span></div>
       {rows.map(({ label, variant, value }) => (
         <div className="comparison-chart__row" key={variant}>
@@ -76,11 +81,12 @@ function ThroughputChart({ result }: { result: RunComparisonResult }) {
           </div>
         </div>
       ))}
-      <div className="comparison-chart__notes">
-        <p>Diferencia observada <strong>{throughput?.delta == null ? 'Sin dato' : `${signed.format(throughput.delta)} ent./h`}</strong></p>
-        {interval && <p>{interval} ({method})</p>}
-        {uncertainty.reason && <p>{reasons[uncertainty.reason]}</p>}
-      </div>
+      {(interval || uncertainty.reason) && (
+        <div className="comparison-chart__notes">
+          {interval && <p>{interval} ({method})</p>}
+          {uncertainty.reason && <p>{reasons[uncertainty.reason]}</p>}
+        </div>
+      )}
     </figure>
   )
 }
@@ -142,28 +148,74 @@ function StationTable({ stations }: Pick<RunComparisonResult, 'stations'>) {
   )
 }
 
+function ConfigurationChanges({ baseline_config, alternative_config }: Pick<RunComparisonResult, 'baseline_config' | 'alternative_config'>) {
+  const changes = configurationChanges(baseline_config, alternative_config)
+
+  return (
+    <section className="comparison-inputs">
+      <h4>Qué cambió</h4>
+      {changes.length ? (
+        <table className="comparison-table comparison-table--changes">
+          <caption className="sr-only">Configuración de las ejecuciones</caption>
+          <thead>
+            <tr>
+              <th scope="col">Ajuste</th>
+              <th scope="col">Base</th>
+              <th scope="col">Alternativa</th>
+            </tr>
+          </thead>
+          <tbody>
+            {changes.map(({ key, label, baseline, alternative }) => (
+              <tr key={key}>
+                <th scope="row">{label}</th>
+                <td>{baseline}</td>
+                <td>{alternative}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p className="comparison-note">Las configuraciones guardadas coinciden. Puedes contrastar la procedencia y los resultados de ambas ejecuciones.</p>
+      )}
+      {changes.length > 1 && (
+        <p className="comparison-note">Estas ejecuciones combinan varios ajustes. Para medir el efecto de un ajuste, compara dos configuraciones que solo difieran en ese ajuste.</p>
+      )}
+    </section>
+  )
+}
+
 export function ComparisonReport({ result }: { result: RunComparisonResult }) {
   const headingId = useId()
 
   return (
     <section className="comparison-report" aria-labelledby={headingId}>
       <h3 id={headingId}>Comparación de ejecuciones</h3>
-      <div className="comparison-summary">
+      <ConfigurationChanges baseline_config={result.baseline_config} alternative_config={result.alternative_config} />
+      <section className="comparison-results">
+        <div className="comparison-results__heading">
+          <h4>Diferencias observadas</h4>
+          {result.uncertainty.method === 'descriptive' && <span className="comparison-scope">Comparación descriptiva</span>}
+        </div>
+        <p className="comparison-caption">Diferencia = alternativa − base. Un guion indica que falta el dato.</p>
+        <div className="comparison-outcomes">
+          <ThroughputChart result={result} />
+          <MetricTable title="Indicadores de las ejecuciones">
+            <tbody>
+              {result.metrics.map((metric) => {
+                const [label, unit] = metrics[metric.key]
+                return <MetricRow key={metric.key} label={label} unit={unit} values={metric} />
+              })}
+            </tbody>
+          </MetricTable>
+        </div>
+      </section>
+      <section className="comparison-details">
+        <h4>Ejecuciones guardadas</h4>
         <div className="comparison-sources">
           <Provenance role="Base" run={result.baseline} seeds={result.baseline_seeds} deviation={result.baseline_throughput_sd} />
           <Provenance role="Alternativa" run={result.alternative} seeds={result.alternative_seeds} deviation={result.alternative_throughput_sd} />
         </div>
-        <ThroughputChart result={result} />
-      </div>
-      <p className="comparison-caption">Valores observados en las ejecuciones guardadas. Diferencia = alternativa − base. Un guion indica que falta el dato.</p>
-      <MetricTable title="Indicadores de las ejecuciones">
-        <tbody>
-          {result.metrics.map((metric) => {
-            const [label, unit] = metrics[metric.key]
-            return <MetricRow key={metric.key} label={label} unit={unit} values={metric} />
-          })}
-        </tbody>
-      </MetricTable>
+      </section>
       {result.stations.length > 0 && <StationTable stations={result.stations} />}
     </section>
   )

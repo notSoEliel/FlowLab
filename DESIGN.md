@@ -85,3 +85,9 @@ El primer recorrido ofrece un caso completo sin cuenta. La demo fija llegadas, s
 El espacio de trabajo separa Proyectos, Modelo, Ejecuciones, Comparar y Resultados mediante direcciones navegables. Desde el historial, una dirección con proyecto, escenario y ejecución recupera el registro persistido tras recargar. El modelo mantiene sus indicadores debajo del editor para revisar el efecto inmediato de un cambio.
 
 El objetivo de interoperabilidad sigue siendo Web Baseline Widely available para el flujo funcional. View Transition API aporta una transición breve donde existe soporte. Se conserva la navegación nativa mediante enlaces, historial y movimiento reducido. Los botones, radios y selectores mantienen el foco visible. La portada sirve variantes de la misma ilustración a 760 y 1280 px.
+
+### Demo guiada y comparación
+
+La portada presenta la decisión de capacidad y enlaza a un recorrido de tres pasos. En la demo, cada resultado ofrece la siguiente acción y sigue disponible al cambiar de capacidad. La gráfica escalonada subraya que la cola cambia en instantes concretos. El eje vertical conserva una escala común una vez disponibles ambas ejecuciones. La reproducción empieza a petición del visitante y el cursor nativo y la tabla permiten consultar los datos sin movimiento.
+
+La comparación pública reúne el ajuste y sus dos efectos sobre un fondo violeta profundo. En la vista privada, «Qué cambió» precede a los indicadores y a la procedencia de las ejecuciones. La carga de esa vista se difiere hasta abrir Comparar. Los resultados descriptivos tienen un rótulo y su motivo, y los intervalos se muestran solo cuando corresponde. La copia de la clínica pide confirmación si el editor tiene cambios sin guardar. El foco inicial del diálogo se coloca en Cancelar.

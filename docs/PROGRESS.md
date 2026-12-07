@@ -78,3 +78,16 @@ Se guardaron capturas de escritorio y móvil en el material auxiliar. El siguien
 | Frontend | 7 pruebas de Vitest. ESLint, TypeScript y compilación de Vite correctos. |
 | Playwright en Compose | 15 pruebas aprobadas en Chromium y 15 en WebKit. Incluyen la demo pública, la navegación, el historial privado y el recorrido de Ollama local. |
 | Accesibilidad | Sin hallazgos en las reglas de axe ejecutadas. Se comprobaron el foco, el teclado y el movimiento reducido. |
+
+## 7 de diciembre de 2026 · Demo de sustentación de Intervalo
+
+La demo guía las dos ejecuciones de la clínica desde la portada, deja consultar la cola de Consulta y cierra con una comparación descriptiva. El visitante puede abrir una copia editable de una de las capacidades probadas. En los proyectos se muestra qué cambió entre las configuraciones exactas asociadas a cada ejecución. Las ejecuciones siguen siendo inmutables y la reproducción queda acotada al caso público.
+
+| Control | Resultado observado |
+| --- | --- |
+| Motor, API y PostgreSQL | 62 pruebas con PostgreSQL desechable. La traza del caso de un recurso coincide minuto a minuto con las llegadas y los inicios de servicio calculados. Con dos recursos la cola permanece en cero. Las métricas coinciden con el simulador sin traza. |
+| Frontend | 10 pruebas de Vitest. ESLint, TypeScript y compilación de Vite correctos. La vista Comparar se carga al abrirla. |
+| Playwright en Compose | 16 pruebas en Chromium y 16 en WebKit. Incluyen la demo, el cursor en el minuto 10, reproducción y pausa, cambios históricos con y sin intervalo disponible, copia al editor y el caso de Ollama local. |
+| Revisión visual y accesibilidad | Capturas reales en escritorio y móvil. Se verificaron el teclado, el movimiento reducido y las reglas de axe ejecutadas. |
+
+El caso determinista conserva 13 frente a 0 minutos de espera promedio y 14 frente a 18 atenciones completadas. Con un recurso, aparece una persona en cola en el minuto 10 y se contabilizan cinco al corte. Las tasas y el intervalo del proyecto estocástico se verifican por separado. La recuperación de borradores queda para un ciclo posterior. [Recorrido](../README.md#recorrido-de-prueba) · [Evidencia](evidence/README.md#incremento-6--demo-de-intervalo)

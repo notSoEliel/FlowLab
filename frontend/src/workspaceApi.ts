@@ -68,6 +68,8 @@ export type ComparisonMetricKey =
 export type RunComparisonResult = {
   baseline: RunChoice
   alternative: RunChoice
+  baseline_config: SimulationRequest
+  alternative_config: SimulationRequest
   baseline_seeds: number[]
   alternative_seeds: number[]
   baseline_throughput_sd: number | null
