@@ -23,3 +23,7 @@ Los resultados en Docker se comprobaron con una instancia PostgreSQL desechable.
 ## Incremento 4
 
 `capturas/asistente/` conserva la descripción ingresada, el borrador revisable, la explicación en escritorio y móvil, y `interaccion-real.json` con la conversación y los resultados verificados. Las imágenes corresponden al recorrido Chromium con el puente MCP real. `verificaciones/asistente-mcp-real.json` guarda el informe de evaluación de Ollama. `verificaciones/asistente-mcp-desactivado.json` conserva las verificaciones del modo manual sin proveedor. Repite los casos con el [runner y su oráculo](../evaluations/assistant/README.md).
+
+## Incremento 5 · Intervalo
+
+`capturas/intervalo/` en el material auxiliar contiene la portada y la demo a 1440 y 390 px, y el editor integrado a 1440 px. La captura `02-demo-comparada-1440.png` muestra las respuestas de dos simulaciones reales. El recorrido se puede repetir con `npm run test:e2e -- tests/e2e/intervalo.spec.ts`. Para guardar nuevas capturas se indica el directorio con `FLOWLAB_INTERVALO_EVIDENCE_DIR`.

@@ -63,3 +63,18 @@ FlowLab 0.4.0 completa FL-06 y FL-08 con un puente MCP privado. El editor revisa
 | SonarQube Community Build | Análisis de 47 archivos, Quality Gate OK con una línea base sin condiciones evaluadas. El único aviso abierto fue `python:S2245` por el generador pseudoaleatorio reproducible del simulador. Las sesiones usan `secrets`. |
 
 En el caso analítico de Consulta con llegadas fijas cada 2 minutos y servicio de 3 minutos, SimPy obtuvo 18 entidades por hora, 6 completadas, 4 pendientes y 2,5 minutos de espera media en 20 minutos de horizonte. La explicación citó esos valores y usó la cola media de 1,65 para proponer evaluar un recurso adicional. La ejecución de referencia y la propuesta permanecen separadas.
+
+## 6 de diciembre de 2026 · Intervalo
+
+La rama local de prueba integra el diseño elegido por el usuario. Incluye portada, una guía breve y la demo pública de dos capacidades. El espacio de trabajo incorpora la paleta de Intervalo y da una dirección propia a proyectos, modelo, historial, comparación y resultados. Un enlace de historial recupera la versión y el resultado persistidos tras recargar. El editor manual, la persistencia y la asistencia local se mantienen disponibles.
+
+En el ejemplo determinista, SimPy calculó 13 min de espera y 14 entidades completadas con un recurso en Consulta. Con dos recursos calculó 0 min y 18 entidades completadas. Se verificaron las dos solicitudes HTTP, el reintento y el aislamiento de proyectos. La revisión de WebKit detectó una apertura del asistente durante la restauración de sesión y un aviso de ResizeObserver durante la medición inicial del editor. La comprobación posterior pasó tras esperar la sesión para abrir el asistente y acotar las mediciones del canvas.
+
+Se guardaron capturas de escritorio y móvil en el material auxiliar. El siguiente incremento puede centrarse en recuperar borradores, hacer más legibles las diferencias entre escenarios y, después, representar la secuencia temporal de las colas con eventos emitidos por el simulador. [Recorrido de prueba](../README.md#recorrido-de-prueba) · [Capturas](evidence/README.md#incremento-5--intervalo)
+
+| Control | Resultado observado |
+| --- | --- |
+| Pytest con PostgreSQL y Ruff | 53 pruebas aprobadas. Análisis estático sin hallazgos. |
+| Frontend | 7 pruebas de Vitest. ESLint, TypeScript y compilación de Vite correctos. |
+| Playwright en Compose | 15 pruebas aprobadas en Chromium y 15 en WebKit. Incluyen la demo pública, la navegación, el historial privado y el recorrido de Ollama local. |
+| Accesibilidad | Sin hallazgos en las reglas de axe ejecutadas. Se comprobaron el foco, el teclado y el movimiento reducido. |

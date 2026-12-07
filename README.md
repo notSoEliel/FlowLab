@@ -2,7 +2,14 @@
 
 Simulador web de procesos operativos para Tópicos Especiales II. Eliel García · 1GS242 · Universidad Tecnológica de Panamá.
 
-El simulador permite editar una cadena de estaciones, configurar llegadas y recursos, y consultar indicadores calculados por SimPy. Con una cuenta local puedes guardar proyectos y escenarios y recuperar el historial de simulaciones. Desde un proyecto con dos o más ejecuciones, selecciona «Comparar escenarios» para ver diferencias de rendimiento, tiempos y carga. Abre el ejemplo de la interfaz, ajusta la capacidad y vuelve a simular para observar cómo cambian la cola, la utilización y el throughput.
+El simulador permite editar una cadena de estaciones, configurar llegadas y recursos, y consultar indicadores calculados por SimPy. Con una cuenta local puedes guardar proyectos, escenarios y ejecuciones.
+
+## Recorrido de prueba
+
+1. En la portada, selecciona **Probar el simulador**. La demo incluye un caso ficticio de atención ambulatoria y funciona sin cuenta.
+2. Ejecuta con **1 recurso** en Consulta y vuelve a ejecutar con **2 recursos**. La comparación en la misma página muestra ambas mediciones del motor. Para el caso incluido, la espera promedio pasa de 13 a 0 min y las entidades completadas de 14 a 18.
+3. Abre **Modelo** para editar la cadena, los tiempos de servicio y las llegadas. **Resultados** abre la última simulación de la sesión.
+4. Inicia sesión y abre **Proyectos** para guardar escenarios. Usa **Ejecutar y guardar** desde el modelo para registrar la versión simulada. **Ejecuciones** abre su historial y los enlaces a cada resultado guardado. **Comparar** permite elegir dos ejecuciones del mismo proyecto y ver la diferencia entre sus métricas.
 
 ## Ejecutar con Docker
 
@@ -46,7 +53,7 @@ npm ci
 npm run dev -- --host 127.0.0.1
 ```
 
-Abre [el editor](http://127.0.0.1:5173) y, para explorar el contrato, [OpenAPI](http://127.0.0.1:8000/docs). Este arranque admite simulación manual. Para habilitar cuentas e historial fuera de Compose, proporciona `FLOWLAB_DATABASE_URL` con el dialecto `postgresql+psycopg` y ejecuta `uv run --locked alembic upgrade head` antes de iniciar la API. Configura `FLOWLAB_COOKIE_SECURE=true` y el origen exacto con `FLOWLAB_PUBLIC_ORIGIN` cuando la aplicación se sirva bajo HTTPS.
+Abre [la portada](http://127.0.0.1:5173), [el editor](http://127.0.0.1:5173/modelo) o [OpenAPI](http://127.0.0.1:8000/docs). Este arranque admite simulación manual. Para habilitar cuentas e historial fuera de Compose, proporciona `FLOWLAB_DATABASE_URL` con el dialecto `postgresql+psycopg` y ejecuta `uv run --locked alembic upgrade head` antes de iniciar la API. Configura `FLOWLAB_COOKIE_SECURE=true` y el origen exacto con `FLOWLAB_PUBLIC_ORIGIN` cuando la aplicación se sirva bajo HTTPS.
 
 ## Verificación
 

@@ -40,9 +40,7 @@ test('compara dos escenarios versionados y muestra el intervalo pareado del rend
     const right = await payload(await page.request.post(`${route}/scenarios/${alternative.id}/runs`, { headers }), 201);
 
     await page.setViewportSize({ width: 1280, height: 980 });
-    await page.goto('/');
-    await page.getByLabel('Proyecto activo').selectOption(project.id);
-    await page.getByRole('button', { name: 'Comparar escenarios', exact: true }).click();
+    await page.goto(`/proyectos/${project.id}/comparar`);
     await page.getByRole('combobox', { name: 'Ejecución base' }).selectOption(left.id);
     await page.getByRole('combobox', { name: 'Ejecución alternativa' }).selectOption(right.id);
 

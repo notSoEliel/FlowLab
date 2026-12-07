@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ChevronDown, GitCompareArrows, RefreshCw } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import { ComparisonReport } from './ComparisonReport'
 import { formatRunDate } from './simulation'
 import { workspaceApi, WorkspaceError } from './workspaceApi'
@@ -198,22 +198,9 @@ function ComparisonPanel({ projectId, revision, disabled, onSessionExpired }: Co
 }
 
 export function RunComparison(props: ComparisonProps) {
-  const [open, setOpen] = useState(false)
-  const id = useId()
-
   return (
     <div className="run-comparison">
-      <div className="comparison-trigger">
-        <button type="button" className="button button--secondary" aria-expanded={open} aria-controls={id}
-          disabled={props.disabled} onClick={() => setOpen((previous) => !previous)}>
-          <GitCompareArrows size={17} aria-hidden="true" />
-          Comparar escenarios
-          <ChevronDown className="comparison-chevron" size={16} aria-hidden="true" />
-        </button>
-      </div>
-      <div id={id} hidden={!open}>
-        {open && <ComparisonPanel {...props} />}
-      </div>
+      <ComparisonPanel {...props} />
     </div>
   )
 }

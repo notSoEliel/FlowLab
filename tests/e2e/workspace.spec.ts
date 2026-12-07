@@ -30,7 +30,7 @@ test('envía al motor la cadena del editor y refleja un cambio real de capacidad
   await page.setViewportSize({ width: 1440, height: 1050 });
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
-  await page.goto('/');
+  await page.goto('/modelo');
 
   const baseline = await run(page);
   expect(baseline.replications[0]).toMatchObject({
@@ -55,7 +55,7 @@ test('envía al motor la cadena del editor y refleja un cambio real de capacidad
 });
 
 test('permite corregir entrada inválida y revisar una ejecución sin llegadas', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/modelo');
   await page.getByRole('spinbutton', { name: 'Capacidad', exact: true }).fill('0');
   await page.getByRole('button', { name: 'Ejecutar simulación' }).click();
   await expect(page.getByRole('alert')).toContainText('capacidad');
@@ -72,7 +72,7 @@ test('permite corregir entrada inválida y revisar una ejecución sin llegadas',
 });
 
 test('permite retomar una ejecución después de un problema de red', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/modelo');
   await page.route('**/api/simulations', (route) => route.abort(), { times: 1 });
   await page.getByRole('button', { name: 'Ejecutar simulación' }).click();
   await expect(page.getByRole('alert')).toBeVisible();
@@ -82,7 +82,7 @@ test('permite retomar una ejecución después de un problema de red', async ({ p
 });
 
 test('agrega y reordena una estación sin perder el orden al ejecutar', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/modelo');
   await page.getByRole('button', { name: 'Agregar estación' }).click();
   await page.getByLabel('Nombre de la estación').fill('Control de salida');
   await page.getByRole('button', { name: 'Mover estación antes' }).click();
@@ -98,7 +98,7 @@ test('agrega y reordena una estación sin perder el orden al ejecutar', async ({
 for (const width of [1280, 390, 320]) {
   test(`resultados legibles y accesibles a ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
-    await page.goto('/');
+    await page.goto('/modelo');
     const skip = page.getByRole('link', { name: 'Saltar al modelo' });
     if (process.env.FLOWLAB_BROWSER === 'webkit') {
       // This WebKit profile omits hyperlinks from default Tab navigation.
@@ -108,7 +108,7 @@ for (const width of [1280, 390, 320]) {
     }
     await expect(skip).toBeFocused();
     await page.keyboard.press('Enter');
-    expect(new URL(page.url()).hash).toBe('#modelo');
+    expect(new URL(page.url()).hash).toBe('#contenido');
     await expect(page.getByRole('main')).toBeFocused();
     const capacity = page.getByRole('spinbutton', { name: 'Capacidad', exact: true });
     await capacity.focus();

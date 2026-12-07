@@ -80,7 +80,7 @@ test.describe('Persistencia con PostgreSQL', () => {
     const headers = { Origin: new URL(baseURL!).origin };
     const account = credentials();
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto('/');
+    await page.goto('/modelo');
     await expect(page.getByRole('button', { name: 'Iniciar sesión', exact: true })).toBeVisible();
     expect(await json(await page.request.get('/api/auth/session'), 200)).toEqual({ user: null });
 
@@ -165,6 +165,7 @@ test.describe('Persistencia con PostgreSQL', () => {
       await expect(workspace(page)).toBeVisible();
       await workspace(page).getByLabel('Proyecto activo').selectOption({ label: 'Consultas ambulatorias' });
       await workspace(page).getByLabel('Escenario activo').selectOption({ label: 'Configuración de atención' });
+      await page.getByRole('link', { name: 'Ejecuciones', exact: true }).click();
       const entries = workspace(page).getByRole('button', { name: 'Ver resultado', exact: true });
       await expect(entries).toHaveCount(2);
       const restored = await acceptOperation(page, 'GET', new RegExp(`/runs/${firstRun.id}$`), () =>
@@ -177,6 +178,9 @@ test.describe('Persistencia con PostgreSQL', () => {
         config: firstRun.config,
         result: firstRun.result,
       });
+      await expect(results(page).getByText('14 ent.', { exact: true })).toBeVisible();
+      await expect(page).toHaveURL(new RegExp(`/escenarios/[^/]+/ejecuciones/${firstRun.id}$`));
+      await page.reload();
       await expect(results(page).getByText('14 ent.', { exact: true })).toBeVisible();
     } finally {
       const session = await page.request.get('/api/auth/session');
@@ -266,7 +270,7 @@ test.describe('Persistencia con PostgreSQL', () => {
   test('permite crear cuentas y abrir proyectos en una pantalla de 390 px', async ({ page, baseURL }) => {
     const headers = { Origin: new URL(baseURL!).origin };
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
+    await page.goto('/modelo');
     await signUp(page, credentials());
     await workspace(page).getByRole('button', { name: 'Nuevo proyecto', exact: true }).click();
     const form = page.getByRole('dialog');

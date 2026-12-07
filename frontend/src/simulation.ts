@@ -207,9 +207,12 @@ export function bottleneck(stations: StationResult[]): StationResult | undefined
   }, undefined)
 }
 
-export async function runSimulation(request: SimulationRequest): Promise<SimulationResult> {
+export async function runSimulation(request: SimulationRequest, abortSignal?: AbortSignal): Promise<SimulationResult> {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 20_000)
+  const cancel = () => controller.abort(abortSignal?.reason)
+  if (abortSignal?.aborted) cancel()
+  else abortSignal?.addEventListener('abort', cancel, { once: true })
   try {
     let response: Response
     try {
@@ -235,6 +238,7 @@ export async function runSimulation(request: SimulationRequest): Promise<Simulat
     }
     return result
   } finally {
+    abortSignal?.removeEventListener('abort', cancel)
     clearTimeout(timeout)
   }
 }

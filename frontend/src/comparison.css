@@ -3,15 +3,7 @@
   border-block-start: 1px solid var(--frame);
 }
 
-.comparison-trigger, .comparison-panel {
-  padding-inline: 1.15rem;
-}
-
-.comparison-trigger { padding-block: 0.8rem; }
-.comparison-trigger [aria-expanded="true"] { border-color: var(--action); color: var(--action-hover); }
-.comparison-trigger [aria-expanded="true"] .comparison-chevron { rotate: 180deg; }
-
-.comparison-panel { padding-block-end: 1.15rem; }
+.comparison-panel { padding: 1rem 1.15rem 1.15rem; }
 .comparison-form { padding-block-start: 0.15rem; }
 
 .comparison-pickers {

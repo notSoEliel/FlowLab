@@ -30,7 +30,7 @@ test('con proveedor indisponible conserva el editor y la simulación manual', as
     data: { email: `assistant-fixture-${randomUUID()}@example.com`, password: randomUUID() },
   });
   expect(registered.status()).toBe(201);
-  await page.goto('/');
+  await page.goto('/modelo');
   await page.getByRole('button', { name: 'Generar borrador con IA' }).click();
   const dialog = page.getByRole('dialog', { name: 'Generar borrador con IA' });
   await dialog.getByLabel('Descripción del proceso').fill(description);
@@ -63,7 +63,7 @@ test('revisa un borrador de Ollama y explica después una ejecución de SimPy', 
   page.on('request', recordWrites);
 
   try {
-    await page.goto('/');
+    await page.goto('/modelo');
     await page.getByLabel('Proyecto activo').selectOption(project.id);
     await page.getByRole('button', { name: 'Generar borrador con IA' }).click();
     const dialog = page.getByRole('dialog', { name: 'Generar borrador con IA' });

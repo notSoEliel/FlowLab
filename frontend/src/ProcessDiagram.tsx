@@ -70,7 +70,7 @@ const defaultEdgeOptions = {
   type: 'straight',
   selectable: false,
   focusable: false,
-  markerEnd: { type: MarkerType.ArrowClosed, color: '#7b9fcf', width: 18, height: 18 },
+  markerEnd: { type: MarkerType.ArrowClosed, color: '#5b69a0', width: 18, height: 18 },
 }
 
 function ViewportControls() {
@@ -161,11 +161,10 @@ export function ProcessDiagram({
           zoomOnDoubleClick={false}
           preventScrolling={false}
           proOptions={{ hideAttribution: true }}
-          colorMode="dark"
           disableKeyboardA11y
           aria-label="Diagrama de estaciones en serie"
         >
-          <Background variant={BackgroundVariant.Dots} gap={22} color="#304a71" size={1} />
+          <Background variant={BackgroundVariant.Dots} gap={22} color="#aba1c1" size={1} />
           <ViewportControls />
         </ReactFlow>
         <div className="diagram__legend" aria-hidden="true">

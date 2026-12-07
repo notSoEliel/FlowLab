@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
-  ArrowDown, ArrowUp, ChevronDown, CircleAlert, FlaskConical, GitFork, Pencil, Play, RotateCcw, Settings2, Sparkles, Trash2,
+  ArrowDown, ArrowUp, ChevronDown, CircleAlert, FlaskConical, Pencil, Play, RotateCcw, Settings2, Sparkles, Trash2,
 } from 'lucide-react'
 import { AssistantDraftDialog, AssistantRunExplanation, useAssistantStatus } from './Assistant'
 import { DistributionFields, NumberField, SimulationParameterFields } from './fields'
@@ -17,6 +17,9 @@ import { useProjectLibrary } from './useProjectLibrary'
 import { AccountDialog } from './WorkspaceDialog'
 import { workspaceApi } from './workspaceApi'
 import type { Account, RunDetail, Scenario } from './workspaceApi'
+import { IntervaloPublic } from './IntervaloPublic'
+import { projectPath, RouteLink, runPath, useNavigation } from './navigation'
+import './intervalo-workspace.css'
 
 function StationInspector({
   stations,
@@ -122,6 +125,7 @@ function SimulationParameters({ draft, update }: { draft: ModelDraft; update: (v
 }
 
 export function App() {
+  const { path, route, navigate } = useNavigation()
   const [draft, setDraft] = useState(exampleModel)
   const [selectedId, setSelectedId] = useState('recepcion')
   const [status, setStatus] = useState<RunStatus>('ready')
@@ -131,6 +135,7 @@ export function App() {
   const [error, setError] = useState('')
   const [announcement, setAnnouncement] = useState('')
   const [user, setUser] = useState<Account | null>(null)
+  const [sessionKnown, setSessionKnown] = useState(false)
   const [accountDialogOpen, setAccountDialogOpen] = useState(false)
   const [assistantEditor, setAssistantEditor] = useState<{
     draft: ModelDraft
@@ -142,6 +147,7 @@ export function App() {
   const editorName = useRef<HTMLInputElement>(null)
   const sessionRequest = useRef<AbortController | null>(null)
   const nextStation = useRef(1)
+  const routeAttempt = useRef('')
   const running = status === 'running'
 
   function loadDraft(next: ModelDraft) {
@@ -198,6 +204,8 @@ export function App() {
     }
     void restoreSession().catch(() => {
       // A local instance without storage can still run the manual simulator.
+    }).finally(() => {
+      if (!controller.signal.aborted) setSessionKnown(true)
     })
     return () => controller.abort()
   }, [receiveProjects, reportError])
@@ -205,6 +213,47 @@ export function App() {
   const busy = running || Boolean(library.pending)
   const editingScenario = Boolean(library.scenario &&
     !matchesSavedModel(draft, library.scenario.name, library.scenario.config))
+  const currentProjectId = library.project?.id
+  const wrongProject = Boolean(route.projectId && route.projectId !== currentProjectId)
+  const wrongScenario = Boolean(route.scenarioId && route.scenarioId !== library.scenario?.id)
+  const wrongRun = Boolean(route.runId && route.runId !== savedResult?.runId)
+  const projectUnavailable = Boolean(route.projectId && library.projects &&
+    !library.projects.some((project) => project.id === route.projectId))
+  const scenarioUnavailable = Boolean(route.scenarioId && !wrongProject && !library.pending &&
+    !library.scenarios.some((scenario) => scenario.id === route.scenarioId))
+
+  const selectFromRoute = useEffectEvent(() => {
+    if (!route.projectId || !user || !library.projects || busy || projectUnavailable || scenarioUnavailable) return
+    if ((wrongProject || wrongScenario) && editingScenario) {
+      navigate(projectPath('model', currentProjectId), { replace: true, preserveFocus: true })
+      setAnnouncement('Guarda los cambios del escenario antes de abrir otro modelo.')
+      return
+    }
+    const target = wrongProject ? route.projectId : wrongScenario ? route.scenarioId : wrongRun ? route.runId : undefined
+    if (!target) {
+      routeAttempt.current = ''
+      return
+    }
+    const key = `${user.id}:${path}:${target}`
+    if (routeAttempt.current === key) return
+    routeAttempt.current = key
+    if (wrongProject) void library.chooseProject(target)
+    else if (wrongScenario) void library.chooseScenario(target)
+    else void library.openRun(target)
+  })
+  useEffect(() => {
+    const pendingRoute = window.setTimeout(() => selectFromRoute(), 0)
+    return () => window.clearTimeout(pendingRoute)
+  }, [path, user, library.projects, currentProjectId, library.scenario?.id, savedResult?.runId, busy])
+
+  const focusAfterHistory = useEffectEvent(() => {
+    requestAnimationFrame(() => document.getElementById('contenido')?.focus({ preventScroll: true }))
+  })
+  useEffect(() => {
+    const restoreFocus = () => focusAfterHistory()
+    window.addEventListener('popstate', restoreFocus)
+    return () => window.removeEventListener('popstate', restoreFocus)
+  }, [])
   const assistantEditorCurrent = assistantEditor &&
     assistantEditor.draft === draft &&
     assistantEditor.userId === user?.id &&
@@ -217,6 +266,7 @@ export function App() {
     sessionRequest.current?.abort()
     setAssistantEditor(null)
     setUser(account)
+    setSessionKnown(true)
     void library.listProjects()
   }
 
@@ -305,31 +355,102 @@ export function App() {
     }
   }
 
+  async function chooseProject(id: string) {
+    const selected = await library.chooseProject(id)
+    if (selected === false) return false
+    if (route.page === 'model' || route.page === 'history' || route.page === 'compare') {
+      navigate(projectPath(route.page, id), { replace: true, preserveFocus: true })
+    }
+    return selected
+  }
+
+  async function openEditor(id: string) {
+    const selected = await library.chooseProject(id)
+    if (selected !== false) navigate(projectPath('model', id))
+    return selected
+  }
+
+  function openRun(id: string) {
+    if (library.project && library.scenario) navigate(runPath(library.project.id, library.scenario.id, id))
+  }
+
+  async function removeProject() {
+    const removed = await library.removeProject()
+    if (removed && route.projectId) navigate('/proyectos', { replace: true })
+    return removed
+  }
+
+  const page = route.page
+  const publicPage = page === 'home' || page === 'demo' || page === 'about'
+  const usesPrivateData = page === 'projects' || page === 'history' || page === 'compare' || page === 'run' || wrongProject
+  const pageTitle = page === 'projects' ? 'Tus proyectos' : page === 'history' ? 'Ejecuciones del proyecto'
+    : page === 'compare' ? 'Comparar escenarios' : page === 'run' ? 'Resultado guardado'
+      : page === 'results' ? 'Resultados' : page === 'missing' ? 'Página no disponible' : 'Modelo del proceso'
+  const browserTitle = page === 'home' ? 'Simulación de procesos' : page === 'demo' ? 'Demo de simulación'
+    : page === 'about' ? 'Cómo funciona' : pageTitle
+  useEffect(() => { document.title = `FlowLab · ${browserTitle}` }, [browserTitle])
+  const contextProject = route.projectId || currentProjectId
+  const navigation = publicPage
+    ? [['Inicio', '/', page === 'home'], ['Cómo funciona', '/como-funciona', page === 'about'], ['Demo', '/demo', page === 'demo'], ['Proyectos', '/proyectos', false]] as const
+    : [['Proyectos', '/proyectos', page === 'projects'], ['Modelo', projectPath('model', contextProject), page === 'model'],
+        ['Ejecuciones', projectPath('history', contextProject), page === 'history' || page === 'run'],
+        ['Comparar', projectPath('compare', contextProject), page === 'compare'], ['Resultados', '/resultados', page === 'results']] as const
+  const routeUnavailable = projectUnavailable || scenarioUnavailable
+  const routeLoading = (wrongProject || wrongScenario || wrongRun) && Boolean(library.pending || !library.projects)
+  const routeError = (wrongProject || wrongScenario || wrongRun) && Boolean(library.error)
+  const panelView = page === 'projects' || page === 'history' || page === 'compare' || page === 'model' ? page : null
+
   return (
     <>
-      <a href="#modelo" className="skip-link">Saltar al modelo</a>
-      <header className="topbar">
+      <a href="#contenido" className="skip-link">{page === 'model' ? 'Saltar al modelo' : 'Saltar al contenido'}</a>
+      <header className={`topbar ${publicPage ? 'topbar--public' : 'topbar--workspace'}`}>
         <div className="topbar__inner">
-          <div className="wordmark">
-            <span className="wordmark__icon"><GitFork size={21} aria-hidden="true" /></span>
+          <RouteLink className="wordmark" href="/" navigate={navigate}>
+            <span className="intervalo-mark" aria-hidden="true"><i /><i /><i /></span>
             <span>FlowLab</span>
-          </div>
-          <nav aria-label="Secciones de la simulación" className="topbar__nav">
-            <a href="#modelo">Modelo</a>
-            <a href="#resultados">Resultados</a>
+          </RouteLink>
+          <nav aria-label={publicPage ? 'Sitio de FlowLab' : 'Espacio de trabajo'} className="topbar__nav">
+            {navigation.map(([label, href, active]) => (
+              <RouteLink key={label} href={href} navigate={navigate} aria-current={active ? 'page' : undefined}>{label}</RouteLink>
+            ))}
           </nav>
-          {user ? (
-            <a href="#proyectos" className="topbar__account">Proyectos</a>
-          ) : (
+          {!user && page !== 'demo' && (
             <button type="button" className="topbar__account" onClick={() => setAccountDialogOpen(true)}>
               Iniciar sesión
             </button>
           )}
         </div>
       </header>
-      <main className="workspace" id="modelo" tabIndex={-1}>
-        <h1 className="sr-only">Editor de simulación</h1>
-        {user ? (
+      {publicPage ? <IntervaloPublic page={page} navigate={navigate} /> : (
+      <main className={`workspace workspace--${page}`} id="contenido" tabIndex={-1}>
+        <header className="workspace-page-heading">
+          {library.project && page !== 'projects' && !wrongProject && (
+            <RouteLink href="/proyectos" navigate={navigate} className="workspace-breadcrumb">{library.project.name}</RouteLink>
+          )}
+          <h1>{pageTitle}</h1>
+          {page === 'model' && <p>Configura la cadena de estaciones y ejecuta una simulación.</p>}
+          {page === 'history' && <p>Recupera la configuración y las métricas de cada ejecución guardada.</p>}
+          {page === 'compare' && <p>Elige dos ejecuciones del mismo proyecto para medir el efecto de un cambio.</p>}
+          {page === 'projects' && user && <p>Abre un proyecto para continuar con sus escenarios.</p>}
+        </header>
+        <div className="sr-only" role="status">{announcement}</div>
+        {page === 'missing' ? (
+          <p className="workspace-state">Revisa la dirección o vuelve al <RouteLink href="/" navigate={navigate}>inicio</RouteLink>.</p>
+        ) : usesPrivateData && !user ? (
+          <div className="workspace-state">
+            {sessionKnown ? <><p>Inicia sesión para acceder a tus proyectos y ejecuciones.</p>
+              <button className="button button--primary" type="button" onClick={() => setAccountDialogOpen(true)}>Entrar a mi cuenta</button></>
+              : <p role="status">Comprobando la sesión…</p>}
+          </div>
+        ) : routeUnavailable || routeError ? (
+          <div className="workspace-state">
+            <p role="alert">{routeUnavailable ? 'El proyecto o escenario solicitado no está disponible.' : library.error}</p>
+            <RouteLink href="/proyectos" navigate={navigate}>Volver a proyectos</RouteLink>
+          </div>
+        ) : routeLoading || wrongProject || wrongScenario || wrongRun ? (
+          <p className="workspace-state" role="status">{library.pending || 'Cargando datos del proyecto…'}</p>
+        ) : <>
+        {user && panelView ? (
           <ProjectLibraryPanel
             user={user}
             library={library}
@@ -338,8 +459,14 @@ export function App() {
             configured={() => toSimulationRequest(draft)}
             draftName={draft.name}
             renameDraft={(name) => setDraft((current) => ({ ...current, name }))}
+            view={panelView}
+            chooseProject={chooseProject}
+            openEditor={openEditor}
+            openRun={openRun}
+            removeProject={removeProject}
           />
         ) : null}
+        {page === 'model' && (
         <form onSubmit={simulate} noValidate>
           <fieldset disabled={busy} className="workspace__controls">
             <header className="workspace-heading">
@@ -358,7 +485,7 @@ export function App() {
                 </div>
               </div>
               <div className="workspace-heading__actions">
-                <button type="button" className="button button--secondary" aria-haspopup="dialog" onClick={openAssistantEditor}>
+                <button type="button" className="button button--secondary" aria-haspopup="dialog" disabled={!sessionKnown} onClick={openAssistantEditor}>
                   <Sparkles size={16} aria-hidden="true" /> Generar borrador con IA
                 </button>
                 <button type="button" className="button button--secondary" onClick={loadExample}>
@@ -392,7 +519,8 @@ export function App() {
             <SimulationParameters draft={draft} update={updateDraft} />
           </fieldset>
         </form>
-        <div className="sr-only" role="status">{announcement}</div>
+        )}
+        {(page === 'model' || page === 'results' || page === 'run') && (
         <Results result={result} status={status} context={resultContext}>
           {explainableResult && (
             <AssistantRunExplanation
@@ -404,7 +532,16 @@ export function App() {
             />
           )}
         </Results>
+        )}
+        </>}
       </main>
+      )}
+      <footer className="site-footer">
+        <div className="site-footer__inner">
+          <RouteLink href="/" navigate={navigate}>FlowLab</RouteLink>
+          <RouteLink href="/como-funciona" navigate={navigate}>Cómo funciona</RouteLink>
+        </div>
+      </footer>
       {assistantEditorCurrent && (
         <AssistantDraftDialog
           availability={assistantAvailability}

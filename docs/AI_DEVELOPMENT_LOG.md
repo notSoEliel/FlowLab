@@ -45,3 +45,9 @@ El agente principal implementó los prompts, la validación y el servidor MCP pr
 En la primera prueba real, Qwen generó una configuración estructuralmente válida que omitía el intervalo de llegadas. Se añadieron ejemplos para distribuciones y un invariante que impide un límite positivo sin intervalo en borradores generados. La primera explicación devolvió una referencia fuera del catálogo. El esquema pasó a enumerar los IDs posibles de cada ejecución. Las dos salidas se volvieron a comprobar con los oráculos y el recorrido completo de navegador tras conectar MCP.
 
 Se registró el uso de IA de desarrollo en los commits y las revisiones. La IA del producto genera borradores y elige referencias de una ejecución existente. SimPy calcula las métricas. Las duraciones observadas en el runner corresponden a llamadas HTTP locales e incluyen el puente MCP.
+
+## Incremento 5 · Intervalo
+
+El usuario eligió la variante Intervalo tras revisar tres prototipos. El subagente de frontend implementó la portada, el método y la demo, y verificó sus interacciones en Chrome. El agente principal integró la navegación, el editor y las vistas privadas, y ejecutó la verificación de regresión. Se consultaron Anthropic frontend-design y las guías Motion y Same-document transitions de Google Chrome Modern Web Guidance.
+
+La revisión detectó un pie sin estilo y ajustó el encabezado móvil. La prueba de recuperación interrumpió una petición de la demo y completó el reintento contra la API real con la misma capacidad. El arte de la portada es una ilustración generada para la variante. Las capturas de validación se tomaron del sitio en ejecución.

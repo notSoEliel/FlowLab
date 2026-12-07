@@ -75,3 +75,13 @@ La implementación aplicó Anthropic frontend-design y las guías Responsive Tab
 Se consideró un panel lateral junto al lienzo y un diálogo nativo de revisión. El diálogo ordena la entrada y el borrador en la misma vista y protege el foco antes de aplicar una propuesta al editor. El formulario conserva los campos y validaciones del modo manual. Permite revisar los parámetros, las llegadas y las estaciones antes de confirmar. El bloque de explicación vive junto con el resultado guardado y se retira si se modifica el escenario activo.
 
 Anthropic frontend-design orientó la composición. Modern Web Guidance guio el diálogo, los formularios y los anuncios de errores. La interacción real con Ollama se capturó en Chromium. La revisión con una API de prueba comprobó foco, edición, cancelación y ajuste en 390, 1280 y 1440 px.
+
+## Intervalo
+
+La variante elegida lleva la misma identidad a portada, método, demo y espacio de trabajo. La portada usa tipografía editorial y la ilustración de un proceso físico. La señal azul de la maqueta se repite en el botón principal, el recorrido de la demo y la selección del editor. La retícula lavanda mantiene contraste con los nodos y deja el inspector sobre una superficie clara. Las fuentes del workspace se conservan para formularios y métricas.
+
+El primer recorrido ofrece un caso completo sin cuenta. La demo fija llegadas, servicio, horizonte y semilla, y permite cambiar solo la capacidad de Consulta. En la portada se identifican los valores como referencia. La comparación de la demo se llena con las dos respuestas reales del motor. El movimiento de la línea indica que se está ejecutando la solicitud y el recorrido está identificado como ilustrativo.
+
+El espacio de trabajo separa Proyectos, Modelo, Ejecuciones, Comparar y Resultados mediante direcciones navegables. Desde el historial, una dirección con proyecto, escenario y ejecución recupera el registro persistido tras recargar. El modelo mantiene sus indicadores debajo del editor para revisar el efecto inmediato de un cambio.
+
+El objetivo de interoperabilidad sigue siendo Web Baseline Widely available para el flujo funcional. View Transition API aporta una transición breve donde existe soporte. Se conserva la navegación nativa mediante enlaces, historial y movimiento reducido. Los botones, radios y selectores mantienen el foco visible. La portada sirve variantes de la misma ilustración a 760 y 1280 px.

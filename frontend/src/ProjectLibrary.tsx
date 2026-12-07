@@ -8,6 +8,8 @@ import type { SimulationRequest } from './simulation'
 import { WorkspaceDialog } from './WorkspaceDialog'
 import { RunComparison } from './RunComparison'
 
+type PanelView = 'projects' | 'model' | 'history' | 'compare'
+
 type ResourceDialog =
   | {
       title: string
@@ -25,7 +27,7 @@ type ResourceDialog =
     }
 
 export function ProjectLibraryPanel({
-  user, library, editing, disabled, configured, draftName, renameDraft,
+  user, library, editing, disabled, configured, draftName, renameDraft, view, chooseProject, openEditor, openRun, removeProject,
 }: {
   user: Account
   library: ProjectLibrary
@@ -34,6 +36,11 @@ export function ProjectLibraryPanel({
   configured: () => SimulationRequest
   draftName: string
   renameDraft: (name: string) => void
+  view: PanelView
+  chooseProject: (id: string) => Promise<boolean | void>
+  openEditor: (id: string) => Promise<boolean | void>
+  openRun: (id: string) => void
+  removeProject: () => Promise<boolean>
 }) {
   const [dialog, setDialog] = useState<ResourceDialog | null>(null)
   const [dialogError, setDialogError] = useState('')
@@ -75,7 +82,7 @@ export function ProjectLibraryPanel({
   }
 
   return (
-    <section className="project-library frame" id="proyectos" aria-labelledby="projects-title">
+    <section className={`project-library project-library--${view} frame`} id="proyectos" aria-labelledby="projects-title">
       <header className="project-library__header">
         <div className="library-heading">
           <div className="section-icon"><FolderOpen size={18} aria-hidden="true" /></div>
@@ -96,7 +103,7 @@ export function ProjectLibraryPanel({
               <select id="active-project" value={project?.id ?? ''} disabled={disabled || !library.projects?.length}
                 onChange={(event) => {
                   const id = event.currentTarget.value
-                  confirmSwitch(() => library.chooseProject(id))
+                  confirmSwitch(() => chooseProject(id))
                 }}
               >
                 <option value="">Elige un proyecto</option>
@@ -123,7 +130,7 @@ export function ProjectLibraryPanel({
                     onClick={() => open({
                       title: 'Eliminar proyecto',
                       description: `Se eliminarán «${project.name}», sus escenarios y sus ejecuciones.`,
-                      submit: 'Eliminar proyecto', action: library.removeProject, destructive: true,
+                      submit: 'Eliminar proyecto', action: removeProject, destructive: true,
                     })}
                   ><Trash2 size={16} aria-hidden="true" /></button>
                 </>
@@ -134,7 +141,7 @@ export function ProjectLibraryPanel({
             </div>
           </section>
 
-          <section className="project-library__slot">
+          {(view === 'model' || view === 'history') && <section className="project-library__slot">
             <div className="field">
               <label htmlFor="active-scenario">Escenario activo</label>
               <select id="active-scenario" value={scenario?.id ?? ''} disabled={disabled || !project || !library.scenarios.length}
@@ -147,7 +154,7 @@ export function ProjectLibraryPanel({
                 {library.scenarios.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
               </select>
             </div>
-            <div className="resource-actions">
+            {view === 'model' && <div className="resource-actions">
               <button type="button" className="button button--secondary" disabled={disabled || !project}
                 onClick={() => open({
                   title: 'Guardar como escenario', field: 'Nombre del escenario', submit: 'Guardar escenario', initial: '',
@@ -173,10 +180,10 @@ export function ProjectLibraryPanel({
                   ><Trash2 size={16} aria-hidden="true" /></button>
                 </>
               ) : null}
-            </div>
-          </section>
+            </div>}
+          </section>}
         </div>
-        <section className="run-history" aria-labelledby="history-title">
+        {view === 'history' && <section className="run-history" aria-labelledby="history-title">
           <h3 id="history-title"><History size={18} aria-hidden="true" /> Historial de simulaciones</h3>
           {library.history.length ? (
             <ol className="run-history__list">
@@ -186,17 +193,31 @@ export function ProjectLibraryPanel({
                     <time dateTime={entry.created_at}>{formatRunDate(entry.created_at)}</time>
                     <span>{formatNumber(entry.summary.throughput_mean_per_hour)} ent./h · Semilla {entry.seed}</span>
                   </div>
-                  <button type="button" className="button button--text" disabled={disabled} onClick={() => { void library.openRun(entry.id) }}>
+                  <button type="button" className="button button--text" disabled={disabled} onClick={() => openRun(entry.id)}>
                     Ver resultado
                   </button>
                 </li>
               ))}
             </ol>
           ) : <p>{scenario ? 'Las ejecuciones guardadas de este escenario aparecerán aquí.' : 'Elige un escenario para consultar sus ejecuciones.'}</p>}
-        </section>
+        </section>}
       </div>
 
-      {scenario ? (
+      {view === 'projects' && library.projects && (
+        library.projects.length ? (
+          <ul className="project-directory">
+            {library.projects.map((item) => (
+              <li key={item.id}>
+                <div><h3>{item.name}</h3><p>Editado el {formatRunDate(item.updated_at)}</p></div>
+                <button type="button" className="button button--secondary" disabled={disabled}
+                  onClick={() => confirmSwitch(() => openEditor(item.id))}>Abrir modelo</button>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="project-library__empty">Crea un proyecto para guardar escenarios y volver a sus resultados.</p>
+      )}
+
+      {view === 'model' && scenario ? (
         <div className="project-library__execution">
           <span>{editing ? 'Cambios sin guardar' : 'Configuración guardada'}</span>
           <div className="resource-actions">
@@ -231,7 +252,7 @@ export function ProjectLibraryPanel({
         ) : null}
       </div>
 
-      {project ? (
+      {view === 'compare' && project ? (
         <RunComparison
           key={`${user.id}:${project.id}`}
           projectId={project.id}
@@ -240,6 +261,7 @@ export function ProjectLibraryPanel({
           onSessionExpired={library.sessionExpired}
         />
       ) : null}
+      {view === 'compare' && !project && <p className="project-library__empty">Selecciona el proyecto que contiene las ejecuciones.</p>}
 
       {dialog ? (
         <WorkspaceDialog title={dialog.title} blocked={Boolean(library.pending)} onClose={() => setDialog(null)}>
