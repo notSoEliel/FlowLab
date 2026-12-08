@@ -1,0 +1,30 @@
+.run-history__comparison {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.55rem 0.65rem;
+  padding: 0.6rem;
+  border: 1px solid var(--frame);
+  border-radius: 0.35rem;
+  background: #f2edf8;
+}
+
+.run-history__comparison dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.run-history__comparison dt, .run-history__comparison time { color: var(--text-muted); font-size: 0.79rem; }
+.run-history__comparison dd { font-size: 0.9rem; font-weight: 620; overflow-wrap: anywhere; }
+.run-history__comparison time { display: block; font-weight: 500; }
+.run-history__comparison > .button { justify-self: start; }
+.run-history .history-entry { flex-wrap: wrap; }
+.run-history .history-entry > div:first-child { flex: 1 1 12rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.history-entry > div:first-child > :is(strong, span) { display: block; }
+.history-entry__actions { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.history-entry__actions .button { min-block-size: 2.3rem; padding: 0.3rem 0.53rem; }
+.history-entry__actions .button[aria-pressed='true'] { border-color: var(--action); background: #e9e8ff; color: var(--action); }
+
+@media (pointer: coarse) {
+  .history-entry__actions .button, .run-history__comparison > .button { min-block-size: 2.75rem; }
+}

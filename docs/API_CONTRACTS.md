@@ -65,7 +65,7 @@ Las rutas de persistencia usan la sesión del mismo origen. Las operaciones de e
 
 Proyecto y escenario devuelven `id`, `name`, `created_at` y `updated_at`. Un escenario también devuelve `config` y `scenario_version_id`. Los nombres aceptan entre 1 y 100 caracteres tras recorte. El registro exige contraseñas de entre 12 y 128 caracteres. La sesión no devuelve tokens en el cuerpo.
 
-Cambiar la configuración crea una versión inmutable. Para detectar una edición concurrente, se puede enviar `X-FlowLab-Scenario-Version` en PATCH del escenario o POST de su ejecución. Un conflicto devuelve 409 y permite recargar el escenario. La ejecución contiene `id`, `created_at`, `engine_version`, `scenario_version_id`, `seed`, `summary`, `config` y `result`. Los resúmenes omiten los dos últimos campos.
+Cambiar la configuración crea una versión inmutable. Para detectar una edición concurrente, se puede enviar `X-FlowLab-Scenario-Version` en PATCH del escenario o POST de su ejecución. Un conflicto devuelve 409 y permite recargar el escenario. La ejecución contiene `id`, `created_at`, `engine_version`, `scenario_version_id`, `scenario_name`, `seed`, `horizon_minutes`, `replications`, `summary`, `config` y `result`. Los resúmenes omiten los dos últimos campos. `horizon_minutes` y `replications` provienen de la configuración histórica de la ejecución. `scenario_name` refleja el nombre actual del escenario.
 
 Las rutas privadas devuelven 401 sin sesión válida y 404 para recursos ausentes, ajenos o bajo un proyecto/escenario diferente. Si el entorno manual se ejecuta sin base de datos, las rutas de cuenta y persistencia devuelven 503; el contrato de la simulación manual sigue disponible.
 
@@ -74,6 +74,7 @@ La cronología privada reconstruye una sola réplica con la configuración inmut
 ## Comparación de ejecuciones
 
 - `GET /api/projects/{id}/runs` devuelve hasta 100 ejecuciones del proyecto. `?before=<id>` continúa por debajo de la última ejecución visible, con desempate por ID. Los elementos contienen `id`, `scenario_id`, `scenario_name`, `scenario_version_id`, `created_at`, `engine_version`, `seed`, `horizon_minutes`, `replications` y `throughput_per_hour`.
+- `GET /api/projects/{id}/runs?run_id=<id>&run_id=<id>` recupera los mismos metadatos para uno o dos UUID en el orden solicitado. La consulta por identificadores admite ejecuciones anteriores a la primera página. Repetir un ID o combinar `run_id` con `before` devuelve 422. Si algún ID solicitado no existe o pertenece a otro proyecto, devuelve 404 para toda la consulta. La respuesta lleva `Cache-Control: no-store`.
 - `POST /api/projects/{id}/comparisons` acepta `baseline_run_id` y `alternative_run_id`. Con dos ejecuciones válidas devuelve 200 con metadatos, semillas, desviaciones muestrales, indicadores, estaciones e intervalo cuando corresponda. `baseline_config` y `alternative_config` contienen la configuración inmutable de cada ejecución, aunque el escenario haya cambiado desde entonces. El cambio siempre es alternativa menos base. Los valores desconocidos se representan como `null`.
 - La selección repetida devuelve 422. Se devuelve 404 si alguna ejecución no está en el proyecto del usuario. Se devuelve 409 si las ejecuciones guardadas contienen metadatos inconsistentes. La comparación lee las instantáneas persistidas y no vuelve a simular.
 

@@ -13,6 +13,7 @@ type ResultsProps = {
   status: RunStatus
   context?: string
   savedRun?: RunLocation | null
+  comparisonActions?: ReactNode
   children?: ReactNode
 }
 
@@ -45,7 +46,7 @@ function Indicator({
   )
 }
 
-export function Results({ result, status, context, savedRun, children }: ResultsProps) {
+export function Results({ result, status, context, savedRun, comparisonActions, children }: ResultsProps) {
   const stations = result ? stationMetrics(result) : []
   const priority = bottleneck(stations)
   const replicas = result?.replications.length ?? 0
@@ -64,6 +65,7 @@ export function Results({ result, status, context, savedRun, children }: Results
         {result && (
           <div className="results__actions">
             <span className="result-badge"><span /> {context || 'Ejecución completada'}</span>
+            {comparisonActions}
             <button type="button" className="button button--secondary" onClick={() => downloadResultCsv(result, savedRun?.runId)}>
               <Download size={15} aria-hidden="true" /> Descargar CSV
             </button>

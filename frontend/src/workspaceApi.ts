@@ -21,6 +21,9 @@ export type SavedRun = {
   engine_version: string
   scenario_version_id: string
   seed: number
+  scenario_name: string
+  horizon_minutes: number
+  replications: number
   summary: SimulationResult['summary']
 }
 
@@ -201,6 +204,11 @@ export const workspaceApi = {
     request<SavedRun[]>(runs(projectId, scenarioId), signal),
   listProjectRuns: (projectId: string, signal: AbortSignal, before?: string) =>
     request<RunChoice[]>(`${project(projectId)}/runs${before ? `?before=${encodeURIComponent(before)}` : ''}`, signal),
+  getProjectRunChoices: (projectId: string, runIds: readonly string[], signal: AbortSignal) => {
+    const query = new URLSearchParams()
+    for (const id of runIds) query.append('run_id', id)
+    return request<RunChoice[]>(`${project(projectId)}/runs?${query}`, signal)
+  },
   compareRuns: (projectId: string, baselineId: string, alternativeId: string, signal: AbortSignal) =>
     request<RunComparisonResult>(`${project(projectId)}/comparisons`, signal, body('POST', {
       baseline_run_id: baselineId,

@@ -90,7 +90,10 @@ class RunSummary(BaseModel):
     created_at: datetime
     engine_version: str
     scenario_version_id: UUID
+    scenario_name: str
     seed: int
+    horizon_minutes: float
+    replications: int
     summary: Summary
 
 
@@ -304,6 +307,15 @@ def delete_scenario(
     return response
 
 
+def run_scenario_columns():
+    config = ScenarioVersion.config
+    return (
+        Scenario.name.label("scenario_name"),
+        config["horizon_minutes"].as_float().label("horizon_minutes"),
+        config["replications"].as_integer().label("replications"),
+    )
+
+
 @router.get("/{project_id}/scenarios/{scenario_id}/runs")
 def list_runs(
     project_id: UUID, scenario_id: UUID, db: Database, user: CurrentUser
@@ -316,10 +328,12 @@ def list_runs(
             SimulationRun.created_at,
             SimulationRun.engine_version,
             SimulationRun.scenario_version_id,
+            *run_scenario_columns(),
             SimulationRun.result["seed"].label("seed"),
             SimulationRun.result["summary"].label("summary"),
         )
         .join(ScenarioVersion, SimulationRun.scenario_version_id == ScenarioVersion.id)
+        .join(Scenario, ScenarioVersion.scenario_id == Scenario.id)
         .where(ScenarioVersion.scenario_id == scenario_id)
         .order_by(SimulationRun.created_at.desc(), SimulationRun.id.desc())
         .limit(RECENT_LIMIT)
@@ -327,13 +341,18 @@ def list_runs(
     return [RunSummary.model_validate(row) for row in rows]
 
 
-def run_detail(run: SimulationRun, config: SimulationConfig, result: SimulationResult) -> RunDetail:
+def run_detail(
+    run: SimulationRun, scenario_name: str, config: SimulationConfig, result: SimulationResult
+) -> RunDetail:
     return RunDetail(
         id=run.id,
         created_at=run.created_at,
         engine_version=run.engine_version,
         scenario_version_id=run.scenario_version_id,
+        scenario_name=scenario_name,
         seed=result.seed,
+        horizon_minutes=config.horizon_minutes,
+        replications=config.replications,
         summary=result.summary,
         config=config,
         result=result,
@@ -342,9 +361,9 @@ def run_detail(run: SimulationRun, config: SimulationConfig, result: SimulationR
 
 def required_run(
     db: Database, owner_id: UUID, project_id: UUID, scenario_id: UUID, run_id: UUID
-) -> tuple[SimulationRun, dict[str, Any]]:
+) -> tuple[SimulationRun, str, dict[str, Any]]:
     row = db.execute(
-        select(SimulationRun, ScenarioVersion.config)
+        select(SimulationRun, Scenario.name, ScenarioVersion.config)
         .join(ScenarioVersion, ScenarioVersion.id == SimulationRun.scenario_version_id)
         .join(Scenario, Scenario.id == ScenarioVersion.scenario_id)
         .join(Project, Project.id == Scenario.project_id)
@@ -357,16 +376,17 @@ def required_run(
     ).one_or_none()
     if row is None:
         raise not_found()
-    return row.SimulationRun, row.config
+    return row.SimulationRun, row.name, row.config
 
 
 @router.get("/{project_id}/scenarios/{scenario_id}/runs/{run_id}")
 def get_run(
     project_id: UUID, scenario_id: UUID, run_id: UUID, db: Database, user: CurrentUser
 ) -> RunDetail:
-    run, snapshot = required_run(db, user.id, project_id, scenario_id, run_id)
+    run, scenario_name, snapshot = required_run(db, user.id, project_id, scenario_id, run_id)
     return run_detail(
         run,
+        scenario_name,
         SimulationConfig.model_validate(snapshot),
         SimulationResult.model_validate(run.result),
     )
@@ -389,7 +409,7 @@ def get_run_queue(
     user: CurrentUser,
     response: Response,
 ) -> RunQueue:
-    run, snapshot = required_run(db, user.id, project_id, scenario_id, run_id)
+    run, _, snapshot = required_run(db, user.id, project_id, scenario_id, run_id)
     engine, stored_result = run.engine_version, run.result
     # The snapshot and result are immutable JSON. Release the connection before replaying.
     db.rollback()
@@ -451,7 +471,7 @@ def create_run(
     # Simulate the captured snapshot without holding a connection or row lock.
     result = simulate(config)
 
-    locked_scenario(db, user.id, project_id, scenario_id)
+    scenario = locked_scenario(db, user.id, project_id, scenario_id)
     run = SimulationRun(
         scenario_version_id=row.id,
         engine_version=ENGINE_VERSION,
@@ -459,4 +479,4 @@ def create_run(
     )
     db.add(run)
     db.commit()
-    return run_detail(run, config, result)
+    return run_detail(run, scenario.name, config, result)

@@ -55,3 +55,7 @@ Para repetir la comparación, apunta `FLOWLAB_E2E_BASE_URL` a la instancia de pr
 ## Plan 003 · Inspector y edición
 
 `capturas/planes/003/` contiene el editor con Consulta seleccionada a 1440, 1280 y 390 px, una cadena de 12 estaciones con el inspector plegado y `composiciones.json` con anchuras reales, desbordamiento y resultado de axe. Las pruebas `editor-increment.spec.ts` verifican foco ante errores de varias estaciones, historial local de edición y orden de los datos enviados a SimPy.
+
+## Plan 004 · Biblioteca e historial
+
+`capturas/planes/004/` conserva la búsqueda y vista previa de una biblioteca ficticia de 21 proyectos, el historial con ambos roles seleccionados y la comparación restaurada a 390 px. Para repetir con PostgreSQL desechable, define `FLOWLAB_PROJECT_SELECTION_EVIDENCE_DIR`, `FLOWLAB_REQUIRE_PERSISTENCE=1` y `FLOWLAB_E2E_BASE_URL` y ejecuta `npm run test:e2e -- tests/e2e/project-selection.spec.ts`.

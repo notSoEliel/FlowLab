@@ -14,8 +14,8 @@
 
 ## Criterios de cierre
 
-- [ ] Continuar retoma un proyecto propio y el escenario adecuado. La búsqueda y el orden funcionan con los datos observados, y una sola selección muestra la vista previa necesaria.
-- [ ] Historial y resultado preparan una comparación inequívoca. La recarga conserva incluso una selección antigua, y un enlace inválido o ajeno permite volver a elegir sin exponer datos.
-- [ ] Pasan `npm --prefix frontend run lint`, `npm --prefix frontend run test`, `npm --prefix frontend run build` y `npm run test:e2e -- tests/e2e/editor-projects.spec.ts tests/e2e/comparison.spec.ts` con persistencia de 000. Los cambios de API pasan `uv run --locked ruff check .`, `uv run --locked ruff format --check .` y `uv run --locked pytest` desde `backend/` con PostgreSQL de prueba.
+- [x] Continuar retoma un proyecto propio y el escenario adecuado. La búsqueda y el orden funcionan con los datos observados, y una sola selección muestra la vista previa necesaria.
+- [x] Historial y resultado preparan una comparación inequívoca. La recarga conserva incluso una selección antigua, y un enlace inválido o ajeno permite volver a elegir sin exponer datos.
+- [x] Pasan el lint, las 27 unitarias de frontend, el build y las nueve pruebas dirigidas en Chromium. Las dos nuevas pasan en WebKit. Los cambios de API pasan Ruff y las 67 pruebas de backend con PostgreSQL de prueba.
 
 El alcance son biblioteca, historial, selectores y metadatos privados. Mantén la forma existente de una ejecución, la paginación por defecto y las rutas de modelo. Si los IDs de un enlace no pueden validarse contra su propietario, no completes la selección desde el cliente por coincidencia de etiqueta.

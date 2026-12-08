@@ -1,7 +1,7 @@
-from typing import Self
+from typing import Annotated, Self
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, model_validator
 from sqlalchemy import BigInteger, select, tuple_
 
@@ -10,7 +10,7 @@ from flowlab.comparison import Comparison, RunChoice, SavedResult, compare_runs
 from flowlab.contracts import SimulationConfig, SimulationResult
 from flowlab.database import Database
 from flowlab.persistence_models import Project, Scenario, ScenarioVersion, SimulationRun
-from flowlab.projects import RECENT_LIMIT, not_found, required_project
+from flowlab.projects import RECENT_LIMIT, not_found, required_project, run_scenario_columns
 
 router = APIRouter(
     prefix="/api/projects", tags=["comparisons"], dependencies=[Depends(browser_request)]
@@ -41,13 +41,11 @@ def project_runs(owner_id: UUID, project_id: UUID):
         select(
             SimulationRun.id,
             Scenario.id.label("scenario_id"),
-            Scenario.name.label("scenario_name"),
             SimulationRun.scenario_version_id,
             SimulationRun.created_at,
             SimulationRun.engine_version,
             config["seed"].astext.cast(BigInteger).label("seed"),
-            config["horizon_minutes"].as_float().label("horizon_minutes"),
-            config["replications"].as_integer().label("replications"),
+            *run_scenario_columns(),
             result["summary"]["throughput_mean_per_hour"].as_float().label("throughput_per_hour"),
         )
         .select_from(SimulationRun)
@@ -60,10 +58,25 @@ def project_runs(owner_id: UUID, project_id: UUID):
 
 @router.get("/{project_id}/runs")
 def comparison_choices(
-    project_id: UUID, db: Database, user: CurrentUser, before: UUID | None = None
+    project_id: UUID,
+    db: Database,
+    user: CurrentUser,
+    before: UUID | None = None,
+    run_id: Annotated[list[UUID] | None, Query(max_length=2)] = None,
 ) -> list[RunChoice]:
     required_project(db, user.id, project_id)
     query = project_runs(user.id, project_id)
+    if run_id is not None:
+        if before is not None:
+            raise HTTPException(status_code=422, detail="Usa un cursor o elige ejecuciones por ID.")
+        if len(set(run_id)) != len(run_id):
+            raise HTTPException(status_code=422, detail="Elige identificadores distintos.")
+        rows = db.execute(query.where(SimulationRun.id.in_(run_id))).mappings().all()
+        if len(rows) != len(run_id):
+            raise not_found()
+        choices = {row.id: RunChoice.model_validate(row) for row in rows}
+        return [choices[requested_id] for requested_id in run_id]
+
     if before is not None:
         cursor = db.execute(
             query.with_only_columns(SimulationRun.created_at, SimulationRun.id).where(

@@ -329,6 +329,125 @@ async def clinic_history(account):
 
 
 @pytest.mark.anyio
+async def test_scenario_run_summaries_keep_their_historical_horizon_and_replications(
+    clinic_history,
+):
+    client, scenario_url, original, _ = clinic_history
+    runs_url = f"{scenario_url}/runs"
+    revised = await client.patch(
+        scenario_url,
+        json={
+            "name": "Consulta revisada",
+            "config": {**original["config"], "horizon_minutes": 60, "replications": 3},
+        },
+        headers=ORIGIN,
+    )
+    assert revised.status_code == 200
+    alternative = await client.post(runs_url, headers=ORIGIN)
+    assert alternative.status_code == 201
+    assert alternative.json()["scenario_name"] == "Consulta revisada"
+    assert alternative.json()["horizon_minutes"] == 60
+    assert alternative.json()["replications"] == 3
+
+    previous = await client.get(f"{runs_url}/{original['id']}")
+    assert previous.status_code == 200
+    assert previous.json() == {**original, "scenario_name": "Consulta revisada"}
+
+    history = await client.get(runs_url)
+    assert history.status_code == 200
+    expected = [alternative.json(), previous.json()]
+    assert history.json() == [
+        {key: value for key, value in run.items() if key not in {"config", "result"}}
+        for run in expected
+    ]
+    assert [(run["horizon_minutes"], run["replications"]) for run in history.json()] == [
+        (60, 3),
+        (120, 2),
+    ]
+
+
+@pytest.mark.anyio
+async def test_lookup_run_ids_preserves_ordinary_pagination_and_scopes_every_result(
+    clinic_history,
+    storage,
+):
+    client, scenario_url, original, _ = clinic_history
+    project_url = scenario_url.rsplit("/scenarios/", 1)[0]
+    runs_url = f"{project_url}/runs"
+    # Put a full page of later runs above a real saved snapshot without rerunning the fixture.
+    original_date = datetime.fromisoformat(original["created_at"])
+    with storage.begin() as db:
+        db.add_all(
+            [
+                SimulationRun(
+                    scenario_version_id=UUID(original["scenario_version_id"]),
+                    engine_version=original["engine_version"],
+                    result=original["result"],
+                    created_at=original_date + timedelta(seconds=index),
+                )
+                for index in range(1, 101)
+            ]
+        )
+
+    first_page = await client.get(runs_url)
+    assert first_page.status_code == 200
+    page = first_page.json()
+    assert len(page) == 100
+    old_id = original["id"]
+    assert old_id not in {run["id"] for run in page}
+    newest_id = page[0]["id"]
+
+    ids = [("run_id", old_id), ("run_id", newest_id)]
+    direct = await client.get(runs_url, params=ids)
+    assert direct.status_code == 200
+    assert direct.headers["cache-control"] == "no-store"
+    assert [run["id"] for run in direct.json()] == [old_id, newest_id]
+    assert direct.json()[0]["horizon_minutes"] == 120
+    assert direct.json()[0]["replications"] == 2
+    assert direct.json()[1] == page[0]
+    single = await client.get(runs_url, params={"run_id": old_id})
+    assert single.status_code == 200
+    assert single.json() == [direct.json()[0]]
+
+    assert (await client.get(runs_url)).json() == page
+    older = await client.get(runs_url, params={"before": page[-1]["id"]})
+    assert older.status_code == 200
+    assert older.json() == [direct.json()[0]]
+
+    for params in (
+        [("run_id", old_id), ("run_id", old_id)],
+        [*ids, ("run_id", page[1]["id"])],
+        [("run_id", old_id), ("before", newest_id)],
+        [("run_id", "inválido")],
+    ):
+        assert (await client.get(runs_url, params=params)).status_code == 422
+    missing = await client.get(runs_url, params=[("run_id", old_id), ("run_id", str(uuid4()))])
+    assert missing.status_code == 404
+
+    other_project = await client.post(
+        "/api/projects", json={"name": "Otro proyecto"}, headers=ORIGIN
+    )
+    assert other_project.status_code == 201
+    wrong_url = f"/api/projects/{other_project.json()['id']}/runs"
+    wrong_project = await client.get(wrong_url, params=ids)
+    assert wrong_project.status_code == 404
+    assert wrong_project.json() == missing.json()
+
+    async with client_for() as visitor:
+        assert (await visitor.get(runs_url, params=ids)).status_code == 401
+        stranger = {"email": f"flowlab-{uuid4().hex}@example.com", "password": token_urlsafe(24)}
+        try:
+            invited = await visitor.post("/api/auth/register", json=stranger, headers=ORIGIN)
+            assert invited.status_code == 201
+            wrong_owner = await visitor.get(runs_url, params=ids)
+            assert wrong_owner.status_code == 404
+            assert wrong_owner.json() == missing.json()
+        finally:
+            with storage.begin() as db:
+                db.execute(delete(Account).where(Account.email == stranger["email"]))
+
+
+@pytest.mark.anyio
 async def test_saved_replica_queue_uses_historical_configuration_and_selected_station(
     clinic_history,
     storage,

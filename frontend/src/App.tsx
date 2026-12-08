@@ -18,9 +18,12 @@ import { AccountDialog, WorkspaceDialog } from './WorkspaceDialog'
 import { readRecentProjects, recordRecentProject, removeRecentProject, removeWorkspaceDraft } from './workspaceMemory'
 import type { RecentProjects } from './workspaceMemory'
 import { workspaceApi } from './workspaceApi'
-import type { Account, RunDetail, RunLocation, Scenario } from './workspaceApi'
+import type { Account, RunDetail, RunLocation, SavedRun, Scenario } from './workspaceApi'
 import { IntervaloPublic } from './IntervaloPublic'
 import { clinicCapacityAt, clinicPath } from './clinicDemo'
+import { comparisonPath, setComparisonRun } from './comparisonSelection'
+import type { ComparisonRole, ComparisonSelection } from './comparisonSelection'
+import type { HistorySelection } from './ProjectRunHistory'
 import { projectPath, RouteLink, runPath, useNavigation } from './navigation'
 import { useClinicSession } from './useClinicSession'
 import { useDraftHistory } from './useDraftHistory'
@@ -28,6 +31,7 @@ import './intervalo-workspace.css'
 import './editor-workshop.css'
 
 const ProcessDiagram = lazy(() => import('./ProcessDiagram'))
+const noHistorySelection: HistorySelection = { baseline: null, alternative: null }
 
 function StationInspector({
   stations,
@@ -169,6 +173,7 @@ export function App() {
   const [announcement, setAnnouncement] = useState('')
   const [user, setUser] = useState<Account | null>(null)
   const [recentProjects, setRecentProjects] = useState<RecentProjects>({})
+  const [historyDraft, setHistoryDraft] = useState<{ scope: string; selection: HistorySelection } | null>(null)
   const [routeNotice, setRouteNotice] = useState('')
   const [sessionKnown, setSessionKnown] = useState(false)
   const [accountDialogOpen, setAccountDialogOpen] = useState(false)
@@ -242,6 +247,7 @@ export function App() {
     expireSession: () => {
       setUser(null)
       setRecentProjects({})
+      setHistoryDraft(null)
       setRouteNotice('')
       loadDraft(exampleModel())
       setAnnouncement('Sesión cerrada.')
@@ -282,6 +288,11 @@ export function App() {
   const awaitingRecovery = Boolean(recovery.slot?.pending)
   const draftConflict = recovery.conflict || library.conflict
   const currentProjectId = library.project?.id
+  const comparisonScope = user && currentProjectId ? `${user.id}:${currentProjectId}` : ''
+  const historySelection = historyDraft?.scope === comparisonScope ? historyDraft.selection : noHistorySelection
+  const selectedRunIds = {
+    baselineId: historySelection.baseline?.id ?? '', alternativeId: historySelection.alternative?.id ?? '',
+  }
   const wrongProject = Boolean(route.projectId && route.projectId !== currentProjectId)
   const wrongScenario = Boolean(route.scenarioId && route.scenarioId !== library.scenario?.id)
   const wrongRun = Boolean(route.runId && route.runId !== savedResult?.runId)
@@ -567,6 +578,27 @@ export function App() {
     if (library.project && library.scenario) navigate(runPath(library.project.id, library.scenario.id, id))
   }
 
+  function pickComparisonRun(entry: SavedRun, role: ComparisonRole) {
+    if (!comparisonScope) return
+    const other = role === 'baseline' ? 'alternative' : 'baseline'
+    const next = {
+      ...historySelection,
+      [role]: historySelection[role]?.id === entry.id ? null : entry,
+      [other]: historySelection[other]?.id === entry.id ? null : historySelection[other],
+    }
+    setHistoryDraft({ scope: comparisonScope, selection: next })
+  }
+
+  function openHistoryComparison() {
+    if (currentProjectId && selectedRunIds.baselineId && selectedRunIds.alternativeId) {
+      navigate(comparisonPath(currentProjectId, selectedRunIds))
+    }
+  }
+
+  function changeComparisonSelection(selection: ComparisonSelection, options?: { replace?: boolean }) {
+    if (currentProjectId) navigate(comparisonPath(currentProjectId, selection), { ...options, preserveFocus: true })
+  }
+
   async function removeProject() {
     const scenarios = library.scenarios
     const removed = await library.removeProject()
@@ -680,6 +712,11 @@ export function App() {
             chooseProject={chooseProject}
             openEditor={openEditor}
             openRun={openRun}
+            historySelection={historySelection}
+            pickComparisonRun={pickComparisonRun}
+            openHistoryComparison={openHistoryComparison}
+            comparisonSearch={search}
+            changeComparisonSelection={changeComparisonSelection}
             removeProject={removeProject}
             onRemoveScenario={removeScenario}
             onSelectScenario={chooseScenario}
@@ -835,7 +872,15 @@ export function App() {
         </>
         )}
         {(page === 'model' || page === 'results' || page === 'run') && (
-        <Results result={result} status={status} context={resultContext} savedRun={savedResult}>
+        <Results result={result} status={status} context={resultContext} savedRun={savedResult}
+          comparisonActions={user && savedResult && savedResult.projectId === currentProjectId && (
+            <>
+              <RouteLink href={comparisonPath(savedResult.projectId, setComparisonRun(selectedRunIds, 'baseline', savedResult.runId))}
+                navigate={navigate} className="button button--text">Usar como base</RouteLink>
+              <RouteLink href={comparisonPath(savedResult.projectId, setComparisonRun(selectedRunIds, 'alternative', savedResult.runId))}
+                navigate={navigate} className="button button--text">Usar como alternativa</RouteLink>
+            </>
+          )}>
           {explainableResult && (
             <AssistantRunExplanation
               key={`${user.id}:${savedResult.projectId}:${savedResult.runId}`}

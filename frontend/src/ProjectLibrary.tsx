@@ -1,13 +1,17 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowRight, ChevronDown, Copy, FolderOpen, History, LogOut, Play, Plus, RotateCcw, Save, Trash2 } from 'lucide-react'
+import { ArrowRight, ChevronDown, Copy, FolderOpen, LogOut, Play, Plus, RotateCcw, Save, Trash2 } from 'lucide-react'
 import type { ProjectLibrary } from './useProjectLibrary'
-import type { Account, Project, Scenario } from './workspaceApi'
-import { formatNumber, formatRunDate } from './simulation'
+import type { Account, Project, SavedRun, Scenario } from './workspaceApi'
+import type { ComparisonRole, ComparisonSelection } from './comparisonSelection'
+import { ProjectRunHistory } from './ProjectRunHistory'
+import type { HistorySelection } from './ProjectRunHistory'
+import { formatRunDate, stationCount } from './simulation'
 import type { SimulationRequest } from './simulation'
 import type { RecentProjects } from './workspaceMemory'
 import { WorkspaceDialog } from './WorkspaceDialog'
 import './editor-workshop.css'
+import './project-directory.css'
 
 const RunComparison = lazy(() => import('./RunComparison'))
 
@@ -29,54 +33,162 @@ type ResourceDialog =
       action: () => void | Promise<boolean | void>
     }
 
+const projectListLimit = 100
+const previewStationLimit = 3
+const previewHeadingId = 'project-preview-heading'
+const projectOrderLabels = { opened: 'Última apertura', updated: 'Última edición' }
+type ProjectOrder = keyof typeof projectOrderLabels
+
+function normalizedName(name: string) {
+  return name.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es-PA').trim()
+}
+
+function ProjectPreview({ project, scenarioName, currentConfig, loading }: {
+  project: Project | undefined
+  scenarioName: string | undefined
+  currentConfig: SimulationRequest | undefined
+  loading: boolean
+}) {
+  const stations = currentConfig?.stations ?? []
+  const remaining = stations.length - previewStationLimit
+  return (
+    <section className="project-preview" id="project-preview" aria-labelledby={previewHeadingId} aria-busy={loading}>
+      <h4 id={previewHeadingId} tabIndex={-1}>Vista previa del proceso</h4>
+      {loading ? (
+        <p>Cargando escenarios del proyecto…</p>
+      ) : project ? (
+        <>
+          <p className="project-preview__title">{project.name}</p>
+          {currentConfig && scenarioName ? (
+            <>
+              <p>{scenarioName} · {stationCount(stations.length)}</p>
+              <ol aria-label="Estaciones del proceso">
+                {stations.slice(0, previewStationLimit).map((station) => <li key={station.id}>{station.name}</li>)}
+              </ol>
+              {remaining > 0 && (
+                <details>
+                  <summary>Ver {stationCount(remaining)} más</summary>
+                  <ol start={previewStationLimit + 1} aria-label="Estaciones restantes">
+                    {stations.slice(previewStationLimit).map((station) => <li key={station.id}>{station.name}</li>)}
+                  </ol>
+                </details>
+              )}
+            </>
+          ) : (
+            <p>Este proyecto todavía no tiene escenarios guardados.</p>
+          )}
+        </>
+      ) : (
+        <p>Selecciona el nombre de un proyecto para ver sus estaciones.</p>
+      )}
+    </section>
+  )
+}
+
 function ProjectDirectory({
-  projects, activeId, recentProjects, disabled, openEditor,
+  projects, activeProject, previewScenario, loadingPreview, recentProjects, disabled, selectProject, openEditor,
 }: {
   projects: Project[]
-  activeId: string | undefined
+  activeProject: Project | undefined
+  previewScenario: Scenario | undefined
+  loadingPreview: boolean
   recentProjects: RecentProjects
   disabled: boolean
+  selectProject: (id: string) => void
   openEditor: (id: string) => void
 }) {
+  const [query, setQuery] = useState('')
+  const [order, setOrder] = useState<ProjectOrder>('opened')
+  const searchRef = useRef<HTMLInputElement>(null)
+  const needle = normalizedName(query)
+
   if (!projects.length) return <p className="project-library__empty">Crea un proyecto para guardar escenarios y volver a sus resultados.</p>
 
-  const ordered = [...projects].sort((first, second) =>
-    (recentProjects[second.id]?.openedAt ?? 0) - (recentProjects[first.id]?.openedAt ?? 0),
-  )
+  const openedAt = (item: Project) => recentProjects[item.id]?.openedAt ?? -1
+  const ordered = projects.filter((item) => normalizedName(item.name).includes(needle)).sort((first, second) => (
+    (order === 'opened' ? openedAt(second) - openedAt(first) : 0)
+    || Date.parse(second.updated_at) - Date.parse(first.updated_at)
+    || first.name.localeCompare(second.name, 'es-PA', { sensitivity: 'base' })
+    || first.id.localeCompare(second.id)
+  ))
+  const firstMatch = ordered[0]
+  const priorityId = order === 'opened' && firstMatch && recentProjects[firstMatch.id] ? firstMatch.id : undefined
+
+  function clearQuery() {
+    setQuery('')
+    searchRef.current?.focus()
+  }
 
   return (
     <section className="project-workshop" aria-labelledby="project-workshop-title">
       <header className="project-workshop__heading">
-        <div>
-          <h3 id="project-workshop-title">Tu biblioteca</h3>
-          <p>{ordered.some((item) => recentProjects[item.id]) ? 'Los proyectos que abriste más recientemente aparecen primero.' : 'Abre un proyecto para trabajar con sus escenarios.'}</p>
-        </div>
-        <span>{ordered.length} {ordered.length === 1 ? 'proyecto' : 'proyectos'}</span>
+        <h3 id="project-workshop-title">Tu biblioteca</h3>
+        <p className="project-workshop__total" role="status">
+          {needle ? `${ordered.length} de ${projects.length} proyectos` : `${projects.length} ${projects.length === 1 ? 'proyecto' : 'proyectos'}`}
+          <span className="sr-only">. Orden por {projectOrderLabels[order].toLocaleLowerCase('es-PA')}.</span>
+        </p>
       </header>
-      <ul className="project-directory">
-        {ordered.map((item) => {
-          const recent = recentProjects[item.id]
-          const active = item.id === activeId
-          const openedAt = recent ? new Date(recent.openedAt) : null
-          const date = openedAt && Number.isFinite(openedAt.getTime()) ? openedAt.toISOString() : item.updated_at
-          const titleId = `project-workshop-title-${item.id}`
-          return (
-            <li key={item.id} aria-current={active ? 'true' : undefined}>
-              <span className="project-workshop__icon"><FolderOpen size={18} aria-hidden="true" /></span>
-              <div className="project-workshop__item">
-                <h4 id={titleId}>{item.name}</h4>
-                <p>{recent ? 'Última apertura' : 'Última edición'} <time dateTime={date}>{formatRunDate(date)}</time></p>
-              </div>
-              {active ? <span className="workshop-current">Proyecto activo</span> : null}
-              <button type="button" className="button button--secondary" disabled={disabled}
-                aria-describedby={titleId} onClick={() => openEditor(item.id)}
-              >
-                {recent ? 'Continuar' : 'Abrir modelo'} <ArrowRight size={16} aria-hidden="true" />
-              </button>
-            </li>
-          )
-        })}
-      </ul>
+      <search className="project-workshop__filters" aria-label="Explorar la biblioteca">
+        <div className="field">
+          <label htmlFor="project-search">Buscar proyectos</label>
+          <input ref={searchRef} id="project-search" type="search" autoComplete="off"
+            value={query} onChange={(event) => setQuery(event.currentTarget.value)} />
+        </div>
+        <div className="field">
+          <label htmlFor="project-order">Ordenar proyectos</label>
+          <select id="project-order" value={order}
+            onChange={(event) => setOrder(event.currentTarget.value === 'updated' ? 'updated' : 'opened')}
+          >
+            <option value="opened">{projectOrderLabels.opened}</option>
+            <option value="updated">{projectOrderLabels.updated}</option>
+          </select>
+        </div>
+      </search>
+      {projects.length >= projectListLimit && (
+        <p className="project-workshop__scope">La búsqueda abarca hasta los {projectListLimit} proyectos editados más recientemente.</p>
+      )}
+      <div className="project-workshop__content">
+        <ProjectPreview project={activeProject} scenarioName={previewScenario?.name}
+          currentConfig={previewScenario?.config} loading={loadingPreview}
+        />
+        {ordered.length > 0 ? (
+          <ul className="project-directory">
+            {ordered.map((item) => {
+              const active = item.id === activeProject?.id
+              const recent = recentProjects[item.id]
+              const opened = order === 'opened' && recent ? new Date(recent.openedAt) : null
+              const hasOpeningDate = opened !== null && Number.isFinite(opened.getTime())
+              const date = hasOpeningDate ? opened.toISOString() : item.updated_at
+              const titleId = `project-workshop-title-${item.id}`
+              const priority = item.id === priorityId
+              return (
+                <li key={item.id} aria-current={active ? 'true' : undefined} data-priority={priority || undefined}>
+                  <span className="project-workshop__icon"><FolderOpen size={18} aria-hidden="true" /></span>
+                  <div className="project-workshop__item">
+                    <h4 id={titleId}>
+                      <button className="project-workshop__name" type="button" disabled={disabled}
+                        aria-controls="project-preview" onClick={() => selectProject(item.id)}
+                      >{item.name}</button>
+                    </h4>
+                    <p>{hasOpeningDate ? 'Última apertura' : 'Última edición'} <time dateTime={date}>{formatRunDate(date)}</time></p>
+                    {active && <span className="workshop-current">Proyecto activo</span>}
+                  </div>
+                  <button type="button" className={`button ${priority ? 'button--primary' : 'button--secondary'}`} disabled={disabled}
+                    aria-describedby={titleId} onClick={() => openEditor(item.id)}
+                  >
+                    {recent ? 'Continuar' : 'Abrir modelo'} <ArrowRight size={16} aria-hidden="true" />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <div className="project-workshop__no-match">
+            <p>No hay proyectos que coincidan con la búsqueda.</p>
+            <button className="button button--secondary" type="button" onClick={clearQuery}>Limpiar búsqueda</button>
+          </div>
+        )}
+      </div>
     </section>
   )
 }
@@ -126,6 +238,7 @@ function ScenarioDirectory({
 export function ProjectLibraryPanel({
   user, library, editing, disabled, configured, draftName, renameDraft, view, chooseProject, openEditor, openRun, removeProject,
   onSelectScenario, onDuplicateScenario, onSaveAlternative, onRemoveScenario, recentProjects, draftProtected, draftGuarded, draftPending,
+  historySelection, pickComparisonRun, openHistoryComparison, comparisonSearch, changeComparisonSelection,
 }: {
   user: Account
   library: ProjectLibrary
@@ -138,6 +251,11 @@ export function ProjectLibraryPanel({
   chooseProject: (id: string) => Promise<boolean | void>
   openEditor: (id: string) => Promise<boolean | void>
   openRun: (id: string) => void
+  historySelection: HistorySelection
+  pickComparisonRun: (run: SavedRun, role: ComparisonRole) => void
+  openHistoryComparison: () => void
+  comparisonSearch: string
+  changeComparisonSelection: (selection: ComparisonSelection, options?: { replace?: boolean }) => void
   removeProject: () => Promise<boolean>
   onSelectScenario: (id: string) => Promise<boolean | void>
   onDuplicateScenario: (scenario: Scenario, name: string) => Promise<boolean>
@@ -151,6 +269,8 @@ export function ProjectLibraryPanel({
   const [dialog, setDialog] = useState<ResourceDialog | null>(null)
   const [dialogError, setDialogError] = useState('')
   const { project, scenario } = library
+  const recentScenarioId = project ? recentProjects[project.id]?.scenarioId : undefined
+  const previewScenario = scenario ?? library.scenarios.find((item) => item.id === recentScenarioId) ?? library.scenarios[0]
   let validDraft = true
   if (view === 'model' && project) {
     try {
@@ -181,6 +301,19 @@ export function ProjectLibraryPanel({
 
   function selectScenario(id: string) {
     if (id !== (scenario?.id ?? '')) confirmSwitch(() => onSelectScenario(id))
+  }
+
+  function selectProjectPreview(id: string) {
+    const revealPreview = () => document.getElementById(previewHeadingId)?.focus()
+    if (id === project?.id) {
+      revealPreview()
+      return
+    }
+    confirmSwitch(async () => {
+      if (await chooseProject(id) === false) return false
+      requestAnimationFrame(revealPreview)
+      return true
+    })
   }
 
   function duplicateScenario(item: Scenario) {
@@ -319,28 +452,15 @@ export function ProjectLibraryPanel({
             </div>}
           </section>}
         </div>
-        {view === 'history' && <section className="run-history" aria-labelledby="history-title">
-          <h3 id="history-title"><History size={18} aria-hidden="true" /> Historial de simulaciones</h3>
-          {library.history.length ? (
-            <ol className="run-history__list">
-              {library.history.map((entry) => (
-                <li className="history-entry" key={entry.id}>
-                  <div>
-                    <time dateTime={entry.created_at}>{formatRunDate(entry.created_at)}</time>
-                    <span>{formatNumber(entry.summary.throughput_mean_per_hour)} ent./h · Semilla {entry.seed}</span>
-                  </div>
-                  <button type="button" className="button button--text" disabled={disabled} onClick={() => openRun(entry.id)}>
-                    Ver resultado
-                  </button>
-                </li>
-              ))}
-            </ol>
-          ) : <p>{scenario ? 'Las ejecuciones guardadas de este escenario aparecerán aquí.' : 'Elige un escenario para consultar sus ejecuciones.'}</p>}
-        </section>}
+        {view === 'history' && <ProjectRunHistory runs={library.history} selection={historySelection}
+          scenarioSelected={Boolean(scenario)} disabled={disabled} openRun={openRun}
+          pick={pickComparisonRun} compare={openHistoryComparison} />}
       </div>
 
       {view === 'projects' && library.projects && (
-        <ProjectDirectory projects={library.projects} activeId={project?.id} recentProjects={recentProjects} disabled={disabled}
+        <ProjectDirectory key={user.id} projects={library.projects} activeProject={project} previewScenario={previewScenario}
+          loadingPreview={library.pending === 'Cargando escenarios…'} recentProjects={recentProjects} disabled={disabled}
+          selectProject={selectProjectPreview}
           openEditor={(id) => confirmSwitch(() => openEditor(id))}
         />
       )}
@@ -400,6 +520,8 @@ export function ProjectLibraryPanel({
             revision={library.runsRevision}
             disabled={disabled}
             onSessionExpired={library.sessionExpired}
+            search={comparisonSearch}
+            navigateSelection={changeComparisonSelection}
           />
         </Suspense>
       ) : null}

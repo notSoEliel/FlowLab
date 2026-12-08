@@ -77,3 +77,7 @@ Un subagente obtuvo la línea base a partir de `2989d92` en un Compose desechabl
 ## Plan 003 · Editor y validación
 
 Un subagente implementó el arrastre, probó 1, 3 y 12 estaciones y ajustó el contraste del agarre después de revisar una captura. Otro unificó el análisis de campos inválidos con la validación que ya usa el editor para preparar solicitudes a SimPy. El agente principal integró los errores con foco por estación, el historial local del borrador, los atajos, el inspector plegable y la lista móvil. La comprobación en navegador cubrió arrastre de Chromium, reordenamiento por teclado y las regresiones de borradores en PostgreSQL. Los comandos y las capturas están en Progreso y Evidencia.
+
+## Plan 004 · Biblioteca y selección de ejecuciones
+
+Tres subagentes trabajaron sobre biblioteca, recuperación de metadatos en el backend y restauración de selección en Comparar. El agente principal conectó historial, resultados, URL y pruebas de aceptación. Se probó el límite de la página ordinaria con más de cien ejecuciones en PostgreSQL. En navegador se verificó la consulta por ID cuando una ejecución queda fuera de las opciones inicialmente visibles. El ajuste al selector de prueba distingue «Abrir modelo» de «Continuar» después de previsualizar un proyecto. Las pruebas del entorno desechable mantuvieron activo el límite de registro y se repitieron en secuencia después de alcanzarlo al correr varios lotes concurrentes.
