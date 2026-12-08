@@ -1,17 +1,17 @@
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, KeyboardEvent } from 'react'
 import {
-  ArrowDown, ArrowUp, ChevronDown, CircleAlert, FlaskConical, Pencil, Play, RotateCcw, Settings2, Sparkles, Trash2,
+  ArrowDown, ArrowUp, ChevronDown, CircleAlert, FlaskConical, Pencil, Play, Redo2, RotateCcw, Settings2, Sparkles, Trash2, Undo2,
 } from 'lucide-react'
 import { AssistantDraftDialog, AssistantRunExplanation, useAssistantStatus } from './Assistant'
-import { DistributionFields, NumberField, SimulationParameterFields } from './fields'
+import { DistributionFields, editorFieldId, NumberField, SimulationParameterFields } from './fields'
 import { ProjectLibraryPanel } from './ProjectLibrary'
 import { Results } from './Results'
 import type { RunStatus } from './Results'
 import {
-  exampleModel, formatRunDate, fromSimulationRequest, limits, matchesSavedModel, moveStation, runSimulation, toSimulationRequest,
+  exampleModel, formatRunDate, fromSimulationRequest, limits, matchesSavedModel, runSimulation, toSimulationRequest, validateModelDraft,
 } from './simulation'
-import type { ModelDraft, SimulationRequest, SimulationResult, StationDraft } from './simulation'
+import type { DraftIssue, ModelDraft, SimulationRequest, SimulationResult, StationDraft } from './simulation'
 import { useProjectLibrary } from './useProjectLibrary'
 import { removeDraftIfCurrent, useEditorRecovery } from './useEditorRecovery'
 import { AccountDialog, WorkspaceDialog } from './WorkspaceDialog'
@@ -23,6 +23,7 @@ import { IntervaloPublic } from './IntervaloPublic'
 import { clinicCapacityAt, clinicPath } from './clinicDemo'
 import { projectPath, RouteLink, runPath, useNavigation } from './navigation'
 import { useClinicSession } from './useClinicSession'
+import { useDraftHistory } from './useDraftHistory'
 import './intervalo-workspace.css'
 import './editor-workshop.css'
 
@@ -35,21 +36,28 @@ function StationInspector({
   update,
   move,
   remove,
+  issues,
+  hidden,
 }: {
   stations: StationDraft[]
   selectedId: string
   select: (id: string) => void
-  update: (station: StationDraft) => void
+  update: (station: StationDraft, group?: string) => void
   move: (id: string, step: -1 | 1) => void
   remove: (id: string) => void
+  issues: readonly DraftIssue[]
+  hidden: boolean
 }) {
   const selectRef = useRef<HTMLSelectElement>(null)
   const index = stations.findIndex((station) => station.id === selectedId)
   const station = stations[index]
   if (!station) return null
+  const message = (field: DraftIssue['field']) => issues.find((issue) => issue.field === field && issue.stationId === station.id)?.message
+  const nameIssue = message('stationName')
+  const nameId = editorFieldId('stationName')
 
   return (
-    <section className="inspector frame" aria-labelledby="inspector-title">
+    <section className="inspector frame" id="editor-inspector" aria-labelledby="inspector-title" hidden={hidden}>
       <header className="inspector__header">
         <div className="section-icon"><Settings2 size={18} aria-hidden="true" /></div>
         <div>
@@ -69,30 +77,37 @@ function StationInspector({
           </select>
         </div>
         <div className="field">
-          <label htmlFor="station-name">Nombre de la estación</label>
+          <label htmlFor={nameId}>Nombre de la estación</label>
           <input
-            id="station-name"
+            id={nameId}
             value={station.name}
             maxLength={80}
             required
-            onChange={(event) => update({ ...station, name: event.target.value })}
+            aria-invalid={Boolean(nameIssue) || undefined}
+            aria-describedby={nameIssue ? `${nameId}-hint` : undefined}
+            onChange={(event) => update({ ...station, name: event.target.value }, `name-${station.id}`)}
           />
+          {nameIssue && <span id={`${nameId}-hint`} className="field__hint">{nameIssue}</span>}
         </div>
         <NumberField
           key={`capacity-${station.id}`}
           label="Capacidad"
           unit="recursos"
           value={station.capacity}
-          onChange={(capacity) => update({ ...station, capacity })}
+          onChange={(capacity) => update({ ...station, capacity }, `capacity-${station.id}`)}
           min={1}
           max={limits.capacity}
+          inputId={editorFieldId('stationCapacity')}
+          issue={message('stationCapacity')}
         />
         <DistributionFields
           key={`service-${station.id}`}
           label="Distribución de servicio"
           durationLabel="Tiempo de servicio"
           value={station.service}
-          onChange={(service) => update({ ...station, service })}
+          onChange={(service) => update({ ...station, service }, service.kind === station.service.kind ? `service-${station.id}` : undefined)}
+          inputId={editorFieldId('stationService')}
+          issue={message('stationService')}
         />
       </div>
       <div className="inspector__footer">
@@ -118,15 +133,20 @@ function StationInspector({
   )
 }
 
-function SimulationParameters({ draft, update }: { draft: ModelDraft; update: (values: Partial<ModelDraft>) => void }) {
+function SimulationParameters({ draft, update, issues }: {
+  draft: ModelDraft
+  update: (values: Partial<ModelDraft>, group?: string) => void
+  issues: readonly DraftIssue[]
+}) {
   return (
-    <details className="run-config frame">
+    <details className="run-config frame" id="simulation-parameters">
       <summary>
         <span className="section-icon"><FlaskConical size={17} aria-hidden="true" /></span>
         <span><strong>Parámetros de simulación</strong><small>Horizonte, llegadas y réplicas</small></span>
         <ChevronDown size={19} aria-hidden="true" className="run-config__chevron" />
       </summary>
-      <SimulationParameterFields draft={draft} update={update} />
+      <SimulationParameterFields draft={draft} update={update} editor
+        issues={Object.fromEntries(issues.filter((issue) => issue.stationId === undefined).map(({ field, message }) => [field, message]))} />
     </details>
   )
 }
@@ -134,15 +154,18 @@ function SimulationParameters({ draft, update }: { draft: ModelDraft; update: (v
 export function App() {
   const { path, search, hash, route, navigate } = useNavigation()
   const clinic = useClinicSession()
+  const editHistory = useDraftHistory()
   const [draft, setDraft] = useState(exampleModel)
   const [localEdits, setLocalEdits] = useState(false)
   const [demoCopy, setDemoCopy] = useState<SimulationRequest | null>(null)
   const [selectedId, setSelectedId] = useState('recepcion')
+  const [inspectorOpen, setInspectorOpen] = useState(true)
   const [status, setStatus] = useState<RunStatus>('ready')
   const [result, setResult] = useState<SimulationResult | null>(null)
   const [savedResult, setSavedResult] = useState<RunLocation | null>(null)
   const [resultContext, setResultContext] = useState('')
   const [error, setError] = useState('')
+  const [showIssues, setShowIssues] = useState(false)
   const [announcement, setAnnouncement] = useState('')
   const [user, setUser] = useState<Account | null>(null)
   const [recentProjects, setRecentProjects] = useState<RecentProjects>({})
@@ -162,15 +185,20 @@ export function App() {
   const routeAttempt = useRef('')
   const recovery = useEditorRecovery()
   const running = status === 'running'
+  const editIssues = showIssues ? validateModelDraft(draft).issues : []
+  const titleIssue = editIssues.find(({ field }) => field === 'name')?.message
 
   function loadDraft(next: ModelDraft) {
+    editHistory.clear()
     setDraft(next)
     setLocalEdits(false)
     setSelectedId(next.stations[0]?.id ?? '')
+    setInspectorOpen(true)
     setResult(null)
     setSavedResult(null)
     setResultContext('')
     setError('')
+    setShowIssues(false)
     setStatus('ready')
     setAssistantEditor(null)
   }
@@ -311,8 +339,7 @@ export function App() {
     void library.listProjects()
   }
 
-  function updateDraft(values: Partial<ModelDraft>, nextSelection = selectedId) {
-    const updated = { ...draft, ...values }
+  function applyEdit(updated: ModelDraft, nextSelection: string) {
     setDraft(updated)
     setSelectedId(nextSelection)
     recovery.persist(updated, nextSelection)
@@ -327,13 +354,53 @@ export function App() {
     if (status === 'failed') setStatus('ready')
   }
 
+  function updateDraft(values: Partial<ModelDraft>, nextSelection = selectedId, group?: string) {
+    editHistory.record({ model: draft, selectedId }, group)
+    applyEdit({ ...draft, ...values }, nextSelection)
+  }
+
+  function restoreEdit(direction: 'undo' | 'redo') {
+    if (busy || awaitingRecovery) return
+    const snapshot = editHistory.restore(direction, { model: draft, selectedId })
+    if (!snapshot) return
+    applyEdit(snapshot.model, snapshot.selectedId)
+    setAnnouncement(direction === 'undo' ? 'Cambio deshecho.' : 'Cambio rehecho.')
+  }
+
+  function handleEditShortcut(event: KeyboardEvent<HTMLFormElement>) {
+    if (event.defaultPrevented || event.nativeEvent.isComposing || !(event.metaKey || event.ctrlKey) || event.altKey) return
+    const target = event.target
+    if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"]')) return
+    const key = event.key.toLowerCase()
+    if (key !== 'z' && key !== 'y') return
+    const direction = key === 'y' || event.shiftKey ? 'redo' : 'undo'
+    if (!(direction === 'undo' ? editHistory.canUndo : editHistory.canRedo)) return
+    event.preventDefault()
+    restoreEdit(direction)
+  }
+
   function selectStation(id: string) {
     setSelectedId(id)
+    setInspectorOpen(true)
     if (localEdits) recovery.persist(draft, id)
   }
 
-  function replaceStation(updated: StationDraft) {
-    updateDraft({ stations: draft.stations.map((station) => station.id === updated.id ? updated : station) })
+  function focusEditorField(field: DraftIssue['field'], stationId?: string) {
+    if (stationId) selectStation(stationId)
+    const id = field === 'name' ? 'model-name' : editorFieldId(field)
+    if (!stationId && field !== 'name') {
+      const panel = document.getElementById('simulation-parameters')
+      if (panel instanceof HTMLDetailsElement) panel.open = true
+    }
+    requestAnimationFrame(() => {
+      const input = document.getElementById(id)
+      input?.focus({ preventScroll: true })
+      input?.scrollIntoView({ block: 'nearest' })
+    })
+  }
+
+  function replaceStation(updated: StationDraft, group?: string) {
+    updateDraft({ stations: draft.stations.map((station) => station.id === updated.id ? updated : station) }, selectedId, group)
   }
 
   function addStation() {
@@ -351,9 +418,19 @@ export function App() {
     setAnnouncement('Estación agregada al final del proceso.')
   }
 
+  function moveToPosition(id: string, position: number) {
+    const index = draft.stations.findIndex((station) => station.id === id)
+    const moved = draft.stations[index]
+    if (!moved || index === position || position < 0 || position >= draft.stations.length) return
+    const stations = [...draft.stations]
+    stations.splice(index, 1)
+    stations.splice(position, 0, moved)
+    updateDraft({ stations })
+    setAnnouncement(`${moved.name.trim() || 'Estación'} en la posición ${position + 1} de ${stations.length}.`)
+  }
+
   function reorderStation(id: string, step: -1 | 1) {
-    updateDraft({ stations: moveStation(draft.stations, id, step) })
-    setAnnouncement('Se actualizó el orden de las estaciones.')
+    moveToPosition(id, draft.stations.findIndex((station) => station.id === id) + step)
   }
 
   function removeStation(id: string) {
@@ -401,13 +478,19 @@ export function App() {
     if (busy || awaitingRecovery) return
     setError('')
     setAnnouncement('')
+    const validation = validateModelDraft(draft)
+    if (!validation.request) {
+      setShowIssues(true)
+      requestAnimationFrame(() => document.getElementById('editor-issues')?.focus())
+      return
+    }
+    setShowIssues(false)
     setResult(null)
     setSavedResult(null)
     setResultContext('')
     try {
-      const request = toSimulationRequest(draft)
       setStatus('running')
-      const outcome = await runSimulation(request)
+      const outcome = await runSimulation(validation.request)
       setResult(outcome)
       setStatus('complete')
       setAnnouncement('Simulación completada. Ya puedes revisar los resultados.')
@@ -627,7 +710,7 @@ export function App() {
             )}
           </section>
         )}
-        <form onSubmit={simulate} noValidate>
+        <form onSubmit={simulate} onKeyDown={handleEditShortcut} onBlur={editHistory.endGroup} noValidate>
           <fieldset disabled={busy || awaitingRecovery} className="workspace__controls">
             <header className="workspace-heading">
               <div className="workspace-heading__project">
@@ -638,11 +721,14 @@ export function App() {
                     ref={editorName}
                     value={draft.name}
                     maxLength={100}
-                    onChange={(event) => updateDraft({ name: event.target.value })}
+                    aria-invalid={Boolean(titleIssue) || undefined}
+                    aria-describedby={titleIssue ? 'model-name-hint' : undefined}
+                    onChange={(event) => updateDraft({ name: event.target.value }, selectedId, 'name')}
                     required
                   />
                   <Pencil size={16} aria-hidden="true" />
                 </div>
+                {titleIssue && <span id="model-name-hint" className="field__hint">{titleIssue}</span>}
                 {library.project && (
                   <p className="workshop-draft-state" role="status">
                     <span>{draftProtected ? 'Borrador en este navegador'
@@ -654,6 +740,12 @@ export function App() {
                 )}
               </div>
               <div className="workspace-heading__actions">
+                <div className="workshop-edits" role="group" aria-label="Historial de edición">
+                  <button type="button" className="button button--icon" aria-label="Deshacer" title="Deshacer"
+                    disabled={!editHistory.canUndo} onClick={() => restoreEdit('undo')}><Undo2 size={16} aria-hidden="true" /></button>
+                  <button type="button" className="button button--icon" aria-label="Rehacer" title="Rehacer"
+                    disabled={!editHistory.canRedo} onClick={() => restoreEdit('redo')}><Redo2 size={16} aria-hidden="true" /></button>
+                </div>
                 <button type="button" className="button button--secondary" aria-haspopup="dialog" disabled={!sessionKnown} onClick={openAssistantEditor}>
                   <Sparkles size={16} aria-hidden="true" /> Generar borrador con IA
                 </button>
@@ -665,19 +757,67 @@ export function App() {
                 </button>
               </div>
             </header>
+            <div className="workshop-parameters" aria-label="Parámetros actuales">
+              <button type="button" onClick={() => focusEditorField('horizon')}>Horizonte <strong>{draft.horizon || '—'} min</strong></button>
+              <button type="button" onClick={() => focusEditorField('replications')}>Réplicas <strong>{draft.replications || '—'}</strong></button>
+              <button type="button" onClick={() => {
+                if (draft.arrivals.enabled) focusEditorField('arrivalInterval')
+                else {
+                  const panel = document.getElementById('simulation-parameters')
+                  if (panel instanceof HTMLDetailsElement) {
+                    panel.open = true
+                    panel.querySelector<HTMLInputElement>('input[type="checkbox"]')?.focus()
+                  }
+                }
+              }}>Llegadas <strong>{draft.arrivals.enabled
+                ? `${draft.arrivals.interval.kind === 'exponential' ? 'Media de ' : 'Cada '}${draft.arrivals.interval.time || '—'} min`
+                : 'Desactivadas'}</strong></button>
+            </div>
+            {editIssues.length > 0 && (
+              <section className="workshop-issues" id="editor-issues" tabIndex={-1} role="alert" aria-labelledby="editor-issues-title">
+                <h2 id="editor-issues-title">Revisa los parámetros antes de simular</h2>
+                <ul>
+                  {editIssues.map((issue) => (
+                    <li key={`${issue.field}/${issue.stationId ?? ''}`}>
+                      {issue.field === 'stations' || issue.field === 'visits' ? issue.message : (
+                        <button type="button" className="workshop-issues__link" onClick={() => focusEditorField(issue.field, issue.stationId)}>
+                          {issue.message}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             {error ? (
               <p className="run-error" role="alert"><CircleAlert size={18} aria-hidden="true" />{error}</p>
             ) : null}
-            <div className="model-grid">
+            <div className="workshop-diagram-actions">
+              <button type="button" className="button button--text" aria-controls="editor-inspector" aria-expanded={inspectorOpen}
+                onClick={() => setInspectorOpen((visible) => !visible)}>
+                <Settings2 size={16} aria-hidden="true" /> {inspectorOpen ? 'Ocultar propiedades' : 'Mostrar propiedades'}
+              </button>
+            </div>
+            <div className={`model-grid${inspectorOpen ? '' : ' model-grid--expanded'}`}>
               <Suspense fallback={<p className="workspace-state" role="status">Cargando el diagrama…</p>}>
                 <ProcessDiagram
                   stations={draft.stations}
                   selectedId={selectedId}
                   onSelect={selectStation}
                   onAdd={addStation}
+                  onReorder={moveToPosition}
                   atCapacity={draft.stations.length >= limits.stations}
                 />
               </Suspense>
+              <ol className="workshop-stations" aria-label="Estaciones en orden">
+                {draft.stations.map((station, index) => (
+                  <li key={station.id}>
+                    <button type="button" aria-current={station.id === selectedId ? 'true' : undefined} onClick={() => selectStation(station.id)}>
+                      <span>{index + 1}</span> {station.name.trim() || 'Sin nombre'}
+                    </button>
+                  </li>
+                ))}
+              </ol>
               <StationInspector
                 stations={draft.stations}
                 selectedId={selectedId}
@@ -685,9 +825,11 @@ export function App() {
                 update={replaceStation}
                 move={reorderStation}
                 remove={removeStation}
+                issues={editIssues}
+                hidden={!inspectorOpen}
               />
             </div>
-            <SimulationParameters draft={draft} update={updateDraft} />
+            <SimulationParameters draft={draft} issues={editIssues} update={(values, group) => updateDraft(values, selectedId, group)} />
           </fieldset>
         </form>
         </>

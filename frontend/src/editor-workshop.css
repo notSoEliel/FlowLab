@@ -327,3 +327,92 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.workshop-edits {
+  display: inline-flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  gap: 0.22rem;
+}
+
+.workshop-edits .button { min-inline-size: 2.3rem; }
+
+.workshop-parameters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.65rem;
+  margin-block: 0 0.7rem;
+  padding-block: 0.35rem;
+  border-block-end: 1px solid var(--frame);
+}
+
+.workshop-parameters button {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: 2rem;
+  padding: 0.16rem 0.42rem;
+  border: 0;
+  border-radius: 0.18rem;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.81rem;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.workshop-parameters button > strong { color: var(--ink); }
+.workshop-parameters button:hover { background: #eee9f6; text-decoration: underline; }
+
+.workshop-issues {
+  margin-block: 0.55rem 0.85rem;
+  padding: 0.68rem 0.9rem;
+  border-inline-start: 3px solid #9b3348;
+  background: #fbecf0;
+  color: #812a3c;
+}
+
+.workshop-issues h2 { font-size: 0.98rem; }
+.workshop-issues ul { margin-block: 0.3rem 0; padding-inline-start: 1.05rem; }
+.workshop-issues li { font-size: 0.86rem; }
+.workshop-issues__link { padding: 0.14rem 0; border: 0; background: transparent; color: inherit; text-align: start; text-decoration: underline; }
+.workshop-stations { display: none; }
+.workshop-diagram-actions { display: flex; justify-content: flex-end; margin-block-end: 0.35rem; }
+.workspace--model .model-grid.model-grid--expanded { grid-template-columns: minmax(0, 1fr); }
+.model-grid #editor-inspector[hidden] { display: none; }
+
+@media (max-width: 46rem) {
+  .workshop-stations {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0.5rem;
+    border: 1px solid var(--frame);
+    border-radius: 0.45rem;
+    background: var(--surface);
+    list-style: none;
+  }
+
+  .workshop-stations button {
+    display: flex;
+    align-items: center;
+    gap: 0.48rem;
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: 0.22rem 0.55rem;
+    border: 1px solid transparent;
+    border-radius: 0.32rem;
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.86rem;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  .workshop-stations button[aria-current='true'] { border-color: var(--action); background: #eee9f6; }
+  .workshop-stations button span { flex: none; min-inline-size: 1.3rem; color: var(--action); font-weight: 650; }
+}
+
+@media (pointer: coarse) {
+  .workshop-parameters button, .workshop-edits .button { min-block-size: 2.75rem; }
+}

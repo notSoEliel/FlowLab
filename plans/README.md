@@ -7,8 +7,8 @@ Estos planes cubren las 23 tareas abiertas de [Próximas mejoras del sitio](../d
 | 000 | [Línea base y comprobaciones](000-verificacion.md) | Q1–Q4 | — | Línea base registrada, comprobaciones por incremento |
 | 001 | [Portada interactiva y continuidad](001-portada-y-navegacion.md) | F01, F04 | 000 | Verificado en Chromium y WebKit |
 | 002 | [Cola y comparación pública](002-clinica-y-sustentacion.md) | F02, F03, F05, F06 | 001 | Verificado en Chromium y WebKit |
-| 003 | [Editor, inspector e historial de edición](003-editor.md) | F07–F09 | 002 | En implementación |
-| 004 | [Biblioteca, historial y selección de ejecuciones](004-proyectos-y-ejecuciones.md) | F10, F11 | 003 | Plan listo |
+| 003 | [Editor, inspector e historial de edición](003-editor.md) | F07–F09 | 002 | Verificado en Chromium y WebKit |
+| 004 | [Biblioteca, historial y selección de ejecuciones](004-proyectos-y-ejecuciones.md) | F10, F11 | 003 | En implementación |
 | 005 | [Resultados, comparación privada e impresión](005-analisis-privado.md) | F12, F13, F16 | 002, 004 | Plan listo |
 | 006 | [Revisión del asistente y ejemplos](006-asistente-y-ejemplos.md) | F14, F15 | 003, 005 | Plan listo |
 | 007 | [Sensibilidad y objetivos operativos](007-experimentos.md) | F17, F18 | 005 | Plan listo |

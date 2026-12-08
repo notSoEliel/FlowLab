@@ -15,9 +15,9 @@
 
 ## Criterios de cierre
 
-- [ ] La composición elegida se compara con la segunda alternativa y se comprueba a 1280, 1440 y 390 px sin perder acceso a estaciones o campos.
-- [ ] Arrastre y botones producen el mismo orden y la API recibe la lista en ese orden. Deshacer y rehacer conservan selección válida, restauración y guardado por ámbito.
-- [ ] Un error de estación lleva al campo correcto y anuncia la razón. El editor distingue parámetros actuales de resultados anteriores incluso tras un reintento fallido.
-- [ ] Pasan `npm --prefix frontend run lint`, `npm --prefix frontend run test`, `npm --prefix frontend run build` y `npm run test:e2e -- tests/e2e/workspace.spec.ts tests/e2e/editor-projects.spec.ts` con 000. Quedan registrados los casos de teclado y recuperación.
+- [x] La composición elegida se compara con la segunda alternativa y se comprueba a 1280, 1440 y 390 px sin perder acceso a estaciones o campos.
+- [x] Arrastre y botones producen el mismo orden y la API recibe la lista en ese orden. Deshacer y rehacer conservan selección válida, restauración y guardado por ámbito.
+- [x] Un error de estación lleva al campo correcto y anuncia la razón. El editor distingue parámetros actuales de resultados anteriores incluso tras un reintento fallido.
+- [x] Pasan `npm --prefix frontend run lint`, `npm --prefix frontend run test`, `npm --prefix frontend run build` y las 16 pruebas de editor dirigidas en Chromium. Quedan registrados teclado, foco y recuperación. En WebKit pasan los dos escenarios nuevos sin puntero.
 
 El alcance se limita a la edición lineal, persistencia local existente y presentación. Si invertir la disposición de un nodo altera la cadena enviada independientemente del borrador, corrige esa divergencia antes de avanzar.

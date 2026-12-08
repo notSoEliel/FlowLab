@@ -73,3 +73,7 @@ Un subagente implementó y probó la reconstrucción privada desde la versión h
 ## Planes 000, 001 y 002 · Portada y clínica
 
 Un subagente obtuvo la línea base a partir de `2989d92` en un Compose desechable. Otro preparó pruebas de reutilización de respuesta, reintento, respuesta tardía y navegación al editor. Un tercero contrastó dos composiciones para las colas, generalizó el reloj y añadió casos de simulaciones fraccionarias y horizontes distintos. El agente principal integró la portada, el estado entre rutas, la representación de la cola en el diagrama y el recorrido de la comparación. La revisión con axe detectó contraste bajo en el botón de copia dentro de la sección violeta. Se ajustó el color, se inspeccionaron las capturas y pasaron las pruebas dirigidas en Chromium y WebKit. La interfaz conserva las lecturas de SimPy y el ensayo técnico archiva los dos cuerpos de respuesta.
+
+## Plan 003 · Editor y validación
+
+Un subagente implementó el arrastre, probó 1, 3 y 12 estaciones y ajustó el contraste del agarre después de revisar una captura. Otro unificó el análisis de campos inválidos con la validación que ya usa el editor para preparar solicitudes a SimPy. El agente principal integró los errores con foco por estación, el historial local del borrador, los atajos, el inspector plegable y la lista móvil. La comprobación en navegador cubrió arrastre de Chromium, reordenamiento por teclado y las regresiones de borradores en PostgreSQL. Los comandos y las capturas están en Progreso y Evidencia.

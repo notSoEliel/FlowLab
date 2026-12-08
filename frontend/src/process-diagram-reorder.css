@@ -1,0 +1,69 @@
+.diagram-station__grip {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0.4rem;
+  inset-inline-end: 0.4rem;
+  display: grid;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 0.3rem;
+  color: var(--canvas-muted);
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.diagram-station__grip:hover {
+  border-color: var(--focus);
+  background: var(--canvas);
+  color: var(--canvas-ink);
+}
+
+.diagram__surface[data-reordering],
+.diagram__surface[data-reordering] * {
+  cursor: grabbing;
+}
+
+.diagram-station[data-station-moving] {
+  outline: 2px dashed var(--focus);
+  outline-offset: 3px;
+}
+
+.diagram__drop-rule {
+  position: absolute;
+  z-index: 2;
+  inline-size: 3px;
+  min-block-size: 1.25rem;
+  translate: -50% 0;
+  border-radius: 2px;
+  background: var(--focus);
+  box-shadow: 0 0 0 2px var(--canvas);
+  pointer-events: none;
+}
+
+.diagram__drop-position {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  padding: 0.36rem 0.66rem;
+  border: 1px solid var(--focus);
+  border-radius: 0.28rem;
+  background: var(--canvas);
+  color: var(--canvas-ink);
+  font-size: 0.85rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .diagram-station__grip { display: none; }
+}
+
+@media (forced-colors: active) {
+  .diagram-station[data-station-moving] { outline-color: Highlight; }
+  .diagram__drop-rule { border-inline-start: 3px solid Highlight; }
+}

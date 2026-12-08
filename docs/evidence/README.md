@@ -51,3 +51,7 @@ Para regenerar, usa `FLOWLAB_E2E_BASE_URL` con PostgreSQL desechable, define `FL
 El material auxiliar en `capturas/planes/antes-2989d92/` contiene 26 capturas, la matriz de estados, resultados de carga y el script `medir.mjs`. La carpeta `001/` contiene la portada con la lectura de 0 min y 18 completadas en escritorio y móvil. `002/` contiene la cola de Consulta, la comparación con cursor común y la copia en el editor. `002/ensayo-tecnico.json` conserva las respuestas verificadas de SimPy y la duración del recorrido automatizado. Las capturas y el análisis se tomaron sobre la instancia desechable.
 
 Para repetir la comparación, apunta `FLOWLAB_E2E_BASE_URL` a la instancia de pruebas y define `FLOWLAB_INTERVALO_REPLAY_EVIDENCE_DIR`. Ejecuta `npm run test:e2e -- tests/e2e/intervalo-replay.spec.ts`. Para el recorrido de portada define `FLOWLAB_INTERVALO_EVIDENCE_DIR` y ejecuta `npm run test:e2e -- tests/e2e/intervalo.spec.ts`.
+
+## Plan 003 · Inspector y edición
+
+`capturas/planes/003/` contiene el editor con Consulta seleccionada a 1440, 1280 y 390 px, una cadena de 12 estaciones con el inspector plegado y `composiciones.json` con anchuras reales, desbordamiento y resultado de axe. Las pruebas `editor-increment.spec.ts` verifican foco ante errores de varias estaciones, historial local de edición y orden de los datos enviados a SimPy.

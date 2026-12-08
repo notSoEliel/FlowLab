@@ -36,6 +36,12 @@ export type ModelDraft = {
   stations: StationDraft[]
 }
 
+type DraftIssueTarget =
+  | { field: 'name' | 'horizon' | 'seed' | 'replications' | 'arrivalInterval' | 'arrivalLimit' | 'stations' | 'visits'; stationId?: never }
+  | { field: 'stationName' | 'stationCapacity' | 'stationService'; stationId: string }
+
+export type DraftIssue = DraftIssueTarget & { message: string }
+
 export type SimulationRequest = {
   schema_version: 1
   horizon_minutes: number
@@ -44,6 +50,8 @@ export type SimulationRequest = {
   arrivals: { interval: Distribution | null; limit: number }
   stations: { id: string; name: string; capacity: number; service: Distribution }[]
 }
+
+type DraftValidation = { request: SimulationRequest; issues: [] } | { request: null; issues: DraftIssue[] }
 
 export type StationResult = {
   id: string
@@ -112,53 +120,75 @@ export function stationCount(count: number) {
   return `${count} ${count === 1 ? 'estación' : 'estaciones'}`
 }
 
-function parseNumber(text: string, name: string, min: number, max: number, integer = false) {
-  const value = text.trim() === '' ? Number.NaN : Number(text)
-  if (!Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) {
-    throw new Error(`${name} debe estar entre ${formatNumber(min)} y ${formatNumber(max)}${integer ? ' y ser un entero' : ''}.`)
-  }
-  return value
-}
+export function validateModelDraft(draft: ModelDraft): DraftValidation {
+  const issues: DraftIssue[] = []
 
-function distribution(draft: DraftDistribution, label: string): Distribution {
-  const minutes = parseNumber(draft.time, label, limits.durationMin, limits.durationMax)
-  return draft.kind === 'constant' ? { kind: 'constant', minutes } : { kind: 'exponential', mean_minutes: minutes }
+  function parseNumber(text: string, name: string, target: DraftIssueTarget, min: number, max: number, integer = false) {
+    const value = text.trim() === '' ? Number.NaN : Number(text)
+    if (!Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) {
+      issues.push({
+        ...target,
+        message: `${name} debe estar entre ${formatNumber(min)} y ${formatNumber(max)}${integer ? ' y ser un entero' : ''}.`,
+      })
+      return null
+    }
+    return value
+  }
+
+  function distribution(value: DraftDistribution, label: string, target: DraftIssueTarget): Distribution | null {
+    const minutes = parseNumber(value.time, label, target, limits.durationMin, limits.durationMax)
+    if (minutes === null) return null
+    return value.kind === 'constant' ? { kind: 'constant', minutes } : { kind: 'exponential', mean_minutes: minutes }
+  }
+
+  if (!draft.name.trim()) issues.push({ field: 'name', message: 'Escribe un nombre para el proceso.' })
+  const horizon = parseNumber(draft.horizon, 'El horizonte', { field: 'horizon' }, limits.durationMin, limits.durationMax)
+  const seed = parseNumber(draft.seed, 'La semilla', { field: 'seed' }, 0, limits.seed, true)
+  const replications = parseNumber(draft.replications, 'El número de réplicas', { field: 'replications' }, 1, limits.replications, true)
+  const interval = draft.arrivals.enabled
+    ? distribution(draft.arrivals.interval, 'El intervalo de llegada', { field: 'arrivalInterval' })
+    : null
+  const arrivalLimit = draft.arrivals.enabled
+    ? parseNumber(draft.arrivals.limit, 'El límite de llegadas', { field: 'arrivalLimit' }, 0, limits.arrivalLimit, true)
+    : 0
+
+  if (draft.stations.length < 1 || draft.stations.length > limits.stations) {
+    issues.push({ field: 'stations', message: `El modelo debe tener entre 1 y ${limits.stations} estaciones.` })
+  }
+  if (arrivalLimit !== null && replications !== null && arrivalLimit * draft.stations.length * replications > limits.visits) {
+    issues.push({
+      field: 'visits',
+      message: 'Reduce el límite de llegadas, las estaciones o las réplicas. El máximo es 100 000 visitas previstas.',
+    })
+  }
+
+  const stations = draft.stations.flatMap((station, index) => {
+    const stationId = station.id
+    const name = station.name.trim()
+    const validName = Boolean(name) && name.length <= 80
+    if (!validName) {
+      issues.push({ field: 'stationName', stationId, message: `Escribe un nombre de hasta 80 caracteres para la estación ${index + 1}.` })
+    }
+    const label = validName ? name : `la estación ${index + 1}`
+    const capacity = parseNumber(station.capacity, `La capacidad de ${label}`, { field: 'stationCapacity', stationId }, 1, limits.capacity, true)
+    const service = distribution(station.service, `El tiempo de servicio de ${label}`, { field: 'stationService', stationId })
+    if (!validName || capacity === null || service === null) return []
+    return [{ id: stationId, name, capacity, service }]
+  })
+
+  if (issues.length || horizon === null || seed === null || replications === null || arrivalLimit === null) {
+    return { request: null, issues }
+  }
+  return {
+    request: { schema_version: 1, horizon_minutes: horizon, seed, replications, arrivals: { interval, limit: arrivalLimit }, stations },
+    issues: [],
+  }
 }
 
 export function toSimulationRequest(draft: ModelDraft): SimulationRequest {
-  if (!draft.name.trim()) throw new Error('Escribe un nombre para el proceso.')
-  const horizon = parseNumber(draft.horizon, 'El horizonte', limits.durationMin, limits.durationMax)
-  const seed = parseNumber(draft.seed, 'La semilla', 0, limits.seed, true)
-  const replications = parseNumber(draft.replications, 'El número de réplicas', 1, limits.replications, true)
-
-  const arrivals = draft.arrivals.enabled
-    ? {
-        interval: distribution(draft.arrivals.interval, 'El intervalo de llegada'),
-        limit: parseNumber(draft.arrivals.limit, 'El límite de llegadas', 0, limits.arrivalLimit, true),
-      }
-    : { interval: null, limit: 0 }
-
-  if (draft.stations.length < 1 || draft.stations.length > limits.stations) {
-    throw new Error(`El modelo debe tener entre 1 y ${limits.stations} estaciones.`)
-  }
-  if (arrivals.limit * draft.stations.length * replications > limits.visits) {
-    throw new Error('Reduce el límite de llegadas, las estaciones o las réplicas. El máximo es 100 000 visitas previstas.')
-  }
-
-  const stations = draft.stations.map((station, index) => {
-    const name = station.name.trim()
-    if (!name || name.length > 80) {
-      throw new Error(`Escribe un nombre de hasta 80 caracteres para la estación ${index + 1}.`)
-    }
-    return {
-      id: station.id,
-      name,
-      capacity: parseNumber(station.capacity, `La capacidad de ${name}`, 1, limits.capacity, true),
-      service: distribution(station.service, `El tiempo de servicio de ${name}`),
-    }
-  })
-
-  return { schema_version: 1, horizon_minutes: horizon, seed, replications, arrivals, stations }
+  const validation = validateModelDraft(draft)
+  if (validation.request === null) throw new Error(validation.issues[0]?.message)
+  return validation.request
 }
 
 export function moveStation(stations: StationDraft[], id: string, step: -1 | 1): StationDraft[] {
