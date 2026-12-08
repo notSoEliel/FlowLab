@@ -45,3 +45,9 @@ Para regenerar las capturas del recorrido, apunta `FLOWLAB_E2E_BASE_URL` a una i
 `capturas/diagnostico/` en el material auxiliar conserva el diagnóstico de Consulta en escritorio a 1440 px y móvil a 390 px. Las dos capturas muestran el minuto 10 de la réplica 2 reconstruida por SimPy, con una entidad en espera. La prueba verifica también el CSV descargado y que la cronología anterior se cierre al cambiar de estación.
 
 Para regenerar, usa `FLOWLAB_E2E_BASE_URL` con PostgreSQL desechable, define `FLOWLAB_REQUIRE_PERSISTENCE=1` y `FLOWLAB_DIAGNOSTIC_EVIDENCE_DIR` y ejecuta `npm run test:e2e -- tests/e2e/diagnostic.spec.ts`.
+
+## Planes 000 a 002 · Portada y clínica
+
+El material auxiliar en `capturas/planes/antes-2989d92/` contiene 26 capturas, la matriz de estados, resultados de carga y el script `medir.mjs`. La carpeta `001/` contiene la portada con la lectura de 0 min y 18 completadas en escritorio y móvil. `002/` contiene la cola de Consulta, la comparación con cursor común y la copia en el editor. `002/ensayo-tecnico.json` conserva las respuestas verificadas de SimPy y la duración del recorrido automatizado. Las capturas y el análisis se tomaron sobre la instancia desechable.
+
+Para repetir la comparación, apunta `FLOWLAB_E2E_BASE_URL` a la instancia de pruebas y define `FLOWLAB_INTERVALO_REPLAY_EVIDENCE_DIR`. Ejecuta `npm run test:e2e -- tests/e2e/intervalo-replay.spec.ts`. Para el recorrido de portada define `FLOWLAB_INTERVALO_EVIDENCE_DIR` y ejecuta `npm run test:e2e -- tests/e2e/intervalo.spec.ts`.

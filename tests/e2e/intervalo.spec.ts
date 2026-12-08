@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 async function audit(page: Page, width: number) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -25,7 +25,11 @@ function clinicExecution(page: Page) {
   return page.waitForResponse((response) => response.url().endsWith('/api/demos/clinica') && response.request().method() === 'POST');
 }
 
-test('recorre Intervalo y compara dos ejecuciones reales sin una cuenta', async ({ page }) => {
+function activate(control: Locator, browserName: string) {
+  return browserName === 'webkit' ? control.press('Enter') : control.click();
+}
+
+test('recorre Intervalo y compara dos ejecuciones reales sin una cuenta', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 1440, height: 980 });
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -33,7 +37,7 @@ test('recorre Intervalo y compara dos ejecuciones reales sin una cuenta', async 
   await expect(page.getByRole('heading', { name: 'Una ventanilla puede cambiar toda la espera.' })).toBeVisible();
   await audit(page, 1440);
   await capture(page, '01-portada-1440.png');
-  await page.getByRole('link', { name: 'Probar el simulador', exact: true }).click();
+  await activate(page.getByRole('link', { name: 'Probar el simulador', exact: true }), browserName);
   await expect(page).toHaveURL(/\/demo$/);
   await expect(page.getByRole('main')).toBeFocused();
   await expect(page.getByRole('heading', { name: 'Prueba otra capacidad.' })).toBeVisible();
@@ -42,7 +46,7 @@ test('recorre Intervalo y compara dos ejecuciones reales sin una cuenta', async 
   for (const [capacity, completed, wait] of [[1, 14, 13], [2, 18, 0]]) {
     const response = clinicExecution(page);
     const action = capacity === 1 ? 'Ejecutar simulación' : 'Simular con 2 recursos';
-    await page.getByRole('button', { name: action, exact: true }).click();
+    await activate(page.getByRole('button', { name: action, exact: true }), browserName);
     const simulation = await response;
     expect(simulation.status()).toBe(200);
     expect(simulation.request().postDataJSON()).toEqual({ capacity });
@@ -54,18 +58,18 @@ test('recorre Intervalo y compara dos ejecuciones reales sin una cuenta', async 
     await expect(slider).toHaveValue('0');
     if (capacity === 1) {
       expect(run.queue.points).toContainEqual({ minute: 10, waiting: 1 });
-      await replay.getByRole('button', { name: 'Reproducir recorrido' }).click();
+      await activate(replay.getByRole('button', { name: 'Reproducir recorrido' }), browserName);
       await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(0);
-      await replay.getByRole('button', { name: 'Pausar recorrido' }).click();
+      await activate(replay.getByRole('button', { name: 'Pausar recorrido' }), browserName);
       await expect(replay.getByRole('button', { name: 'Reproducir recorrido' })).toBeVisible();
       const current = Number(await slider.inputValue());
       const direction = current < 10 ? 'ArrowRight' : 'ArrowLeft';
       for (let step = 0; step < Math.abs(10 - current); step++) await slider.press(direction);
       await expect(slider).toHaveAttribute('aria-valuetext', 'Minuto 10 de 120. 1 en cola.');
-      await replay.getByText('Ver datos de la cola').click();
+      await activate(replay.getByText('Ver datos de la cola'), browserName);
       const data = replay.getByRole('table', { name: 'Cambios registrados con 1 recurso' });
       await expect(data.getByRole('row', { name: '10 1', exact: true })).toBeVisible();
-      await replay.getByText('Ver datos de la cola').click();
+      await activate(replay.getByText('Ver datos de la cola'), browserName);
       await capture(page, '02-cola-en-consulta-1440.png');
     } else {
       expect(run.queue.points).toEqual([{ minute: 0, waiting: 0 }, { minute: 120, waiting: 0 }]);
@@ -74,7 +78,7 @@ test('recorre Intervalo y compara dos ejecuciones reales sin una cuenta', async 
     }
   }
 
-  await page.getByRole('link', { name: 'Ver comparación', exact: true }).click();
+  await activate(page.getByRole('link', { name: 'Ver comparación', exact: true }), browserName);
   const comparison = page.getByRole('table', { name: 'Comparación de capacidades en Consulta' });
   await expect(comparison.getByText('13 min', { exact: true })).toBeVisible();
   await expect(comparison.getByText('0 min', { exact: true })).toBeVisible();
@@ -83,7 +87,7 @@ test('recorre Intervalo y compara dos ejecuciones reales sin una cuenta', async 
   await expect(page.getByText('Consulta pasó de 1 a 2 recursos.')).toBeVisible();
   await audit(page, 1440);
   await capture(page, '03-demo-comparada-1440.png');
-  await page.getByRole('button', { name: 'Abrir esta configuración en el editor', exact: true }).click();
+  await activate(page.getByRole('button', { name: 'Abrir esta configuración en el editor', exact: true }), browserName);
   await expect(page).toHaveURL(/\/modelo$/);
   await expect(page.getByLabel('Nombre del proceso')).toHaveValue('Atención ambulatoria · copia de la demo');
   await expect(page.getByLabel('Estación activa')).toHaveValue('consulta');
@@ -98,7 +102,7 @@ test('recorre Intervalo y compara dos ejecuciones reales sin una cuenta', async 
   expect(errors).toEqual([]);
 });
 
-test('respeta la navegación por teclado y movimiento reducido en móvil', async ({ page }) => {
+test('respeta la navegación por teclado y movimiento reducido en móvil', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
@@ -113,43 +117,211 @@ test('respeta la navegación por teclado y movimiento reducido en móvil', async
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('radio', { name: '2 recursos', exact: true })).toBeChecked();
   await page.route('**/api/demos/clinica', (route) => route.abort(), { times: 1 });
-  await page.getByRole('button', { name: 'Ejecutar simulación', exact: true }).click();
+  await activate(page.getByRole('button', { name: 'Ejecutar simulación', exact: true }), browserName);
   await expect(page.getByRole('alert')).toContainText('Vuelve a intentarlo');
-  await page.getByRole('button', { name: 'Reintentar simulación' }).click();
+  await activate(page.getByRole('button', { name: 'Reintentar simulación' }), browserName);
   await expect(page.getByRole('status')).toContainText('Simulación completada con 2 recursos.');
   const slider = page.getByRole('slider', { name: 'Minuto simulado' });
   await expect(slider).toHaveValue('0');
   await slider.press('ArrowRight');
   await expect(slider).toHaveAttribute('aria-valuetext', 'Minuto 1 de 120. 0 en cola.');
-  await page.getByRole('button', { name: 'Simular con 1 recurso', exact: true }).click();
+  await activate(page.getByRole('button', { name: 'Simular con 1 recurso', exact: true }), browserName);
   await expect(page.getByRole('table', { name: 'Comparación de capacidades en Consulta' })).toBeVisible();
   await expect(slider).toHaveValue('0');
   await audit(page, 390);
   await capture(page, '06-demo-comparada-390.png');
-  await page.getByRole('radio', { name: '2 recursos', exact: true }).check();
+  if (browserName === 'webkit') await first.press('ArrowRight');
+  else await page.getByRole('radio', { name: '2 recursos', exact: true }).check();
   await expect(page.getByRole('table', { name: 'Comparación de capacidades en Consulta' })).toBeVisible();
   await expect(slider).toHaveAttribute('aria-valuetext', 'Minuto 0 de 120. 0 en cola.');
   await audit(page, 390);
-  await page.getByRole('link', { name: 'Cómo funciona', exact: true }).first().click();
+  await activate(page.getByRole('link', { name: 'Cómo funciona', exact: true }).first(), browserName);
   await expect(page.getByRole('heading', { name: 'De un proceso a una decisión.' })).toBeVisible();
   await audit(page, 390);
 });
 
-test('abrir la copia de la clínica permite conservar los cambios que ya están en el editor', async ({ page }) => {
+test('abrir la copia de la clínica permite conservar los cambios que ya están en el editor', async ({ page, browserName }) => {
   await page.goto('/modelo');
   await page.getByLabel('Nombre del proceso').fill('Modelo de prueba sin guardar');
-  await page.getByRole('link', { name: 'FlowLab', exact: true }).first().click();
-  await page.getByRole('link', { name: 'Probar el simulador', exact: true }).click();
-  await page.getByRole('button', { name: 'Ejecutar simulación', exact: true }).click();
+  await activate(page.getByRole('link', { name: 'FlowLab', exact: true }).first(), browserName);
+  await activate(page.getByRole('link', { name: 'Probar el simulador', exact: true }), browserName);
+  await activate(page.getByRole('button', { name: 'Ejecutar simulación', exact: true }), browserName);
   const copy = page.getByRole('button', { name: 'Abrir esta configuración en el editor' });
   await copy.focus();
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Abrir una copia de la demo' });
   await expect(dialog.getByRole('button', { name: 'Cancelar' })).toBeFocused();
-  await dialog.getByRole('button', { name: 'Cancelar' }).click();
+  await activate(dialog.getByRole('button', { name: 'Cancelar' }), browserName);
   await expect(dialog).toHaveCount(0);
   await expect(copy).toBeFocused();
-  await page.getByRole('link', { name: 'Volver a la portada' }).click();
-  await page.getByRole('link', { name: 'Abrir el editor', exact: true }).click();
+  await activate(page.getByRole('link', { name: 'Volver a la portada' }), browserName);
+  await activate(page.getByRole('link', { name: 'Abrir el editor', exact: true }), browserName);
   await expect(page.getByLabel('Nombre del proceso')).toHaveValue('Modelo de prueba sin guardar');
+});
+
+function trackClinicRequests(page: Page) {
+  const capacities: number[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && request.url().endsWith('/api/demos/clinica')) {
+      capacities.push(request.postDataJSON().capacity);
+    }
+  });
+  return capacities;
+}
+
+function homeCapacity(page: Page) {
+  return page.getByRole('region', { name: /^Prueba otra capacidad\.?$/ });
+}
+
+test('simula dos recursos en la portada y reutiliza el resultado en la demo', async ({ page }) => {
+  const requested = trackClinicRequests(page);
+  await page.goto('/');
+  const trial = homeCapacity(page);
+  const response = clinicExecution(page);
+  await trial.getByRole('radio', { name: '1 recurso', exact: true }).press('ArrowRight');
+  await expect(trial.getByRole('radio', { name: '2 recursos', exact: true })).toBeChecked();
+  const run = await response;
+  expect(run.status()).toBe(200);
+  expect(run.request().postDataJSON()).toEqual({ capacity: 2 });
+  expect((await run.json()).result.summary).toMatchObject({ mean_wait_minutes: 0, completed_mean: 18 });
+  await expect(trial.getByText('Espera promedio', { exact: true })).toBeVisible();
+  await expect(trial.getByText('Atenciones completadas', { exact: true })).toBeVisible();
+  await expect(trial.getByText('0 min', { exact: true })).toBeVisible();
+  await expect(trial.getByText('18', { exact: true })).toBeVisible();
+
+  const demo = page.getByRole('link', { name: 'Probar el simulador', exact: true });
+  await expect(demo).toHaveAttribute('href', '/demo?capacidad=2');
+  await demo.press('Enter');
+  await expect(page).toHaveURL(/\/demo\?capacidad=2$/);
+  await expect(page.getByRole('radio', { name: '2 recursos', exact: true })).toBeChecked();
+  await expect(page.getByText('0 min', { exact: true })).toBeVisible();
+  await expect(page.getByText('18', { exact: true })).toBeVisible();
+  expect(requested).toEqual([2]);
+
+  await page.reload();
+  await expect(page).toHaveURL(/\/demo\?capacidad=2$/);
+  await expect(page.getByRole('radio', { name: '2 recursos', exact: true })).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Ejecutar simulación', exact: true })).toBeEnabled();
+  expect(requested).toEqual([2]);
+  const afterReload = clinicExecution(page);
+  await page.getByRole('button', { name: 'Ejecutar simulación', exact: true }).press('Enter');
+  expect((await afterReload).request().postDataJSON()).toEqual({ capacity: 2 });
+  await expect(page.getByText('18', { exact: true })).toBeVisible();
+  expect(requested).toEqual([2, 2]);
+});
+
+test('conserva la lectura de dos recursos cuando la primera respuesta se retrasa', async ({ page }) => {
+  const requested = trackClinicRequests(page);
+  const firstRun = Promise.withResolvers<{ status: number; completed: number }>();
+  const releaseFirst = Promise.withResolvers<void>();
+  const firstSettled = Promise.withResolvers<void>();
+  await page.route('**/api/demos/clinica', async (route) => {
+    const request = route.request();
+    if (request.method() !== 'POST' || request.postDataJSON().capacity !== 1) {
+      await route.continue();
+      return;
+    }
+    try {
+      const response = await route.fetch();
+      const run = await response.json();
+      firstRun.resolve({ status: response.status(), completed: run.result.summary.completed_mean });
+      await releaseFirst.promise;
+      // The application may abort the held browser request while SimPy's reply is already available.
+      await route.fulfill({ response }).catch((error: unknown) => {
+        if (!request.failure()) throw error;
+      });
+      const delivered = await request.response();
+      await delivered?.finished();
+    } catch (error) {
+      firstRun.reject(error);
+      throw error;
+    } finally {
+      firstSettled.resolve();
+    }
+  });
+
+  await page.goto('/');
+  const trial = homeCapacity(page);
+  try {
+    await trial.getByRole('button', { name: 'Ejecutar simulación', exact: true }).press('Enter');
+    expect(await firstRun.promise).toEqual({ status: 200, completed: 14 });
+    await trial.getByRole('radio', { name: '1 recurso', exact: true }).press('ArrowRight');
+    await expect(trial.getByRole('radio', { name: '2 recursos', exact: true })).toBeChecked();
+    await expect(trial.getByText('18', { exact: true })).toBeVisible();
+  } finally {
+    releaseFirst.resolve();
+  }
+  await firstSettled.promise;
+  await expect(trial.getByRole('radio', { name: '2 recursos', exact: true })).toBeChecked();
+  await expect(trial.getByText('0 min', { exact: true })).toBeVisible();
+  await expect(trial.getByText('18', { exact: true })).toBeVisible();
+  await expect(trial.getByText('13 min', { exact: true })).toHaveCount(0);
+  expect(requested).toEqual([1, 2]);
+});
+
+test('avisa del fallo en portada y reintenta la misma capacidad con el teclado', async ({ page }) => {
+  const requested = trackClinicRequests(page);
+  await page.route('**/api/demos/clinica', (route) => route.abort(), { times: 1 });
+  await page.goto('/');
+  const trial = homeCapacity(page);
+  await trial.getByRole('radio', { name: '1 recurso', exact: true }).press('ArrowRight');
+  await expect(trial.getByRole('alert')).toBeVisible();
+  const response = clinicExecution(page);
+  await trial.getByRole('button', { name: 'Reintentar simulación', exact: true }).press('Enter');
+  expect((await response).status()).toBe(200);
+  await expect(trial.getByRole('alert')).toHaveCount(0);
+  await expect(trial.getByRole('radio', { name: '2 recursos', exact: true })).toBeChecked();
+  await expect(trial.getByText('0 min', { exact: true })).toBeVisible();
+  await expect(trial.getByText('18', { exact: true })).toBeVisible();
+  expect(requested).toEqual([2, 2]);
+});
+
+test('restaura la comparación y el foco al volver, y conserva la copia editada al avanzar', async ({ page }) => {
+  const requested = trackClinicRequests(page);
+  await page.goto('/modelo');
+  const process = page.getByLabel('Nombre del proceso');
+  await process.fill('Operación de prueba pendiente');
+  await page.getByRole('link', { name: 'FlowLab', exact: true }).first().press('Enter');
+  await page.getByRole('link', { name: 'Probar el simulador', exact: true }).press('Enter');
+
+  await page.getByRole('button', { name: 'Ejecutar simulación', exact: true }).press('Enter');
+  await page.getByRole('button', { name: 'Simular con 2 recursos', exact: true }).press('Enter');
+  await page.getByRole('link', { name: 'Ver comparación', exact: true }).press('Enter');
+  await expect(page).toHaveURL(/\/demo\?capacidad=2#comparacion$/);
+  const comparison = page.locator('#comparacion');
+  const table = comparison.getByRole('table', { name: 'Comparación de capacidades en Consulta' });
+  const copy = comparison.getByRole('button', { name: 'Abrir esta configuración en el editor', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Abrir una copia de la demo' });
+  await expect(table).toBeVisible();
+
+  await copy.press('Enter');
+  await expect(dialog.getByRole('button', { name: 'Cancelar', exact: true })).toBeFocused();
+  await dialog.getByRole('button', { name: 'Cancelar', exact: true }).press('Enter');
+  await expect(dialog).toHaveCount(0);
+  await expect(copy).toBeFocused();
+  await expect(table).toBeVisible();
+  await copy.press('Enter');
+  await dialog.getByRole('button', { name: 'Abrir copia', exact: true }).press('Enter');
+  await expect(page).toHaveURL(/\/modelo$/);
+  await expect(process).toHaveValue('Atención ambulatoria · copia de la demo');
+  await expect(page.getByLabel('Estación activa')).toHaveValue('consulta');
+  const capacity = page.getByRole('spinbutton', { name: 'Capacidad', exact: true });
+  await expect(capacity).toHaveValue('2');
+  await process.fill('Clínica de prueba editada');
+  await capacity.fill('3');
+  await capacity.press('Tab');
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/demo\?capacidad=2#comparacion$/);
+  await expect(table).toBeVisible();
+  const comparisonFocus = comparison.or(comparison.getByRole('heading')).and(page.locator(':focus'));
+  await expect(comparisonFocus).toHaveCount(1);
+  await expect(page.getByRole('radio', { name: '2 recursos', exact: true })).toBeChecked();
+
+  await page.goForward();
+  await expect(page).toHaveURL(/\/modelo$/);
+  await expect(process).toHaveValue('Clínica de prueba editada');
+  await expect(page.getByLabel('Estación activa')).toHaveValue('consulta');
+  await expect(capacity).toHaveValue('3');
+  expect(requested).toEqual([1, 2]);
 });

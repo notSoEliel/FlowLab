@@ -119,3 +119,14 @@ Resultados ofrece selección de estación y réplica, utilización y cola media 
 | Chromium | 23 pruebas contra Compose, incluida la integración con Ollama. |
 | WebKit | Pasó el nuevo recorrido de diagnóstico, teclado y descarga. |
 | Revisión visual | Capturas a 1440 y 390 px. Sin desbordamiento a 390 px ni hallazgos de axe en las reglas ejecutadas. La clínica produjo 14 salidas y una entidad en espera en Consulta en el minuto 10. [Evidencia](evidence/README.md#incremento-8--diagnóstico-de-ejecuciones) |
+
+## 8 de diciembre de 2026 · Portada y comparación pública
+
+Los planes 001 y 002 se ejecutaron sobre la línea base `2989d92`. La portada ejecuta las dos capacidades mediante SimPy. La selección y las respuestas válidas sobreviven al paso a la demo y al regreso desde el editor. La cola de Consulta aparece en el diagrama y Comparar presenta las dos curvas con un reloj común. A los 10 min se leen 1 y 0 en cola. Las atenciones completadas pasan de 14 a 18 y la espera media de las completadas pasa de 13 a 0 min. El ensayo técnico automatizado quedó registrado en 8,03 s con ambas respuestas reales. [Planes](../plans/README.md) · [Evidencia](evidence/README.md#planes-000-a-002--portada-y-clínica)
+
+| Control | Resultado observado |
+| --- | --- |
+| Frontend | ESLint, TypeScript, Vite y 24 pruebas unitarias. |
+| Navegador | Nueve pruebas enfocadas en clínica, navegación y diagnóstico pasaron en cada motor. Los recorridos públicos conservan pruebas de puntero en Chromium y de teclado en WebKit por un desplazamiento del puntero reproducido en el entorno de pruebas. La matriz inicial completa de Chromium pasó 27 de 28. Ollama devolvió HTTP 503 en la regresión de proveedor real. El caso de simulación manual con proveedor indisponible pasó. |
+| Rendimiento | La primera comparación de medianas frías subió de 100 a 244 ms en portada y de 68 a 176 ms en editor. En el ensayo intercalado con el mismo backend, las medianas fueron 60 a 56 ms y 60 a 64 ms. La diferencia inicial no se reprodujo en ese control. La portada cargó 3 113 bytes adicionales de JS y 1 194 de CSS y mantuvo la carga bajo demanda de editor y Comparar privado. |
+| Traza densa | Reproducción de 4 638 puntos de SimPy. El minuto 60 y el cierre coincidieron con la API y no se observaron tareas largas durante la reproducción en esa prueba. |

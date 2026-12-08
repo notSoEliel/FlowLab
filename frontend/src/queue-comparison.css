@@ -1,0 +1,75 @@
+.queue-first-wait { margin-block-start: 0.75rem; }
+.queue-first-wait .button { min-block-size: 2.75rem; text-align: start; }
+.queue-first-wait p { color: var(--intervalo-muted, var(--text-muted)); font-size: 0.88rem; }
+
+.queue-comparison__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.4rem;
+  margin: 0 0 0.65rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.86rem;
+}
+.queue-comparison__legend li { min-inline-size: 0; overflow-wrap: anywhere; }
+.queue-comparison__swatch {
+  display: inline-block;
+  inline-size: 1.75em;
+  margin-inline-end: 0.4rem;
+  border-block-start: 3px solid var(--queue-series);
+  vertical-align: 0.2em;
+}
+.queue-comparison__curve--baseline { --queue-series: #2e47ad; }
+.queue-comparison__curve--alternative { --queue-series: #7a375f; }
+.queue-comparison__curve--alternative.queue-comparison__swatch { border-block-start-style: dashed; }
+.queue-comparison__step, .queue-comparison__cutoff {
+  fill: none;
+  stroke: var(--queue-series);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.queue-comparison__curve--baseline .queue-comparison__step { stroke-width: 3; }
+.queue-comparison__curve--alternative .queue-comparison__step { stroke-dasharray: 5 4; }
+.queue-comparison__cutoff { stroke-dasharray: 2 3; stroke-width: 1.5; }
+.queue-comparison__end, .queue-comparison__marker {
+  fill: var(--queue-series);
+  stroke: var(--intervalo-surface, #fffdfd);
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+.queue-comparison__curve--alternative .queue-comparison__marker {
+  fill: none;
+  stroke: var(--queue-series);
+  stroke-width: 1.7;
+}
+.queue-comparison__controls .intervalo-replay__reading { min-inline-size: 0; }
+.queue-comparison__readings {
+  inline-size: 100%;
+  margin-block-start: 1rem;
+  border-collapse: collapse;
+  text-align: start;
+}
+.queue-comparison__readings :is(th, td) {
+  border-block-end: 1px solid var(--intervalo-line, var(--frame));
+  padding: 0.58rem 0.6rem;
+  text-align: start;
+  vertical-align: baseline;
+  overflow-wrap: anywhere;
+}
+.queue-comparison__readings thead { color: var(--intervalo-muted, var(--text-muted)); font-size: 0.8rem; }
+.queue-comparison__readings tbody th span,
+.queue-comparison__readings tbody td small {
+  display: block;
+  color: var(--intervalo-muted, var(--text-muted));
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.queue-comparison__readings tbody td strong {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (pointer: coarse) {
+  .intervalo-replay__slider input { min-block-size: 2.75rem; }
+}

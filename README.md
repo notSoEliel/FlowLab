@@ -6,9 +6,9 @@ El simulador permite editar una cadena de estaciones, configurar llegadas y recu
 
 ## Recorrido de prueba
 
-1. En la portada, selecciona **Probar el simulador**. La demo incluye un caso ficticio de atención ambulatoria y funciona sin cuenta.
+1. En la portada puedes elegir una capacidad y ejecutar el caso ficticio de atención ambulatoria sin cuenta. **Probar el simulador** lleva la selección y el resultado disponible a la demo.
 2. Ejecuta con **1 recurso**. Abre **Ver la cola** y mueve el cursor al minuto 10 para ver cuándo aparece la primera persona en espera. También puedes reproducir y pausar el recorrido o consultar la tabla de cambios. Las mediciones provienen de la misma ejecución de SimPy.
-3. Selecciona **Simular con 2 recursos** y abre **Ver comparación**. La espera promedio de todo el recorrido entre las atenciones completadas pasa de 13 a 0 min. La cantidad de atenciones completadas pasa de 14 a 18. Puedes alternar entre las dos capacidades para revisar sus colas.
+3. Selecciona **Simular con 2 recursos** y abre **Ver comparación**. La espera promedio de todo el recorrido entre las atenciones completadas pasa de 13 a 0 min y las completadas pasan de 14 a 18. Usa el cursor común o **Ir al inicio de la espera** para ver las dos colas al minuto 10.
 4. Usa **Abrir esta configuración en el editor** para trabajar en una copia del caso seleccionado. Puedes editar la cadena, los tiempos de servicio y las llegadas. **Resultados** abre la última simulación de la sesión.
 5. Inicia sesión y abre **Proyectos** para guardar escenarios. Usa **Ejecutar y guardar** para registrar la versión simulada. **Ejecuciones** recupera el historial. **Comparar** muestra los parámetros que cambiaron y la diferencia de los indicadores a partir de las versiones de las dos ejecuciones elegidas.
 

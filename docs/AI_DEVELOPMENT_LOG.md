@@ -69,3 +69,7 @@ La revisión en navegador detectó que el salto móvil desplazaba la página y e
 ## Incremento 8 · Diagnóstico de ejecuciones
 
 Un subagente implementó y probó la reconstrucción privada desde la versión histórica. Otro generalizó la reproducción de la clínica para representar las colas de cualquier estación. El agente principal integró la selección, la descarga CSV y la comprobación con el caso de la clínica. Se consultaron frontend-design de Anthropic y las guías de tablas responsivas y adaptación de Modern Web Guidance de Google.
+
+## Planes 000, 001 y 002 · Portada y clínica
+
+Un subagente obtuvo la línea base a partir de `2989d92` en un Compose desechable. Otro preparó pruebas de reutilización de respuesta, reintento, respuesta tardía y navegación al editor. Un tercero contrastó dos composiciones para las colas, generalizó el reloj y añadió casos de simulaciones fraccionarias y horizontes distintos. El agente principal integró la portada, el estado entre rutas, la representación de la cola en el diagrama y el recorrido de la comparación. La revisión con axe detectó contraste bajo en el botón de copia dentro de la sección violeta. Se ajustó el color, se inspeccionaron las capturas y pasaron las pruebas dirigidas en Chromium y WebKit. La interfaz conserva las lecturas de SimPy y el ensayo técnico archiva los dos cuerpos de respuesta.

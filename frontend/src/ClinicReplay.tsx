@@ -1,21 +1,22 @@
-import { memo, useEffect, useId, useMemo, useState } from 'react'
+import { memo, useId, useMemo, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { capacityLabel } from './clinicDemo'
 import type { ClinicCapacity, QueuePoint } from './clinicDemo'
 import { formatNumber } from './simulation'
+import {
+  buildQueueGraph, exactMinute, firstWaitingMinute, queueGridPath, queuePlotHeight,
+  queuePlotWidth, useQueueTimeline, waitingAtMinute,
+} from './queueTimeline'
+import './queue-comparison.css'
 
-const width = 600
-const height = 180
-const playbackTickMs = 75
-const timelineSteps = [0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1, 5, 10, 30, 60]
 const rowsPerPage = 40
-const exactMinute = new Intl.NumberFormat('es-PA', { maximumFractionDigits: 20 })
 
 type ClinicReplayProps = {
   capacity: ClinicCapacity
   points: readonly QueuePoint[]
   horizon: number
   scaleMaximum: number
+  onMinuteChange?: (minute: number) => void
 }
 
 type QueueReplayProps = {
@@ -28,35 +29,7 @@ type QueueReplayProps = {
   scaleMaximum?: number
   entityLabel?: 'personas' | 'entidades'
   chartTitle?: string
-}
-
-function currentWaiting(points: readonly QueuePoint[], minute: number) {
-  let left = 0
-  let right = points.length
-  while (left < right) {
-    const middle = Math.floor((left + right) / 2)
-    const point = points[middle]
-    if (point && point.minute <= minute) left = middle + 1
-    else right = middle
-  }
-  return points[left - 1]?.waiting ?? 0
-}
-
-function graphOf(points: readonly QueuePoint[], horizon: number, maximum: number) {
-  const x = (minute: number) => width * minute / horizon
-  // The small inset leaves room for the queue line when the value is exactly zero or maximum.
-  const y = (waiting: number) => height - 2 - (height - 4) * waiting / maximum
-  const path = points.map(({ minute, waiting }, index) =>
-    index === 0
-      ? `M ${x(minute).toFixed(3)} ${y(waiting).toFixed(3)}`
-      : `H ${x(minute).toFixed(3)} V ${y(waiting).toFixed(3)}`,
-  ).join(' ')
-  return {
-    x,
-    y,
-    path,
-    fillPath: `${path} L ${width} ${height - 2} L 0 ${height - 2} Z`,
-  }
+  onMinuteChange?: (minute: number) => void
 }
 
 const QueueData = memo(function QueueData({ points, label, queueLabel }: {
@@ -107,44 +80,47 @@ const QueueData = memo(function QueueData({ points, label, queueLabel }: {
   )
 })
 
+export function QueueCursorControls({
+  inputId, label, valueText, timeline,
+}: {
+  inputId: string
+  label: string
+  valueText: string
+  timeline: ReturnType<typeof useQueueTimeline>
+}) {
+  return (
+    <>
+      <button className="intervalo-action intervalo-action--outline" type="button" onClick={timeline.togglePlayback}>
+        {timeline.playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+        {timeline.playing ? 'Pausar recorrido' : 'Reproducir recorrido'}
+      </button>
+      <div className="intervalo-replay__slider">
+        <label htmlFor={inputId}>{label}</label>
+        <input id={inputId} type="range" min={0} max={timeline.timelineMax} step={1}
+          value={timeline.tick} aria-valuetext={valueText}
+          onChange={(event) => timeline.selectTick(event.currentTarget.valueAsNumber)}
+        />
+      </div>
+    </>
+  )
+}
+
 export function QueueReplay({
   points, horizon, heading, subtitle, label, id, scaleMaximum, entityLabel = 'entidades',
-  chartTitle = `${heading}, ${label}`,
+  chartTitle = `${heading}, ${label}`, onMinuteChange,
 }: QueueReplayProps) {
   const baseId = useId()
-  const [cursor, setCursor] = useState({ tick: 0, playing: false })
-  const { playing } = cursor
   const peak = useMemo(() => points.reduce((maximum, point) => Math.max(maximum, point.waiting), 0), [points])
   const maximum = Math.max(1, scaleMaximum ?? 0, peak)
-  const graph = useMemo(() => graphOf(points, horizon, maximum), [points, horizon, maximum])
-  const tickMinutes = timelineSteps.find((size) => horizon / size <= 200) ?? 60
-  const timelineMax = Math.ceil(horizon / tickMinutes)
-  const tick = Math.min(cursor.tick, timelineMax)
-  const minute = tick === timelineMax ? horizon : Math.min(horizon, Number((tick * tickMinutes).toFixed(3)))
-  const waiting = currentWaiting(points, minute)
-  const cursorX = graph.x(minute)
+  const graph = useMemo(() => buildQueueGraph(points, horizon, maximum), [points, horizon, maximum])
+  const firstWaiting = useMemo(() => firstWaitingMinute(points, horizon), [points, horizon])
+  const landmarks = useMemo(() => [firstWaiting], [firstWaiting])
+  const timeline = useQueueTimeline(horizon, landmarks, onMinuteChange)
+  const waiting = waitingAtMinute(points, timeline.minute)
+  const cursorX = graph.x(timeline.minute)
   const queueLabel = entityLabel === 'personas' ? 'Personas en cola' : 'Entidades en cola'
-  const minuteText = exactMinute.format(minute)
+  const minuteText = exactMinute.format(timeline.minute)
   const horizonText = exactMinute.format(horizon)
-
-  useEffect(() => {
-    if (!playing) return
-    const timer = window.setInterval(() => {
-      setCursor((previous) => {
-        if (!previous.playing) return previous
-        const nextTick = Math.min(timelineMax, previous.tick + 1)
-        return { tick: nextTick, playing: nextTick < timelineMax }
-      })
-    }, playbackTickMs)
-    return () => window.clearInterval(timer)
-  }, [timelineMax, playing])
-
-  function togglePlayback() {
-    setCursor((previous) => ({
-      tick: !previous.playing && previous.tick >= timelineMax ? 0 : previous.tick,
-      playing: !previous.playing,
-    }))
-  }
 
   return (
     <section className="intervalo-replay" id={id} aria-labelledby={`${baseId}-heading`} tabIndex={-1}>
@@ -165,15 +141,15 @@ export function QueueReplay({
           <svg
             role="img"
             aria-labelledby={`${baseId}-chart-title ${baseId}-chart-description`}
-            viewBox={`0 0 ${width} ${height}`}
+            viewBox={`0 0 ${queuePlotWidth} ${queuePlotHeight}`}
             preserveAspectRatio="none"
           >
             <title id={`${baseId}-chart-title`}>{chartTitle}</title>
             <desc id={`${baseId}-chart-description`}>Gráfica escalonada de 0 a {horizonText} minutos. Máximo de {formatNumber(peak)} en cola. Debajo puedes recorrer la gráfica y consultar los datos registrados.</desc>
-            <path className="intervalo-replay__grid-lines" d={`M 0 2 H ${width} M 0 ${height / 2} H ${width} M 0 ${height - 2} H ${width} M ${width / 4} 0 V ${height} M ${width / 2} 0 V ${height} M ${width * 3 / 4} 0 V ${height}`} />
-            <path className="intervalo-replay__area" d={graph.fillPath} />
+            <path className="intervalo-replay__grid-lines" d={queueGridPath} />
+            <path className="intervalo-replay__area" d={`${graph.path} L ${queuePlotWidth} ${queuePlotHeight - 2} L 0 ${queuePlotHeight - 2} Z`} />
             <path className="intervalo-replay__step" d={graph.path} />
-            <line className="intervalo-replay__cursor" x1={cursorX} x2={cursorX} y1="1" y2={height} />
+            <line className="intervalo-replay__cursor" x1={cursorX} x2={cursorX} y1="1" y2={queuePlotHeight} />
             <circle className="intervalo-replay__point" cx={cursorX} cy={graph.y(waiting)} r="3.5" />
           </svg>
           <div className="intervalo-replay__x-labels" aria-hidden="true">
@@ -183,37 +159,32 @@ export function QueueReplay({
         <figcaption>Los escalones marcan cambios en la cantidad de {entityLabel} en cola.</figcaption>
       </figure>
       <div className="intervalo-replay__controls">
-        <button className="intervalo-action intervalo-action--outline" type="button" onClick={togglePlayback}>
-          {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-          {playing ? 'Pausar recorrido' : 'Reproducir recorrido'}
-        </button>
-        <div className="intervalo-replay__slider">
-          <label htmlFor={`${baseId}-minute`}>Minuto simulado</label>
-          <input
-            id={`${baseId}-minute`}
-            type="range"
-            min={0}
-            max={timelineMax}
-            step={1}
-            value={tick}
-            aria-valuetext={`Minuto ${minuteText} de ${horizonText}. ${waiting} en cola.`}
-            onChange={(event) => setCursor({ tick: event.currentTarget.valueAsNumber, playing: false })}
-          />
-        </div>
+        <QueueCursorControls inputId={`${baseId}-minute`} label="Minuto simulado"
+          valueText={`Minuto ${minuteText} de ${horizonText}. ${waiting} en cola.`} timeline={timeline}
+        />
         <dl className="intervalo-replay__reading">
           <div><dt>Minuto</dt><dd>{minuteText} <span>de {horizonText}</span></dd></div>
           <div><dt>{queueLabel}</dt><dd>{formatNumber(waiting)}</dd></div>
         </dl>
+      </div>
+      <div className="queue-first-wait">
+        {firstWaiting === null ? (
+          <p>No hubo espera en esta cola durante el horizonte observado.</p>
+        ) : (
+          <button type="button" className="button button--secondary" onClick={() => timeline.seekMinute(firstWaiting)}>
+            Ir al inicio de la espera
+          </button>
+        )}
       </div>
       <QueueData points={points} label={label} queueLabel={queueLabel} />
     </section>
   )
 }
 
-export function ClinicReplay({ capacity, points, horizon, scaleMaximum }: ClinicReplayProps) {
+export function ClinicReplay({ capacity, points, horizon, scaleMaximum, onMinuteChange }: ClinicReplayProps) {
   const label = capacityLabel(capacity)
   return (
-    <QueueReplay points={points} horizon={horizon} scaleMaximum={scaleMaximum}
+    <QueueReplay points={points} horizon={horizon} scaleMaximum={scaleMaximum} onMinuteChange={onMinuteChange}
       id="cola-consulta" heading="La cola de Consulta, minuto a minuto"
       subtitle="Personas esperando para entrar a Consulta durante esta ejecución."
       label={label} entityLabel="personas" chartTitle={`Cola de Consulta con ${label}`}

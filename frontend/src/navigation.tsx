@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import type { AnchorHTMLAttributes } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { ComponentPropsWithRef } from 'react'
 import { flushSync } from 'react-dom'
 
 export type ProjectView = 'model' | 'history' | 'compare'
@@ -42,42 +42,82 @@ export function runPath(projectId: string, scenarioId: string, runId: string) {
   return `/proyectos/${projectId}/escenarios/${scenarioId}/ejecuciones/${runId}`
 }
 
+type LocationParts = Pick<URL, 'pathname' | 'search' | 'hash'>
+
+function routeAddress({ pathname, search, hash }: LocationParts) {
+  return pathname + search + hash
+}
+
+function focusLocation(hash: string, resetScroll: boolean) {
+  const main = document.getElementById('contenido')
+  const target = hash && document.getElementById(hash.slice(1))
+  if (main && target && (target === main || main.contains(target))) {
+    target.scrollIntoView({ block: 'start' })
+    target.focus({ preventScroll: true })
+  } else {
+    if (resetScroll) window.scrollTo(0, 0)
+    main?.focus({ preventScroll: true })
+  }
+}
+
 export function useNavigation() {
-  const [path, setPath] = useState(() => window.location.pathname)
+  const [address, setAddress] = useState(() => routeAddress(window.location))
+  const location = new URL(address, window.location.origin)
+  const lastAddress = useRef(address)
 
   useEffect(() => {
-    const onHistory = () => setPath(window.location.pathname)
+    let focusFrame = 0
+    const onHistory = () => {
+      const nextAddress = routeAddress(window.location)
+      if (nextAddress === lastAddress.current) return
+      const previous = new URL(lastAddress.current, window.location.origin)
+      const { pathname, hash } = window.location
+      lastAddress.current = nextAddress
+      setAddress(nextAddress)
+      window.cancelAnimationFrame(focusFrame)
+      if (pathname !== previous.pathname || hash !== previous.hash) {
+        focusFrame = window.requestAnimationFrame(() => {
+          if (routeAddress(window.location) === nextAddress) focusLocation(hash, false)
+        })
+      }
+    }
     window.addEventListener('popstate', onHistory)
-    return () => window.removeEventListener('popstate', onHistory)
+    window.addEventListener('hashchange', onHistory)
+    return () => {
+      window.removeEventListener('popstate', onHistory)
+      window.removeEventListener('hashchange', onHistory)
+      window.cancelAnimationFrame(focusFrame)
+    }
   }, [])
 
   function navigate(destination: string, options: { replace?: boolean; preserveFocus?: boolean } = {}) {
-    if (destination === window.location.pathname) return
-    if (options.replace) window.history.replaceState(null, '', destination)
-    else window.history.pushState(null, '', destination)
+    const next = new URL(destination, window.location.href)
+    const nextAddress = routeAddress(next)
+    if (nextAddress === routeAddress(window.location)) return
+    const samePage = next.pathname === window.location.pathname
+    if (options.replace) window.history.replaceState(null, '', nextAddress)
+    else window.history.pushState(null, '', nextAddress)
+    lastAddress.current = nextAddress
     const update = () => {
-      flushSync(() => setPath(destination))
-      if (!options.preserveFocus) {
-        window.scrollTo(0, 0)
-        document.getElementById('contenido')?.focus({ preventScroll: true })
-      }
+      flushSync(() => setAddress(nextAddress))
+      focusLocation(next.hash, !samePage)
     }
-    if (options.preserveFocus || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    if (options.preserveFocus || samePage || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches ||
         document.querySelector('dialog[open]')) {
       // Scheduling also keeps route repairs made from an effect outside the React render cycle.
-      if (options.preserveFocus) setPath(destination)
+      if (options.preserveFocus) setAddress(nextAddress)
       else update()
       return
     }
     document.startViewTransition(() => {
-      if (window.location.pathname === destination) update()
+      if (routeAddress(window.location) === nextAddress) update()
     }).ready.catch(() => {})
   }
 
-  return { path, route: readRoute(path), navigate }
+  return { path: location.pathname, search: location.search, hash: location.hash, route: readRoute(location.pathname), navigate }
 }
 
-type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'onClick' | 'href'> & {
+type LinkProps = Omit<ComponentPropsWithRef<'a'>, 'onClick' | 'href'> & {
   href: string
   navigate: (path: string) => void
 }

@@ -16,6 +16,15 @@ export type ClinicDemo = {
 export const clinicCapacities = [1, 2] as const
 export const clinicStation = 'consulta'
 
+export function clinicCapacityAt(search: string): ClinicCapacity {
+  const values = new URLSearchParams(search).getAll('capacidad')
+  return values.length === 1 && values[0] === '2' ? 2 : 1
+}
+
+export function clinicPath(path: '/' | '/demo', capacity: ClinicCapacity, hash = '') {
+  return `${path}${capacity === 2 ? '?capacidad=2' : ''}${hash}`
+}
+
 export function capacityLabel(capacity: ClinicCapacity) {
   return capacity === 1 ? '1 recurso' : '2 recursos'
 }

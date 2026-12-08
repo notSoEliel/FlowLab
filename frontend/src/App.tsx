@@ -20,7 +20,9 @@ import type { RecentProjects } from './workspaceMemory'
 import { workspaceApi } from './workspaceApi'
 import type { Account, RunDetail, RunLocation, Scenario } from './workspaceApi'
 import { IntervaloPublic } from './IntervaloPublic'
+import { clinicCapacityAt, clinicPath } from './clinicDemo'
 import { projectPath, RouteLink, runPath, useNavigation } from './navigation'
+import { useClinicSession } from './useClinicSession'
 import './intervalo-workspace.css'
 import './editor-workshop.css'
 
@@ -130,7 +132,8 @@ function SimulationParameters({ draft, update }: { draft: ModelDraft; update: (v
 }
 
 export function App() {
-  const { path, route, navigate } = useNavigation()
+  const { path, search, hash, route, navigate } = useNavigation()
+  const clinic = useClinicSession()
   const [draft, setDraft] = useState(exampleModel)
   const [localEdits, setLocalEdits] = useState(false)
   const [demoCopy, setDemoCopy] = useState<SimulationRequest | null>(null)
@@ -291,16 +294,6 @@ export function App() {
     return () => window.clearTimeout(pendingRoute)
   }, [path, user, library.projects, currentProjectId, library.scenario?.id, savedResult?.runId, busy])
 
-  const focusAfterHistory = useEffectEvent(() => {
-    requestAnimationFrame(() => document.getElementById('contenido')?.focus({ preventScroll: true }))
-  })
-  useEffect(() => {
-    function restoreFocus() {
-      if (window.location.pathname !== path) focusAfterHistory()
-    }
-    window.addEventListener('popstate', restoreFocus)
-    return () => window.removeEventListener('popstate', restoreFocus)
-  }, [path])
   const assistantEditorCurrent = assistantEditor &&
     assistantEditor.draft === draft &&
     assistantEditor.userId === user?.id &&
@@ -530,8 +523,9 @@ export function App() {
   useEffect(() => { document.title = `FlowLab · ${browserTitle}` }, [browserTitle])
   const contextProject = route.projectId || currentProjectId
   const contextScenario = library.project?.id === contextProject ? library.scenario?.id : route.scenarioId
+  const clinicCapacity = clinicCapacityAt(search)
   const navigation = publicPage
-    ? [['Inicio', '/', page === 'home'], ['Cómo funciona', '/como-funciona', page === 'about'], ['Demo', '/demo', page === 'demo'], ['Proyectos', '/proyectos', false]] as const
+    ? [['Inicio', clinicPath('/', clinicCapacity), page === 'home'], ['Cómo funciona', '/como-funciona', page === 'about'], ['Demo', clinicPath('/demo', clinicCapacity), page === 'demo'], ['Proyectos', '/proyectos', false]] as const
     : [['Proyectos', '/proyectos', page === 'projects'], ['Modelo', projectPath('model', contextProject, contextScenario), page === 'model'],
         ['Ejecuciones', projectPath('history', contextProject), page === 'history' || page === 'run'],
         ['Comparar', projectPath('compare', contextProject), page === 'compare'], ['Resultados', '/resultados', page === 'results']] as const
@@ -561,7 +555,7 @@ export function App() {
           )}
         </div>
       </header>
-      {publicPage ? <IntervaloPublic page={page} navigate={navigate} onOpenDemoModel={openDemoModel} /> : (
+      {publicPage ? <IntervaloPublic page={page} navigate={navigate} search={search} hash={hash} clinic={clinic} onOpenDemoModel={openDemoModel} /> : (
       <main className={`workspace workspace--${page}`} id="contenido" tabIndex={-1}>
         <header className="workspace-page-heading">
           {library.project && page !== 'projects' && !wrongProject && (

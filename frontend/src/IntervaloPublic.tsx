@@ -2,36 +2,93 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowDownRight, ArrowUpRight, Check, Play } from 'lucide-react'
 import { ClinicReplay } from './ClinicReplay'
-import { capacityLabel, clinicCapacities, clinicStation, runClinicDemo } from './clinicDemo'
-import type { ClinicCapacity, ClinicDemo } from './clinicDemo'
+import { QueueComparison } from './QueueComparison'
+import { capacityLabel, clinicCapacities, clinicCapacityAt, clinicPath, clinicStation } from './clinicDemo'
+import type { ClinicCapacity } from './clinicDemo'
 import { RouteLink } from './navigation'
+import { exactMinute, waitingAtMinute } from './queueTimeline'
 import { exampleModel, formatNumber } from './simulation'
 import type { SimulationRequest } from './simulation'
+import type { ClinicRecords, ClinicSession } from './useClinicSession'
 import './intervalo-public.css'
 
 type PublicPage = 'home' | 'demo' | 'about'
-type Navigate = (path: string) => void
-type DemoResults = Partial<Record<ClinicCapacity, ClinicDemo>>
+type Navigate = (path: string, options?: { replace?: boolean; preserveFocus?: boolean }) => void
 type OpenDemoModel = (config: SimulationRequest) => void
-type DemoPhase = 'ready' | 'running' | 'complete' | 'error'
+type ClinicControls = {
+  capacity: ClinicCapacity
+  selectCapacity: (capacity: ClinicCapacity) => void
+  clinic: ClinicSession
+}
 
 const example = exampleModel()
-const verifiedWaitingMinutes: Record<ClinicCapacity, number> = { 1: 13, 2: 0 }
 
-function Home({ navigate }: { navigate: Navigate }) {
+function CapacityOptions({ capacity, onSelect }: {
+  capacity: ClinicCapacity
+  onSelect: (capacity: ClinicCapacity) => void
+}) {
   return (
-    <>
+    <fieldset className="intervalo-capacity">
+      <legend>Recursos en Consulta</legend>
+      <div className="intervalo-demo-controls__options">
+        {clinicCapacities.map((value) => (
+          <label data-selected={value === capacity} key={value}>
+            <input type="radio" name="intervalo-capacity" value={value} checked={value === capacity}
+              onChange={() => onSelect(value)} />
+            {capacityLabel(value)}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+function Home({ navigate, capacity, selectCapacity, clinic }: ClinicControls & { navigate: Navigate }) {
+  const running = clinic.pending === capacity
+  const failed = clinic.failed === capacity
+  const measurement = clinic.records[capacity]?.result.summary
+  return (
       <section className="intervalo-hero" aria-labelledby="intervalo-title">
-        <div>
+        <div className="intervalo-hero__copy">
           <h1 id="intervalo-title">Una ventanilla puede cambiar toda la espera.</h1>
           <p className="intervalo-hero__intro">Prueba dos capacidades en una clínica ficticia. Sigue la cola minuto a minuto y compara lo que cambia.</p>
           <div className="intervalo-actions">
-            <RouteLink href="/demo" navigate={navigate} className="intervalo-action">
+            <RouteLink href={clinicPath('/demo', capacity)} navigate={navigate} className="intervalo-action">
               Probar el simulador <ArrowUpRight size={17} aria-hidden="true" />
             </RouteLink>
             <RouteLink href="/modelo" navigate={navigate} className="intervalo-link">Abrir el editor</RouteLink>
           </div>
         </div>
+        <section className="intervalo-preview" aria-labelledby="intervalo-preview-title">
+          <div className="intervalo-preview__heading">
+            <h2 id="intervalo-preview-title">Prueba otra capacidad</h2>
+            <p>Clínica ficticia · 120 min</p>
+          </div>
+          <div className="intervalo-preview__body">
+            <form onSubmit={(event) => {
+              event.preventDefault()
+              if (!running) void clinic.simulate(capacity)
+            }}>
+              <CapacityOptions capacity={capacity} onSelect={(next) => {
+                selectCapacity(next)
+                if (!clinic.records[next]) void clinic.simulate(next)
+              }} />
+              <button type="submit" className="intervalo-link intervalo-preview__run" aria-disabled={running || undefined}>
+                <Play size={14} aria-hidden="true" />
+                {running ? 'Ejecutando simulación…' : failed ? 'Reintentar simulación' : 'Ejecutar simulación'}
+              </button>
+            </form>
+            <div className="intervalo-preview__result">
+              <dl aria-busy={running || undefined}>
+                <div><dt>Espera promedio</dt><dd>{measurement?.mean_wait_minutes == null ? '—' : <>{formatNumber(measurement.mean_wait_minutes)} <span>min</span></>}</dd></div>
+                <div><dt>Atenciones completadas</dt><dd>{measurement ? formatNumber(measurement.completed_mean) : '—'}</dd></div>
+              </dl>
+              <p role="status">{running ? `Simulando con ${capacityLabel(capacity)}…`
+                : measurement ? (failed ? 'Resultado anterior de esta capacidad' : 'Calculado por SimPy') : 'Ejecuta el caso para ver sus resultados.'}</p>
+            </div>
+          </div>
+          {failed && <p role="alert" className="intervalo-demo-controls__error">No se pudo ejecutar el caso. Vuelve a intentarlo con la misma capacidad.</p>}
+        </section>
         <figure className="intervalo-hero__art">
           <img
             src="/images/intervalo-1280.jpg"
@@ -45,25 +102,6 @@ function Home({ navigate }: { navigate: Navigate }) {
           <figcaption>Ilustración del flujo de atención</figcaption>
         </figure>
       </section>
-      <section className="intervalo-case" aria-labelledby="intervalo-case-title">
-        <div className="intervalo-case__heading">
-          <h2 id="intervalo-case-title">Una consulta, dos capacidades.</h2>
-          <p>Clínica ficticia. Horizonte de 120 min, con llegadas cada 6 min.</p>
-        </div>
-        <dl className="intervalo-case__readings">
-          {clinicCapacities.map((capacity) => (
-            <div className="intervalo-case__reading" key={capacity}>
-              <dt>Espera con {capacityLabel(capacity)}</dt>
-              <dd>{verifiedWaitingMinutes[capacity]} <span>min</span></dd>
-            </div>
-          ))}
-        </dl>
-        <RouteLink href="/demo" navigate={navigate} className="intervalo-link">
-          Recorrer el caso <ArrowUpRight size={15} aria-hidden="true" />
-        </RouteLink>
-        <p className="intervalo-case__note">Valores de referencia verificados con SimPy para este caso.</p>
-      </section>
-    </>
   )
 }
 
@@ -100,17 +138,15 @@ function About({ navigate }: { navigate: Navigate }) {
   )
 }
 
-function DemoRail({ capacity, running }: { capacity: ClinicCapacity; running: boolean }) {
+function DemoRail({ capacity, minute, waiting }: { capacity: ClinicCapacity; minute: number; waiting: number | null }) {
   return (
     <section className="intervalo-rail" aria-labelledby="intervalo-rail-title">
       <header>
         <h2 id="intervalo-rail-title">Atención ambulatoria</h2>
-        <span>{example.horizon} min</span>
+        <span>{waiting === null ? `${example.horizon} min` : `Minuto ${exactMinute.format(minute)} de ${example.horizon}`}</span>
       </header>
       <div className="intervalo-rail__route">
-        <div className="intervalo-rail__track" aria-hidden="true">
-          {running ? <span className="intervalo-rail__pulse" /> : null}
-        </div>
+        <div className="intervalo-rail__track" aria-hidden="true" />
         <span className="intervalo-rail__end">Entrada</span>
         <ol aria-label="Estaciones en orden">
           {example.stations.map((station) => (
@@ -118,13 +154,26 @@ function DemoRail({ capacity, running }: { capacity: ClinicCapacity; running: bo
               <span className="intervalo-rail__station" aria-hidden="true" />
               <strong>{station.name}</strong>
               <span>{station.service.time} min</span>
-              {station.id === clinicStation ? <small>{capacityLabel(capacity)}</small> : null}
+              {station.id === clinicStation && (
+                <>
+                  <small className="intervalo-rail__capacity" key={capacity}>{capacityLabel(capacity)}</small>
+                  {waiting !== null && (
+                    <>
+                      <span className="intervalo-rail__queue" aria-hidden="true">
+                        {Array.from({ length: Math.min(waiting, 5) }, (_, index) => <i key={index} />)}
+                        {waiting > 5 && <b>+{waiting - 5}</b>}
+                      </span>
+                      <span className="intervalo-rail__count">{waiting} en espera</span>
+                    </>
+                  )}
+                </>
+              )}
             </li>
           ))}
         </ol>
         <span className="intervalo-rail__end">Salida</span>
       </div>
-      <p>Recorrido ilustrativo de las estaciones.</p>
+      <p>{waiting === null ? 'Recorrido de las estaciones.' : 'La cola de Consulta sigue el cursor de la simulación.'}</p>
     </section>
   )
 }
@@ -137,10 +186,12 @@ function Difference({ value, unit }: { value: number | null; unit: string }) {
   return <>{formatNumber(Math.abs(value))} {unit}{unit ? ' ' : ''}{value < 0 ? 'menos' : 'más'}</>
 }
 
-function DemoComparison({ records }: { records: DemoResults }) {
-  const base = records[1]?.result.summary
-  const alternative = records[2]?.result.summary
-  if (!base || !alternative) return null
+function DemoComparison({ records, capacity, onCopy }: { records: ClinicRecords; capacity: ClinicCapacity; onCopy: () => void }) {
+  const baselineRun = records[1]
+  const alternativeRun = records[2]
+  if (!baselineRun || !alternativeRun) return null
+  const base = baselineRun.result.summary
+  const alternative = alternativeRun.result.summary
   const waitDelta = base.mean_wait_minutes === null || alternative.mean_wait_minutes === null
     ? null : alternative.mean_wait_minutes - base.mean_wait_minutes
 
@@ -173,11 +224,21 @@ function DemoComparison({ records }: { records: DemoResults }) {
         </table>
         <p>{waitingDefinition} Son resultados descriptivos del caso de la clínica.</p>
       </div>
+      <QueueComparison
+        baseline={{ label: '1 recurso', points: baselineRun.queue.points, horizon: baselineRun.config.horizon_minutes }}
+        alternative={{ label: '2 recursos', points: alternativeRun.queue.points, horizon: alternativeRun.config.horizon_minutes }}
+      />
+      <div className="intervalo-demo-comparison__copy">
+        <button className="intervalo-action intervalo-action--outline" type="button" onClick={onCopy} aria-describedby="intervalo-copy-capacity">
+          Abrir esta configuración en el editor <ArrowUpRight size={16} aria-hidden="true" />
+        </button>
+        <p id="intervalo-copy-capacity">Copia con {capacityLabel(capacity)} en Consulta.</p>
+      </div>
     </section>
   )
 }
 
-function DemoProgress({ records }: { records: DemoResults }) {
+function DemoProgress({ records }: { records: ClinicRecords }) {
   const both = Boolean(records[1] && records[2])
   const first = Boolean(records[1] || records[2])
   const steps = [
@@ -197,15 +258,19 @@ function DemoProgress({ records }: { records: DemoResults }) {
   )
 }
 
-function Demo({ navigate, onOpenDemoModel }: { navigate: Navigate; onOpenDemoModel: OpenDemoModel }) {
-  const [capacity, setCapacity] = useState<ClinicCapacity>(1)
-  const [records, setRecords] = useState<DemoResults>({})
-  const [phase, setPhase] = useState<DemoPhase>('ready')
-  const activeRequest = useRef<AbortController | null>(null)
+function Demo({ navigate, onOpenDemoModel, capacity, selectCapacity, clinic }: ClinicControls & {
+  navigate: Navigate
+  onOpenDemoModel: OpenDemoModel
+}) {
+  const { records, pending, failed } = clinic
   const focusComparison = useRef(false)
   const comparisonLink = useRef<HTMLAnchorElement>(null)
-  const running = phase === 'running'
+  const [queueCursor, setQueueCursor] = useState({ capacity, minute: 0 })
+  const running = pending === capacity
+  const error = failed === capacity
   const result = records[capacity]
+  const queueMinute = queueCursor.capacity === capacity ? queueCursor.minute : 0
+  const waiting = result && !running ? waitingAtMinute(result.queue.points, queueMinute) : null
   const measurement = running ? undefined : result?.result.summary
   const missingCapacity = records[1] ? 2 : 1
   const hasRun = Boolean(records[1] || records[2])
@@ -215,56 +280,28 @@ function Demo({ navigate, onOpenDemoModel }: { navigate: Navigate; onOpenDemoMod
     records[value]?.result.replications[0]?.stations.find(({ id }) => id === clinicStation)?.max_queue_length ?? 0))
   const scaleMaximum = Math.max(2, Math.ceil(observedMaximum / 2) * 2)
 
-  useEffect(() => () => {
-    activeRequest.current?.abort()
-    activeRequest.current = null
-  }, [])
-
   useEffect(() => {
     if (!hasComparison || !focusComparison.current) return
     focusComparison.current = false
     comparisonLink.current?.focus({ preventScroll: true })
   }, [hasComparison])
 
-  function selectCapacity(next: ClinicCapacity) {
-    if (next === capacity) return
-    activeRequest.current?.abort()
-    activeRequest.current = null
-    focusComparison.current = false
-    setCapacity(next)
-    setPhase(records[next] ? 'complete' : 'ready')
-  }
-
-  async function simulate(next: ClinicCapacity, guided = false) {
-    if (activeRequest.current) return
-    const controller = new AbortController()
-    activeRequest.current = controller
+  function simulate(next: ClinicCapacity, guided = false) {
+    if (running) return
+    selectCapacity(next)
     focusComparison.current = guided
-    setCapacity(next)
-    setPhase('running')
-
-    try {
-      const outcome = await runClinicDemo(next, controller.signal)
-      if (activeRequest.current !== controller) return
-      setRecords((current) => ({ ...current, [next]: outcome }))
-      setPhase('complete')
-    } catch {
-      if (activeRequest.current === controller) setPhase('error')
-    } finally {
-      if (activeRequest.current === controller) activeRequest.current = null
-    }
+    void clinic.simulate(next)
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    void simulate(capacity)
+    simulate(capacity)
   }
 
-  const feedback = {
-    ready: '',
-    running: `Simulando con ${capacityLabel(capacity)}…`,
-    complete: `Simulación completada con ${capacityLabel(capacity)}.`,
-    error: '',
+  const feedback = running ? `Simulando con ${capacityLabel(capacity)}…`
+    : result && !error ? `Simulación completada con ${capacityLabel(capacity)}.` : ''
+  function copySelected() {
+    if (result) onOpenDemoModel(result.config)
   }
 
   return (
@@ -274,43 +311,30 @@ function Demo({ navigate, onOpenDemoModel }: { navigate: Navigate; onOpenDemoMod
           <h1 id="intervalo-demo-title">Prueba otra capacidad.</h1>
           <p>¿Cuánta espera puede evitar un recurso adicional? Simula el mismo recorrido con dos capacidades en Consulta.</p>
         </div>
-        <RouteLink href="/" navigate={navigate} className="intervalo-link">Volver a la portada</RouteLink>
+        <RouteLink href={clinicPath('/', capacity)} navigate={navigate} className="intervalo-link">Volver a la portada</RouteLink>
       </header>
       <DemoProgress records={records} />
       <div className="intervalo-demo-grid">
-        <DemoRail capacity={capacity} running={running} />
+        <DemoRail capacity={capacity} minute={queueMinute} waiting={waiting} />
         <div className="intervalo-demo-controls">
           <form onSubmit={submit}>
-            <fieldset>
-              <legend>Recursos en Consulta</legend>
-              <div className="intervalo-demo-controls__options">
-                {clinicCapacities.map((value) => (
-                  <label data-selected={value === capacity} key={value}>
-                    <input
-                      type="radio"
-                      name="intervalo-capacity"
-                      value={value}
-                      checked={value === capacity}
-                      onChange={() => selectCapacity(value)}
-                    />
-                    {capacityLabel(value)}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            <CapacityOptions capacity={capacity} onSelect={(next) => {
+              focusComparison.current = false
+              selectCapacity(next)
+            }} />
             <button type="submit" className="intervalo-action intervalo-run" aria-disabled={running || undefined}>
-              {running ? 'Ejecutando simulación…' : phase === 'error' ? 'Reintentar simulación' : 'Ejecutar simulación'}
+              {running ? 'Ejecutando simulación…' : error ? 'Reintentar simulación' : 'Ejecutar simulación'}
               <Play aria-hidden="true" size={15} fill="currentColor" />
             </button>
           </form>
-          <p className="intervalo-demo-controls__feedback" role="status">{feedback[phase]}</p>
-          {phase === 'error' && (
+          <p className="intervalo-demo-controls__feedback" role="status">{feedback}</p>
+          {error && (
             <p className="intervalo-demo-controls__error" role="alert">El motor no pudo completar la simulación. Vuelve a intentarlo con la misma capacidad.</p>
           )}
           <div className="intervalo-demo-controls__result" aria-busy={running || undefined}>
             {measurement ? (
               <>
-                <p>{phase === 'error' ? 'Resultado anterior de esta capacidad' : 'Calculado por SimPy'}</p>
+                <p>{error ? 'Resultado anterior de esta capacidad' : 'Calculado por SimPy'}</p>
                 <dl>
                   <div>
                     <dt>Espera promedio</dt>
@@ -321,7 +345,7 @@ function Demo({ navigate, onOpenDemoModel }: { navigate: Navigate; onOpenDemoMod
                     <dd>{formatNumber(measurement.completed_mean)}</dd>
                   </div>
                 </dl>
-                <a href="#cola-consulta" className="intervalo-link">Ver la cola <ArrowDownRight size={15} aria-hidden="true" /></a>
+                <RouteLink href={clinicPath('/demo', capacity, '#cola-consulta')} navigate={navigate} className="intervalo-link">Ver la cola <ArrowDownRight size={15} aria-hidden="true" /></RouteLink>
               </>
             ) : (
               <p>{running ? 'Calculando la espera y las atenciones completadas.' : 'Ejecuta el modelo para ver sus indicadores.'}</p>
@@ -330,8 +354,8 @@ function Demo({ navigate, onOpenDemoModel }: { navigate: Navigate; onOpenDemoMod
           {hasRun && (
             <div className="intervalo-guidance">
               {hasComparison
-                ? <a ref={comparisonLink} href="#comparacion" className="intervalo-action intervalo-action--outline">Ver comparación <ArrowDownRight size={16} aria-hidden="true" /></a>
-                : <button className="intervalo-action intervalo-action--outline" type="button" aria-disabled={running || undefined} onClick={() => void simulate(missingCapacity, true)}>
+                ? <RouteLink ref={comparisonLink} href={clinicPath('/demo', capacity, '#comparacion')} navigate={navigate} className="intervalo-action intervalo-action--outline">Ver comparación <ArrowDownRight size={16} aria-hidden="true" /></RouteLink>
+                : <button className="intervalo-action intervalo-action--outline" type="button" aria-disabled={running || undefined} onClick={() => simulate(missingCapacity, true)}>
                   {running ? 'Simulando la otra capacidad…' : `Simular con ${capacityLabel(missingCapacity)}`} <ArrowUpRight size={16} aria-hidden="true" />
                 </button>}
             </div>
@@ -344,29 +368,41 @@ function Demo({ navigate, onOpenDemoModel }: { navigate: Navigate; onOpenDemoMod
         points={result.queue.points}
         horizon={result.config.horizon_minutes}
         scaleMaximum={scaleMaximum}
+        onMinuteChange={(minute) => setQueueCursor((previous) => previous.capacity === capacity && previous.minute === minute
+          ? previous : { capacity, minute })}
       />}
-      <DemoComparison records={records} />
-      <div className="intervalo-demo-next">
+      <DemoComparison records={records} capacity={capacity} onCopy={copySelected} />
+      {!hasComparison && <div className="intervalo-demo-next">
         {result && !running
           ? <button className="intervalo-action intervalo-action--outline" type="button" onClick={() => onOpenDemoModel(result.config)}>
             Abrir esta configuración en el editor <ArrowUpRight size={16} aria-hidden="true" />
           </button>
           : <RouteLink href="/modelo" navigate={navigate} className="intervalo-link">Abrir el editor <ArrowUpRight size={16} aria-hidden="true" /></RouteLink>}
         <p>En el editor puedes cambiar el proceso y probar otros escenarios.</p>
-      </div>
+      </div>}
     </section>
   )
 }
 
-export function IntervaloPublic({ page, navigate, onOpenDemoModel }: {
+export function IntervaloPublic({ page, navigate, search, hash, clinic, onOpenDemoModel }: {
   page: PublicPage
   navigate: Navigate
+  search: string
+  hash: string
+  clinic: ClinicSession
   onOpenDemoModel: OpenDemoModel
 }) {
+  const capacity = clinicCapacityAt(search)
+  function selectCapacity(next: ClinicCapacity) {
+    if (next === capacity) return
+    clinic.cancel()
+    navigate(clinicPath(page === 'demo' ? '/demo' : '/', next, hash), { replace: true, preserveFocus: true })
+  }
+
   return (
     <main id="contenido" className="intervalo-public" tabIndex={-1}>
-      {page === 'home' && <Home navigate={navigate} />}
-      {page === 'demo' && <Demo navigate={navigate} onOpenDemoModel={onOpenDemoModel} />}
+      {page === 'home' && <Home navigate={navigate} capacity={capacity} selectCapacity={selectCapacity} clinic={clinic} />}
+      {page === 'demo' && <Demo navigate={navigate} capacity={capacity} selectCapacity={selectCapacity} clinic={clinic} onOpenDemoModel={onOpenDemoModel} />}
       {page === 'about' && <About navigate={navigate} />}
     </main>
   )

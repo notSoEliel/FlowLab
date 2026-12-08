@@ -105,3 +105,21 @@ Se aplicaron Anthropic frontend-design y Modern Web Guidance de Google para las 
 Se consideraron filas expandibles dentro de la tabla y un panel propio después del diagnóstico. El panel se eligió para que la gráfica tenga todo el ancho disponible y los selectores mantengan su lectura en móvil. La jerarquía pasa de los indicadores generales a una estación y una réplica. Las tres mediciones destacan sobre un fondo lila, con los controles y encabezados de la variante Intervalo.
 
 La reproducción reutiliza el gráfico escalonado y el control nativo de la clínica. Empieza al pulsar Reproducir. El cursor funciona con teclado y la tabla permite consultar los instantes exactos. En pantallas estrechas los controles se apilan y el panel conserva las unidades junto a las cifras.
+
+### Portada interactiva y navegación de la clínica
+
+Se exploraron dos composiciones para hacer el caso accesible desde la portada.
+
+```text
+Selección sobre la imagen              Lecturas junto a la introducción
+[Pregunta + acciones] [Imagen          [Pregunta + acciones] [Imagen]
+                       Controles]      [Selector + medición]  [Imagen]
+```
+
+La segunda deja intacta la escala de la ilustración, separa los controles del área de contraste variable de la imagen y permite ubicar el selector por encima de la ilustración en móvil. Se conserva el encabezado editorial y se usan dos lecturas con cifras tabulares sobre `#eee9f6`. Los radios nativos, el anuncio de estado y la altura reservada para los datos se ajustaron con frontend-design y Modern Web Guidance. La URL lleva la selección pública y el ancla. La sesión en memoria conserva los resultados validados al pasar por portada, demo y editor.
+
+### Colas de la clínica en comparación
+
+Se probaron dos pistas alineadas y una gráfica superpuesta con respuestas reales de SimPy. Se eligió la superposición porque conserva las dos curvas en el mismo campo de visión a 1280 y 390 px. La base usa azul con trazo continuo y la alternativa ciruela con trazo discontinuo. La tabla y las etiquetas acompañan a los colores. El cursor común permite contrastar ambos conteos y llegar al primer instante de espera sin reproducir todo el horizonte.
+
+El diagrama de la clínica coloca una marca por entidad en espera frente a Consulta y conserva la cantidad como texto. La reproducción comienza por acción del visitante. Las transiciones de radio, entrada de puntos y apertura de comparación respetan el movimiento reducido. El enlace a Comparar conserva su ancla, devuelve el foco al regresar y funciona con el fallback de navegación sin View Transitions.
