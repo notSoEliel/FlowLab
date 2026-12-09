@@ -59,3 +59,7 @@ Para repetir la comparación, apunta `FLOWLAB_E2E_BASE_URL` a la instancia de pr
 ## Plan 004 · Biblioteca e historial
 
 `capturas/planes/004/` conserva la búsqueda y vista previa de una biblioteca ficticia de 21 proyectos, el historial con ambos roles seleccionados y la comparación restaurada a 390 px. Para repetir con PostgreSQL desechable, define `FLOWLAB_PROJECT_SELECTION_EVIDENCE_DIR`, `FLOWLAB_REQUIRE_PERSISTENCE=1` y `FLOWLAB_E2E_BASE_URL` y ejecuta `npm run test:e2e -- tests/e2e/project-selection.spec.ts`.
+
+## Plan 005 · Colas privadas e impresión
+
+`capturas/planes/005/` guarda la comparación de las colas históricas en escritorio y móvil y un informe de prueba A4, con datos ficticios. El informe incluye una diferencia de horizonte probada contra SimPy y una curva que termina en el minuto 60. Para repetirlo define `FLOWLAB_PRIVATE_ANALYSIS_EVIDENCE_DIR`, activa PostgreSQL de prueba y ejecuta `npm run test:e2e -- tests/e2e/private-analysis.spec.ts tests/e2e/diagnostic.spec.ts` en Chromium.

@@ -517,6 +517,7 @@ export function ProjectLibraryPanel({
           <RunComparison
             key={`${user.id}:${project.id}`}
             projectId={project.id}
+            projectName={project.name}
             revision={library.runsRevision}
             disabled={disabled}
             onSessionExpired={library.sessionExpired}

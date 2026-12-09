@@ -1,10 +1,10 @@
-import { memo, useId, useMemo, useState } from 'react'
+import { memo, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { capacityLabel } from './clinicDemo'
 import type { ClinicCapacity, QueuePoint } from './clinicDemo'
 import { formatNumber } from './simulation'
 import {
-  buildQueueGraph, exactMinute, firstWaitingMinute, queueGridPath, queuePlotHeight,
+  buildQueueGraph, exactMinute, firstQueuePeak, firstWaitingMinute, queueGridPath, queuePlotHeight,
   queuePlotWidth, useQueueTimeline, waitingAtMinute,
 } from './queueTimeline'
 import './queue-comparison.css'
@@ -30,18 +30,36 @@ type QueueReplayProps = {
   entityLabel?: 'personas' | 'entidades'
   chartTitle?: string
   onMinuteChange?: (minute: number) => void
+  showPeakJump?: boolean
 }
 
-const QueueData = memo(function QueueData({ points, label, queueLabel }: {
+type QueueJump = { index: number }
+
+const QueueData = memo(function QueueData({ points, label, queueLabel, jump, activeJump, showClosingNote }: {
   points: readonly QueuePoint[]
   label: string
   queueLabel: string
+  jump: QueueJump | null
+  activeJump: boolean
+  showClosingNote: boolean
 }) {
   const [opened, setOpened] = useState(false)
-  const [page, setPage] = useState(0)
+  const [pagination, setPagination] = useState<{ page: number; jump: QueueJump | null } | null>(null)
+  const dataPage = useRef<HTMLDivElement>(null)
+  const jumpRow = useRef<HTMLTableRowElement>(null)
+  const page = pagination?.jump === jump ? pagination.page : Math.floor((jump?.index ?? 0) / rowsPerPage)
   const lastPage = Math.max(0, Math.ceil(points.length / rowsPerPage) - 1)
   const visiblePage = Math.min(page, lastPage)
   const start = visiblePage * rowsPerPage
+  const setPage = (page: number) => setPagination({ page, jump })
+
+  useEffect(() => {
+    const page = dataPage.current
+    const row = jumpRow.current
+    if (!opened || !jump || !page || !row) return
+    const rowOffset = row.getBoundingClientRect().top - page.getBoundingClientRect().top
+    page.scrollTop += rowOffset - (page.clientHeight - row.offsetHeight) / 2
+  }, [jump, opened, visiblePage])
 
   return (
     <details className="intervalo-replay__data" onToggle={(event) => setOpened(event.currentTarget.open)}>
@@ -60,6 +78,7 @@ const QueueData = memo(function QueueData({ points, label, queueLabel }: {
             </nav>
           )}
           <div className={lastPage > 0 ? 'intervalo-replay__data-page' : undefined}
+            ref={dataPage}
             role={lastPage > 0 ? 'region' : undefined}
             tabIndex={lastPage > 0 ? 0 : undefined}
             aria-label={lastPage > 0 ? 'Datos visibles de la cola' : undefined}
@@ -68,12 +87,17 @@ const QueueData = memo(function QueueData({ points, label, queueLabel }: {
             <table aria-label={`Cambios registrados con ${label}`}>
               <thead><tr><th scope="col">Minuto</th><th scope="col">{queueLabel}</th></tr></thead>
               <tbody>
-                {points.slice(start, start + rowsPerPage).map((point) => (
-                  <tr key={point.minute}><td>{exactMinute.format(point.minute)}</td><td>{formatNumber(point.waiting)}</td></tr>
+                {points.slice(start, start + rowsPerPage).map((point, index) => (
+                  <tr key={point.minute} ref={start + index === jump?.index ? jumpRow : undefined}
+                    aria-current={activeJump && start + index === jump?.index ? 'time' : undefined}
+                  >
+                    <td>{exactMinute.format(point.minute)}</td><td>{formatNumber(point.waiting)}</td>
+                  </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          {showClosingNote && <p className="results-inspector__closing-note">El minuto de cierre conserva el último estado observado antes del límite.</p>}
         </>
       )}
     </details>
@@ -107,20 +131,32 @@ export function QueueCursorControls({
 
 export function QueueReplay({
   points, horizon, heading, subtitle, label, id, scaleMaximum, entityLabel = 'entidades',
-  chartTitle = `${heading}, ${label}`, onMinuteChange,
+  chartTitle = `${heading}, ${label}`, onMinuteChange, showPeakJump = false,
 }: QueueReplayProps) {
   const baseId = useId()
-  const peak = useMemo(() => points.reduce((maximum, point) => Math.max(maximum, point.waiting), 0), [points])
+  const [jump, setJump] = useState<QueueJump | null>(null)
+  const peakPoint = useMemo(() => firstQueuePeak(points, horizon), [points, horizon])
+  const peak = peakPoint?.waiting ?? 0
   const maximum = Math.max(1, scaleMaximum ?? 0, peak)
   const graph = useMemo(() => buildQueueGraph(points, horizon, maximum), [points, horizon, maximum])
   const firstWaiting = useMemo(() => firstWaitingMinute(points, horizon), [points, horizon])
-  const landmarks = useMemo(() => [firstWaiting], [firstWaiting])
+  const peakMinute = showPeakJump ? peakPoint?.minute ?? null : null
+  const landmarks = useMemo(() => [firstWaiting, peakMinute], [firstWaiting, peakMinute])
   const timeline = useQueueTimeline(horizon, landmarks, onMinuteChange)
   const waiting = waitingAtMinute(points, timeline.minute)
   const cursorX = graph.x(timeline.minute)
   const queueLabel = entityLabel === 'personas' ? 'Personas en cola' : 'Entidades en cola'
   const minuteText = exactMinute.format(timeline.minute)
   const horizonText = exactMinute.format(horizon)
+  const activeJump = jump !== null && points[jump.index]?.minute === timeline.minute
+
+  function seekEvent(minute: number) {
+    timeline.seekMinute(minute)
+    if (showPeakJump) {
+      const index = points.findIndex((point) => point.minute === minute)
+      if (index >= 0) setJump({ index })
+    }
+  }
 
   return (
     <section className="intervalo-replay" id={id} aria-labelledby={`${baseId}-heading`} tabIndex={-1}>
@@ -171,12 +207,24 @@ export function QueueReplay({
         {firstWaiting === null ? (
           <p>No hubo espera en esta cola durante el horizonte observado.</p>
         ) : (
-          <button type="button" className="button button--secondary" onClick={() => timeline.seekMinute(firstWaiting)}>
+          <button type="button" className="button button--secondary" onClick={() => seekEvent(firstWaiting)}>
             Ir al inicio de la espera
           </button>
         )}
+        {peakMinute !== null && (
+          <button type="button" className="button button--secondary" onClick={() => seekEvent(peakMinute)}>
+            Ir al máximo de la cola
+          </button>
+        )}
       </div>
-      <QueueData points={points} label={label} queueLabel={queueLabel} />
+      {showPeakJump && (
+        <p className="sr-only" role="status">
+          {activeJump ? `Minuto ${minuteText}. ${waiting} en cola.` : ''}
+        </p>
+      )}
+      <QueueData points={points} label={label} queueLabel={queueLabel} jump={jump}
+        activeJump={activeJump} showClosingNote={showPeakJump}
+      />
     </section>
   )
 }

@@ -81,3 +81,7 @@ Un subagente implementó el arrastre, probó 1, 3 y 12 estaciones y ajustó el c
 ## Plan 004 · Biblioteca y selección de ejecuciones
 
 Tres subagentes trabajaron sobre biblioteca, recuperación de metadatos en el backend y restauración de selección en Comparar. El agente principal conectó historial, resultados, URL y pruebas de aceptación. Se probó el límite de la página ordinaria con más de cien ejecuciones en PostgreSQL. En navegador se verificó la consulta por ID cuando una ejecución queda fuera de las opciones inicialmente visibles. El ajuste al selector de prueba distingue «Abrir modelo» de «Continuar» después de previsualizar un proyecto. Las pruebas del entorno desechable mantuvieron activo el límite de registro y se repitieron en secuencia después de alcanzarlo al correr varios lotes concurrentes.
+
+## Plan 005 · Diagnóstico privado e impresión
+
+Dos subagentes implementaron los enlaces del inspector y la reconstrucción paralela del par de colas. El agente principal integró ambos flujos y verificó la impresión. El primer PDF tenía cuatro páginas y dejaba dos filas aisladas en la última. Se compactaron tablas y gráficos, y se repitió la impresión hasta verificar tres páginas legibles con Poppler y pypdf. Las verificaciones del motor, de selección histórica y de descarga están en las pruebas dirigidas.

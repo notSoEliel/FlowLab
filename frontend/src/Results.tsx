@@ -1,6 +1,8 @@
-import { BarChart3, ChartNoAxesCombined, Clock3, Download, Gauge, Hourglass } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { ArrowRight, BarChart3, ChartNoAxesCombined, Clock3, Download, Gauge, Hourglass } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { ResultInspector } from './ResultInspector'
+import { ResultInspector, resultInspectorHeadingId, resultInspectorId, stationLabel } from './ResultInspector'
+import type { ResultSelection } from './ResultInspector'
 import { downloadResultCsv } from './resultCsv'
 import type { SimulationResult } from './simulation'
 import { bottleneck, formatNumber, stationMetrics } from './simulation'
@@ -8,13 +10,15 @@ import type { RunLocation } from './workspaceApi'
 
 export type RunStatus = 'ready' | 'running' | 'complete' | 'stale' | 'failed'
 
+export type ResultDestinations = { openStation: (stationId: string) => boolean }
+
 type ResultsProps = {
   result: SimulationResult | null
   status: RunStatus
   context?: string
   savedRun?: RunLocation | null
   comparisonActions?: ReactNode
-  children?: ReactNode
+  children?: ReactNode | ((destinations: ResultDestinations) => ReactNode)
 }
 
 const placeholders = {
@@ -47,10 +51,34 @@ function Indicator({
 }
 
 export function Results({ result, status, context, savedRun, comparisonActions, children }: ResultsProps) {
-  const stations = result ? stationMetrics(result) : []
-  const priority = bottleneck(stations)
+  const [inspector, setInspector] = useState<{ result: SimulationResult; selection: ResultSelection } | null>(null)
+  const { stations, priority, defaults } = useMemo(() => {
+    const stations = result ? stationMetrics(result) : []
+    const priority = bottleneck(stations)
+    return {
+      stations,
+      priority,
+      defaults: { stationId: priority?.id ?? result?.replications[0]?.stations[0]?.id ?? '', replication: 1 },
+    }
+  }, [result])
   const replicas = result?.replications.length ?? 0
   const summary = result?.summary
+  const priorityLabel = priority ? stationLabel(priority, stations) : ''
+  const selection = inspector?.result === result ? inspector.selection : defaults
+
+  function selectInspector(next: ResultSelection) {
+    if (result && (next.stationId !== selection.stationId || next.replication !== selection.replication)) {
+      setInspector({ result, selection: next })
+    }
+  }
+
+  function openStation(stationId: string) {
+    if (!result?.replications[selection.replication - 1]?.stations.some(({ id }) => id === stationId)) return false
+    selectInspector({ ...selection, stationId })
+    document.getElementById(resultInspectorHeadingId)?.focus()
+    return true
+  }
+
   return (
     <section className="results frame" aria-labelledby="result-title" id="resultados" aria-busy={status === 'running'}>
       <header className="results__header">
@@ -94,34 +122,49 @@ export function Results({ result, status, context, savedRun, comparisonActions, 
                     </tr>
                   </thead>
                   <tbody>
-                    {stations.map((station) => (
-                      <tr key={station.id}>
-                        <th scope="row">{station.name}</th>
-                        <td>
-                          <div className="usage-cell">
-                            <meter
-                              min={0}
-                              max={1}
-                              value={station.utilization}
-                              className={station.id === priority?.id ? 'usage-meter usage-meter--priority' : 'usage-meter'}
-                              aria-label={`Utilización de ${station.name}`}
-                            />
-                            <span>{formatNumber(station.utilization * 100)} %</span>
-                          </div>
-                        </td>
-                        <td>{formatNumber(station.mean_queue_length)} ent.</td>
-                        <td>{formatNumber(station.max_queue_length)} ent.</td>
-                      </tr>
-                    ))}
+                    {stations.map((station) => {
+                      const label = stationLabel(station, stations)
+                      return (
+                        <tr key={station.id}>
+                          <th scope="row">
+                            <button type="button" className="results-table__inspect" aria-controls={resultInspectorId}
+                              aria-label={`Inspeccionar ${label}`} onClick={() => openStation(station.id)}
+                            >{label}</button>
+                          </th>
+                          <td>
+                            <div className="usage-cell">
+                              <meter
+                                min={0}
+                                max={1}
+                                value={station.utilization}
+                                className={station.id === priority?.id ? 'usage-meter usage-meter--priority' : 'usage-meter'}
+                                aria-label={`Utilización de ${label}`}
+                              />
+                              <span>{formatNumber(station.utilization * 100)} %</span>
+                            </div>
+                          </td>
+                          <td>{formatNumber(station.mean_queue_length)} ent.</td>
+                          <td>{formatNumber(station.max_queue_length)} ent.</td>
+                        </tr>
+                      )
+                    })}
                   </tbody>
                 </table>
               </div>
             </section>
             <section className="results__diagnostic" aria-labelledby="diagnostic-title">
               <h3 id="diagnostic-title">Diagnóstico de colas</h3>
-              <p className={priority ? 'diagnostic-signal diagnostic-signal--priority' : 'diagnostic-signal'}>
-                {priority ? `Posible cuello de botella: ${priority.name}` : 'Sin colas observadas'}
-              </p>
+              {priority ? (
+                <button type="button" className="diagnostic-signal diagnostic-signal--priority results-diagnostic__inspect"
+                  aria-controls={resultInspectorId} onClick={() => openStation(priority.id)}
+                >
+                  <span>{`Posible cuello de botella: ${priorityLabel}`}</span>
+                  <span className="sr-only">. Inspeccionar estación.</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </button>
+              ) : (
+                <p className="diagnostic-signal">Sin colas observadas</p>
+              )}
               <p className="diagnostic-explanation">
                 {priority ? 'La estación tiene la mayor cola media observada. En un empate se prioriza la mayor utilización.' : 'Ninguna estación registró una cola media positiva durante el horizonte.'}
               </p>
@@ -141,8 +184,13 @@ export function Results({ result, status, context, savedRun, comparisonActions, 
               </dl>
             </section>
           </div>
-          <p className="results__note">La espera y el tiempo en el sistema se calculan sobre salidas completadas. Con varias réplicas, la cola máxima muestra el pico más alto.</p>
-          <ResultInspector key={savedRun?.runId ?? 'manual'} result={result} initialStation={priority?.id} savedRun={savedRun} />
+          <p className="results__note">
+            La espera y el tiempo en el sistema se calculan sobre salidas completadas.
+            {replicas > 1 && ' La tabla resume las réplicas y muestra el pico de cola más alto.'}
+          </p>
+          <ResultInspector key={savedRun?.runId ?? 'manual'} result={result}
+            selection={selection} onSelect={selectInspector} savedRun={savedRun}
+          />
         </>
       ) : (
         <div className="results-placeholder">
@@ -150,7 +198,7 @@ export function Results({ result, status, context, savedRun, comparisonActions, 
           <p>{placeholders[status]}</p>
         </div>
       )}
-      {children}
+      {typeof children === 'function' ? children({ openStation }) : children}
     </section>
   )
 }

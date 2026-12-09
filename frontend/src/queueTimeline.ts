@@ -29,6 +29,25 @@ export function firstWaitingMinute(points: readonly QueuePoint[], horizon: numbe
   return points.find(({ minute, waiting }) => minute < horizon && waiting > 0)?.minute ?? null
 }
 
+export function firstQueuePeak(points: readonly QueuePoint[], horizon: number) {
+  let peak: QueuePoint | null = null
+  for (const point of points) {
+    if (point.minute < horizon && point.waiting > (peak?.waiting ?? 0)) {
+      peak = point
+    }
+  }
+  return peak
+}
+
+export function validQueuePoints(points: unknown, horizon: number): points is readonly QueuePoint[] {
+  if (!Array.isArray(points) || points.length < 2 || points[0]?.minute !== 0 ||
+    points.at(-1)?.minute !== horizon || points.at(-1)?.waiting !== points.at(-2)?.waiting) return false
+  return points.every((point, index) => (
+    Number.isFinite(point?.minute) && Number.isSafeInteger(point?.waiting) && point.waiting >= 0 &&
+    (index === 0 || point.minute > points[index - 1]?.minute)
+  ))
+}
+
 export function queueTimelineMinutes(horizon: number, landmarks: readonly (number | null)[]) {
   const tickMinutes = timelineSteps.find((size) => horizon / size <= 200) ?? 60
   const regularCount = Math.ceil(horizon / tickMinutes)

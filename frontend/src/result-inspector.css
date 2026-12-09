@@ -5,6 +5,35 @@
   gap: 0.5rem;
 }
 
+.results-table__inspect {
+  max-inline-size: 100%;
+  min-block-size: 1.5rem;
+  padding: 0;
+  border: 0;
+  color: var(--action-hover);
+  background: transparent;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  overflow-wrap: anywhere;
+}
+
+.results-table__inspect:hover { text-decoration-thickness: 2px; }
+
+.results__diagnostic .results-diagnostic__inspect {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  max-inline-size: 100%;
+  min-block-size: 1.75rem;
+  border: 1px solid currentColor;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.results-diagnostic__inspect:hover > span:first-child { text-decoration: underline; }
+.results-diagnostic__inspect svg { flex: none; }
+
 .results-inspector {
   --intervalo-ink: var(--ink);
   --intervalo-action: var(--action);
@@ -26,9 +55,12 @@
 }
 
 .results-inspector__heading svg { color: var(--action); flex: none; margin-block-start: 0.3rem; }
+.results-inspector__heading > div { min-inline-size: 0; }
 .results-inspector__heading h3 {
+  width: fit-content;
   font: 500 clamp(1.65rem, 2.1vw, 2.4rem) / 1 var(--editorial);
   letter-spacing: -0.03em;
+  scroll-margin-block-start: 1rem;
 }
 .results-inspector__heading p, .results-inspector__note {
   margin-block-start: 0.4rem;
@@ -79,6 +111,13 @@
 .results-inspector__readings dd span { font: 500 0.8rem/1 'IBM Plex Sans Variable', sans-serif; }
 .results-inspector .intervalo-replay { margin-block-start: 0.85rem; }
 .results-inspector .intervalo-replay__header h2 { font-size: clamp(1.65rem, 2.6vw, 2.8rem); }
+.results-inspector .queue-first-wait { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+.results-inspector .intervalo-replay__data tr[aria-current='time'] { background: var(--surface-low); font-weight: 650; }
+.results-inspector__closing-note {
+  margin-block-start: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
 .results-inspector__error { margin-block-start: 0.65rem; font-size: 0.86rem; color: var(--danger); }
 
 @container (min-width: 42rem) {
@@ -87,4 +126,5 @@
 
 @media (pointer: coarse) {
   .results-inspector__toolbar :is(button, select), .results__actions button { min-block-size: 44px; }
+  .results-table__inspect, .results__diagnostic .results-diagnostic__inspect { min-block-size: 44px; }
 }

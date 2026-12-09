@@ -9,8 +9,8 @@ Estos planes cubren las 23 tareas abiertas de [Próximas mejoras del sitio](../d
 | 002 | [Cola y comparación pública](002-clinica-y-sustentacion.md) | F02, F03, F05, F06 | 001 | Verificado en Chromium y WebKit |
 | 003 | [Editor, inspector e historial de edición](003-editor.md) | F07–F09 | 002 | Verificado en Chromium y WebKit |
 | 004 | [Biblioteca, historial y selección de ejecuciones](004-proyectos-y-ejecuciones.md) | F10, F11 | 003 | Verificado en Chromium, WebKit y PostgreSQL |
-| 005 | [Resultados, comparación privada e impresión](005-analisis-privado.md) | F12, F13, F16 | 002, 004 | En implementación |
-| 006 | [Revisión del asistente y ejemplos](006-asistente-y-ejemplos.md) | F14, F15 | 003, 005 | Plan listo |
+| 005 | [Resultados, comparación privada e impresión](005-analisis-privado.md) | F12, F13, F16 | 002, 004 | Verificado en navegador y en PDF A4 |
+| 006 | [Revisión del asistente y ejemplos](006-asistente-y-ejemplos.md) | F14, F15 | 003, 005 | En implementación |
 | 007 | [Sensibilidad y objetivos operativos](007-experimentos.md) | F17, F18 | 005 | Plan listo |
 | 008 | [Intercambio de modelos](008-intercambio.md) | F19 | 003, 004 | Plan listo |
 

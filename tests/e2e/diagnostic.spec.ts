@@ -76,6 +76,16 @@ test('inspecciona los eventos reales de una ejecución guardada y descarga sus d
     expect(contents).toContain(`"${run.id}",2,${run.result.replications[1].seed},120,"consulta","Consulta",20,14,6,7,13,28,`);
     await inspector.getByLabel('Estación a inspeccionar').selectOption('alta');
     await expect(replay).toHaveCount(0);
+    await activate(page.getByRole('button', { name: 'Inspeccionar Consulta', exact: true }));
+    await expect(inspector.getByLabel('Estación a inspeccionar')).toHaveValue('consulta');
+    await expect(inspector.getByRole('heading', { name: 'Inspección por estación' })).toBeFocused();
+    await expect(inspector.getByLabel('Réplica a inspeccionar')).toHaveValue('2');
+    await activate(inspector.getByRole('button', { name: 'Ver cronología', exact: true }));
+    await activate(replay.getByRole('button', { name: 'Ir al inicio de la espera' }));
+    await expect(slider).toHaveAttribute('aria-valuetext', /Minuto 10.*1 en cola/);
+    await activate(replay.getByRole('button', { name: 'Ir al máximo de la cola' }));
+    const peak = trace.queue.points.find(({ minute, waiting }: { minute: number, waiting: number }) => minute < 120 && waiting === 5);
+    await expect(slider).toHaveAttribute('aria-valuetext', `Minuto ${peak.minute} de 120. 5 en cola.`);
   } finally {
     expect((await page.request.delete(projectPath, { headers })).status()).toBe(204);
   }

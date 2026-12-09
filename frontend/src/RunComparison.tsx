@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { ComparisonReport } from './ComparisonReport'
+import { PrivateQueueComparison } from './PrivateQueueComparison'
 import { parseComparisonSelection, setComparisonRun } from './comparisonSelection'
 import type { ComparisonSelection } from './comparisonSelection'
 import { formatRunDate } from './simulation'
@@ -11,6 +12,7 @@ import './comparison.css'
 
 type ComparisonProps = {
   projectId: string
+  projectName: string
   revision: number
   disabled: boolean
   search: string
@@ -57,7 +59,7 @@ function messageFor(error: unknown) {
   return error instanceof Error ? error.message : 'No se pudo completar la solicitud. Vuelve a intentar.'
 }
 
-function ComparisonPanel({ projectId, revision, disabled, search, navigateSelection, onSessionExpired }: ComparisonProps) {
+function ComparisonPanel({ projectId, projectName, revision, disabled, search, navigateSelection, onSessionExpired }: ComparisonProps) {
   const formId = useId()
   const [refresh, setRefresh] = useState(0)
   const [list, setList] = useState<RunList | null>(null)
@@ -275,7 +277,12 @@ function ComparisonPanel({ projectId, revision, disabled, search, navigateSelect
       <p role="alert" className="comparison-status workspace-alert">
         {activeComparison?.status === 'error' ? activeComparison.message : activeWarning ?? activeLookupError ?? activeList?.error}
       </p>
-      {activeComparison?.status === 'ready' && <ComparisonReport result={activeComparison.result} />}
+      {activeComparison?.status === 'ready' && (
+        <ComparisonReport result={activeComparison.result} projectName={projectName}>
+          <PrivateQueueComparison key={comparisonKey} result={activeComparison.result} projectId={projectId}
+            disabled={disabled} onSessionExpired={onSessionExpired} />
+        </ComparisonReport>
+      )}
     </div>
   )
 }

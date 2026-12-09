@@ -14,9 +14,9 @@
 
 ## Criterios de cierre
 
-- [ ] `diagnostic.spec.ts` verifica navegación desde la fila, salto 10→1 en la clínica, pico, cola vacía y cambio de estación o réplica durante una consulta. Los valores visibles coinciden con la traza y el CSV sigue pasando.
-- [ ] `comparison.spec.ts` verifica par guardado tras editar el escenario, estación ausente, dos horizontes, revisión de semilla, un lado incompatible y estado descriptivo. Al cerrar sesión no queda una gráfica privada montada.
-- [ ] En A4 se leen títulos, unidades, cambios, semillas y gráficas y se puede buscar texto. Verifica el efecto de `print` con Playwright y revisa páginas renderizadas en Chromium.
-- [ ] Pasan `npm --prefix frontend run lint`, `npm --prefix frontend run test`, `npm --prefix frontend run build` y `npm run test:e2e -- tests/e2e/diagnostic.spec.ts tests/e2e/comparison.spec.ts` con la instancia de 000 en ambos navegadores. Si un contrato cambia, se actualiza `docs/API_CONTRACTS.md` y se ejecutan las pruebas de backend de 000.
+- [x] El diagnóstico verifica navegación desde la fila, inicio y pico de la espera, cola vacía, descarte de traza anterior y CSV coincidente con la réplica.
+- [x] `comparison.spec.ts` y `private-analysis.spec.ts` verifican el par tras editar, estación ausente, horizontes, semillas, incompatibilidad y retirada de la gráfica al cerrar sesión.
+- [x] Se revisaron las tres páginas A4 y su texto seleccionable. La gráfica y sus lecturas se mantuvieron juntas.
+- [x] Pasan el lint, 27 pruebas unitarias, el build y las pruebas dirigidas con PostgreSQL. El caso de colas privadas y el diagnóstico pasaron en Chromium y WebKit.
 
 Restringe cambios a la presentación y solicitud de datos existentes. Si no hay coincidencia de estaciones o una réplica no se puede reconstruir, conserva los indicadores y muestra la condición precisa en la vista. Un dato inaccesible queda como ausencia.

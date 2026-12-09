@@ -1,5 +1,6 @@
-import { useId } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import type { ReactNode } from 'react'
+import { Printer } from 'lucide-react'
 import { configurationChanges } from './configurationChanges'
 import { formatNumber, formatRunDate } from './simulation'
 import type { ComparisonMetricKey, ComparisonValues, RunChoice, RunComparisonResult } from './workspaceApi'
@@ -184,12 +185,47 @@ function ConfigurationChanges({ baseline_config, alternative_config }: Pick<RunC
   )
 }
 
-export function ComparisonReport({ result }: { result: RunComparisonResult }) {
+export function ComparisonReport({ result, projectName, children }: {
+  result: RunComparisonResult
+  projectName: string
+  children?: ReactNode
+}) {
   const headingId = useId()
+  const report = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    let openedForPrint: HTMLDetailsElement[] = []
+    function closePrintDetails() {
+      for (const details of openedForPrint) details.open = false
+      openedForPrint = []
+    }
+    function openPrintDetails() {
+      const closed = report.current?.querySelectorAll<HTMLDetailsElement>('details:not([open])') ?? []
+      for (const details of closed) {
+        openedForPrint.push(details)
+        details.open = true
+      }
+    }
+    window.addEventListener('beforeprint', openPrintDetails)
+    window.addEventListener('afterprint', closePrintDetails)
+    return () => {
+      window.removeEventListener('beforeprint', openPrintDetails)
+      window.removeEventListener('afterprint', closePrintDetails)
+      closePrintDetails()
+    }
+  }, [])
 
   return (
-    <section className="comparison-report" aria-labelledby={headingId}>
-      <h3 id={headingId}>Comparación de ejecuciones</h3>
+    <section className="comparison-report" ref={report} aria-labelledby={headingId}>
+      <header className="comparison-report__header">
+        <div>
+          <h3 id={headingId}>Comparación de ejecuciones</h3>
+          <p>{projectName}</p>
+        </div>
+        <button type="button" className="button button--secondary comparison-report__print" onClick={() => window.print()}>
+          <Printer size={16} aria-hidden="true" /> Imprimir comparación
+        </button>
+      </header>
       <ConfigurationChanges baseline_config={result.baseline_config} alternative_config={result.alternative_config} />
       <section className="comparison-results">
         <div className="comparison-results__heading">
@@ -209,6 +245,7 @@ export function ComparisonReport({ result }: { result: RunComparisonResult }) {
           </MetricTable>
         </div>
       </section>
+      {children}
       <section className="comparison-details">
         <h4>Ejecuciones guardadas</h4>
         <div className="comparison-sources">

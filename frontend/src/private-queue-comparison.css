@@ -1,0 +1,58 @@
+.private-queue-comparison {
+  --intervalo-ink: var(--ink);
+  --intervalo-action: var(--action);
+  --intervalo-muted: var(--text-muted);
+  --intervalo-surface: var(--surface);
+  --intervalo-heading: var(--editorial);
+  --intervalo-line: var(--frame);
+  container: private-queues / inline-size;
+  min-inline-size: 0;
+  display: grid;
+  gap: 0.65rem;
+  margin-block-start: clamp(1.15rem, 3vw, 1.9rem);
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--frame);
+}
+
+.private-queue-comparison > h4 { font: 650 1.06rem / 1.2 var(--display); }
+.private-queue-comparison__note,
+.private-queue-comparison__error { font-size: 0.86rem; }
+.private-queue-comparison__note { color: var(--text-muted); }
+.private-queue-comparison__error { color: var(--danger); }
+.private-queue-comparison__note:empty,
+.private-queue-comparison__error:empty { position: absolute; }
+
+.private-queue-comparison__controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.25rem), 1fr));
+  gap: 0.65rem;
+  align-items: end;
+}
+
+.private-queue-comparison__controls select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-overflow: ellipsis;
+}
+
+.private-queue-comparison__controls button { justify-self: start; max-inline-size: 100%; min-block-size: 2.75rem; }
+.private-queue-comparison__controls button[aria-disabled='true'] { cursor: progress; }
+.private-queue-comparison__names { display: flex; flex-wrap: wrap; gap: 0.45rem 1rem; font-size: 0.86rem; }
+.private-queue-comparison__names > div { min-inline-size: 0; }
+.private-queue-comparison__names dt { color: var(--text-muted); }
+.private-queue-comparison__names dd { overflow-wrap: anywhere; }
+
+.private-queue-comparison .queue-comparison { margin-block-start: 0; }
+.private-queue-comparison .intervalo-replay__header h2 { font-size: clamp(1.55rem, 2.8vw, 2.55rem); }
+
+@container private-queues (max-width: 34rem) {
+  .private-queue-comparison .intervalo-replay__controls { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (pointer: coarse) {
+  .private-queue-comparison__controls select { min-block-size: 2.75rem; }
+}
+
+@media print {
+  .private-queue-comparison__controls { display: none; }
+}

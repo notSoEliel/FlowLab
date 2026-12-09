@@ -40,10 +40,92 @@
   border-block-start: 1px solid var(--frame);
 }
 
-.comparison-report > h3 {
+.comparison-report__header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.1rem;
+  margin-block-end: 1rem;
+}
+
+.comparison-report__header > div { min-inline-size: 0; overflow-wrap: anywhere; }
+.comparison-report__header p { margin-block-start: 0.35rem; color: var(--text-muted); font-size: 0.87rem; }
+
+.comparison-report__header h3 {
   font: 500 clamp(1.85rem, 3.2vw, 3.25rem) / 1.02 var(--editorial);
   letter-spacing: -0.042em;
-  margin-block-end: 0.95rem;
+}
+
+@page flowlab-comparison {
+  size: A4 portrait;
+  margin: 13mm;
+}
+
+@media print {
+  html:has(.comparison-report), body:has(.comparison-report) { background: #fff; }
+  body:has(.comparison-report) {
+    color: #000;
+    font-size: 10pt;
+  }
+
+  body:has(.comparison-report) :is(.topbar, .site-footer, .skip-link, .workspace-page-heading, .project-library__header,
+    .project-library__grid, .project-library__feedback, .comparison-form, .comparison-status, .comparison-report__print,
+    .private-queue-comparison > [role='status'], .private-queue-comparison > [role='alert'],
+    .private-queue-comparison__instruction, .queue-comparison .intervalo-replay__header p, .queue-comparison .queue-first-wait,
+    .queue-comparison .intervalo-replay__controls > :not(.intervalo-replay__reading)) {
+    display: none !important;
+  }
+
+  body:has(.comparison-report) :is(.workspace, .project-library, .run-comparison) {
+    display: block;
+    inline-size: auto;
+    max-inline-size: none;
+    min-block-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .comparison-report {
+    page: flowlab-comparison;
+    color: #000;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font: 10pt/1.28 Arial, sans-serif;
+  }
+
+  .comparison-report :is(p, dt, dd, span, small, time, th, td, strong, summary, figcaption, li, code, h3, h4, h5) {
+    color: #000;
+    font-family: Arial, sans-serif;
+  }
+  .comparison-report .comparison-report__header h3 { font-size: 21pt; letter-spacing: 0; }
+  .comparison-report .comparison-report__header { margin-block-end: 10pt; }
+  .comparison-report :is(.comparison-results, .comparison-details, .private-queue-comparison) { margin-block-start: 11pt; }
+  .comparison-report :is(.comparison-inputs, .comparison-chart, .comparison-provenance, .queue-comparison) { padding: 8pt; }
+  .comparison-report .comparison-outcomes { grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); gap: 8pt; }
+  .comparison-report .comparison-outcomes table { table-layout: auto; }
+  .comparison-report .comparison-outcomes thead th { white-space: nowrap; }
+  .comparison-report :is(h3, h4, h5, summary) { break-after: avoid-page; }
+  .comparison-report :is(figure, tr, .comparison-provenance, .comparison-station, .comparison-report__header, .queue-comparison) { break-inside: avoid-page; }
+  .comparison-report :is(.comparison-chart, .intervalo-replay__figure) { print-color-adjust: exact; }
+  .comparison-report table { overflow-wrap: anywhere; }
+  .comparison-report thead { display: table-header-group; }
+  .comparison-report :is(th, td) { padding-block: 3pt; }
+  .comparison-report .queue-comparison__readings td small { white-space: nowrap; }
+  .comparison-report .queue-comparison .intervalo-replay__controls {
+    display: block;
+    margin-block: 3pt;
+    padding-block: 3pt;
+  }
+  .comparison-report .comparison-chart__delta strong { color: #000; }
+  .comparison-report :is(.comparison-inputs, .comparison-chart, .comparison-provenance, .queue-comparison) {
+    box-shadow: none;
+    background: #fff;
+  }
 }
 
 .comparison-inputs {
