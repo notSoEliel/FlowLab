@@ -44,6 +44,12 @@ Los errores de validación usan HTTP 422. El cuerpo de la petición tiene un lí
 
 La respuesta 200 contiene `config` con el esquema de solicitud de simulación, `result` con los indicadores de esa ejecución y `queue` con `station_id: "consulta"` y `points`. Cada punto tiene `minute` y `waiting`. El valor describe cuántas entidades están en cola desde ese minuto hasta el punto siguiente. El primer punto está en el minuto 0. El último refleja el estado al cierre, antes de procesar cualquier evento en el minuto 120. El historial y la ruta de simulación general conservan sus contratos.
 
+## Demo de logística
+
+`POST /api/demos/logistica` es una ruta pública sin parámetros ni cuerpo requerido. Ejecuta una réplica fija con semilla 42, horizonte de 30 minutos y 10 llegadas cada 3 minutos desde el minuto 0. Recepción (`log-recepcion`), Empaque (`log-empaque`) y Despacho (`log-despacho`) disponen de un recurso cada una y tiempos de servicio de 1, 4 y 1 minutos, respectivamente.
+
+La respuesta 200 contiene `config`, `result` y `queue` con la misma estructura que la demo de clínica. La cola observada es `log-empaque`. SimPy registra la primera espera en el minuto 4, seis entidades completadas y cuatro pendientes. El tiempo medio de espera de las completadas es 2,5 minutos.
+
 ## Cuentas y trabajo guardado
 
 Las rutas de persistencia usan la sesión del mismo origen. Las operaciones de escritura usan el encabezado `Origin` de la aplicación. Los tiempos de auditoría se expresan en UTC. Los IDs son UUID.
@@ -84,7 +90,9 @@ La cronología privada reconstruye una sola réplica con la configuración inmut
 | --- | --- | --- |
 | GET `/api/assistant/status` | Sin cuerpo | `enabled` de configuración y `model` nulo o activo |
 | POST `/api/assistant/drafts` | Sesión, origen y `description` de 1 a 2400 caracteres | `model`, `prompt_version` y exactamente uno entre `config` y `clarification` |
-| POST `/api/projects/{project_id}/runs/{run_id}/explanation` | Sesión y origen del propietario, sin cuerpo | `model`, `prompt_version`, `observations[]` con `label`, `value` y `unit`, `inference` nula o textual, y `proposals[]` con `label` y `detail` |
+| POST `/api/projects/{project_id}/runs/{run_id}/explanation` | Sesión y origen del propietario, sin cuerpo | `model`, `prompt_version`, `observations[]` con `label`, `value`, `unit` y `reference` opcional, `inference` nula o textual, y `proposals[]` con `label` y `detail` |
+
+Cuando existe, `reference` contiene `metric` y `station_id`. Las métricas globales `throughput`, `completed`, `pending`, `mean_wait` y `mean_total` llevan `station_id: null`. `utilization`, `mean_queue` y `max_queue` llevan el ID de la estación en la configuración histórica. El servidor agrega la referencia desde su catálogo de indicadores. Una referencia ausente o nula permite mostrar la observación sin enlace. El proveedor recibe las mismas claves de selección, valores y unidades.
 
 Las dos operaciones de IA son de lectura. La generación devuelve un borrador listo para revisar, sin crear proyectos ni ejecutar SimPy. Solicitar una explicación conserva la ejecución original. El cliente debe volver al editor o solicitar un análisis explícitamente si cambia la selección.
 

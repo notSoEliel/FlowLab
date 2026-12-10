@@ -48,3 +48,9 @@ Referencias [t pareada de NIST](https://itl.nist.gov/div898/handbook/prc/section
 El escenario ficticio fija las llegadas cada 6 minutos y los tiempos de servicio en 4, 8 y 3 minutos para Recepción, Consulta y Alta. Solo cambia el número de recursos en Consulta. La cronología cuenta las entidades en espera de esa estación. La espera promedio de la ejecución suma las esperas de todas las estaciones y promedia sobre entidades completadas.
 
 La misma réplica de SimPy produce la serie y los indicadores. La cronología empieza vacía en el minuto 0, registra los cambios tras procesar todos los eventos simultáneos y conserva en el minuto 120 el estado inmediatamente anterior al corte. Entre puntos la cola permanece constante. Con un recurso aparecen la primera espera en el minuto 10 y cinco entidades en cola al cierre. Con dos recursos la cola queda vacía durante todo el horizonte.
+
+## Preparación de pedidos
+
+El caso ficticio usa diez llegadas cada tres minutos desde el minuto 0, semilla 42, una réplica y horizonte de 30 min. Cada estación tiene un recurso. Los servicios duran 1 min en Recepción, 4 min en Empaque y 1 min en Despacho. La primera espera frente a Empaque comienza en el minuto 4, cuando llega el segundo pedido desde Recepción.
+
+Las seis salidas ocurren en los minutos 6, 10, 14, 18, 22 y 26. La salida programada en el minuto 30 queda fuera del intervalo observado. Quedan cuatro pedidos pendientes y las esperas de los pedidos completados son 0, 1, 2, 3, 4 y 5 min, con media de `(0 + 1 + 2 + 3 + 4 + 5) / 6 = 2.5 min`. La API de la guía y la ejecución de la copia en el editor producen el mismo resultado de SimPy.

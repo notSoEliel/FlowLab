@@ -127,6 +127,41 @@ def test_clinic_demo_accepts_only_an_integer_capacity_of_one_or_two(payload):
     assert request("POST", "/api/demos/clinica", json=payload).status_code == 422
 
 
+def test_logistics_demo_returns_the_analytical_case_and_its_exact_queue():
+    response = request("POST", "/api/demos/logistica")
+    assert response.status_code == 200
+    demo = response.json()
+    config = demo["config"]
+    assert (config["horizon_minutes"], config["seed"], config["replications"]) == (30, 42, 1)
+    assert config["arrivals"] == {"interval": {"kind": "constant", "minutes": 3}, "limit": 10}
+    assert [
+        (station["id"], station["name"], station["capacity"], station["service"])
+        for station in config["stations"]
+    ] == [
+        ("log-recepcion", "Recepción", 1, {"kind": "constant", "minutes": 1}),
+        ("log-empaque", "Empaque", 1, {"kind": "constant", "minutes": 4}),
+        ("log-despacho", "Despacho", 1, {"kind": "constant", "minutes": 1}),
+    ]
+
+    replica = demo["result"]["replications"][0]
+    assert (replica["admitted"], replica["completed"], replica["pending"]) == (10, 6, 4)
+    # The first six departures are 6, 10, 14, 18, 22 and 26. Their waits are 0–5.
+    assert replica["mean_wait_minutes"] == 2.5
+    assert replica["throughput_per_hour"] == 12
+
+    queue = demo["queue"]
+    assert queue["station_id"] == "log-empaque"
+    assert queue["points"][:3] == [
+        {"minute": 0, "waiting": 0},
+        {"minute": 4, "waiting": 1},
+        {"minute": 5, "waiting": 0},
+    ]
+    assert queue["points"][-1] == {"minute": 30, "waiting": 2}
+    run = request("POST", "/api/simulations", json=config)
+    assert run.status_code == 200
+    assert demo["result"] == run.json()
+
+
 @pytest.mark.parametrize(
     ("field", "value", "error_type"),
     [

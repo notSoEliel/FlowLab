@@ -168,3 +168,18 @@
   .assistant-dialog .field :is(input, select) { min-block-size: 48px; }
   .assistant-dialog .field :is(input, select) { font-size: max(1rem, 1em); }
 }
+.assistant-changes {
+  min-inline-size: 0;
+  padding: 0.85rem;
+  border-inline-start: 3px solid var(--action);
+  background: #f3eef8;
+}
+
+.assistant-changes h4 { margin-block-end: 0.55rem; font-size: 1rem; }
+.assistant-changes p { margin-block: 0.4rem; color: var(--text-muted); font-size: 0.88rem; }
+.assistant-changes table { inline-size: 100%; table-layout: fixed; border-collapse: collapse; font-size: 0.82rem; }
+.assistant-changes :is(th, td) { padding: 0.45rem 0.32rem; border-block-end: 1px solid var(--frame); overflow-wrap: anywhere; text-align: start; vertical-align: top; }
+.assistant-changes td:last-child { color: var(--action); font-weight: 635; }
+.assistant-observations__link { padding: 0; border: 0; background: transparent; color: var(--action); text-align: start; text-decoration: underline; text-underline-offset: 0.16em; }
+.assistant-observations__link svg { display: inline; vertical-align: -0.12em; }
+.assistant-observations .assistant-observations__scope { grid-column: 1 / -1; color: var(--text-muted); font-size: 0.76rem; font-weight: 400; line-height: 1.4; }

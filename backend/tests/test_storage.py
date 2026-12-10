@@ -1,7 +1,7 @@
 from asyncio import gather
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
-from json import dumps
+from json import dumps, loads
 from os import getenv
 from pathlib import Path
 from secrets import token_urlsafe
@@ -187,13 +187,32 @@ async def test_assistant_uses_only_owned_run_facts(account, linear_config, stora
             scenario = await owner.post(
                 base + "/scenarios", headers=ORIGIN, json={"name": "Base", "config": linear_config}
             )
-            run = await owner.post(f"{base}/scenarios/{scenario.json()['id']}/runs", headers=ORIGIN)
+            scenario_url = f"{base}/scenarios/{scenario.json()['id']}"
+            run = await owner.post(f"{scenario_url}/runs", headers=ORIGIN)
             run_id = run.json()["id"]
             path = f"{base}/runs/{run_id}/explanation"
             assert (await other.post(path, headers=ORIGIN)).status_code == 404
             wrong_project = f"/api/projects/{uuid4()}/runs/{run_id}/explanation"
             assert (await owner.post(wrong_project, headers=ORIGIN)).status_code == 404
             assert not provider.calls
+            updated = await owner.patch(
+                scenario_url,
+                headers=ORIGIN,
+                json={
+                    "config": {
+                        **linear_config,
+                        "stations": [
+                            {
+                                **linear_config["stations"][0],
+                                "id": "entrada-actual",
+                                "name": "Entrada actual",
+                            }
+                        ],
+                    }
+                },
+            )
+            assert updated.status_code == 200
+            assert updated.json()["scenario_version_id"] != run.json()["scenario_version_id"]
             analysis = await owner.post(path, headers=ORIGIN)
             assert analysis.status_code == 200
             assert analysis.json()["observations"] == [
@@ -201,10 +220,18 @@ async def test_assistant_uses_only_owned_run_facts(account, linear_config, stora
                     "label": "Rendimiento medio",
                     "value": run.json()["summary"]["throughput_mean_per_hour"],
                     "unit": "ent./h",
+                    "reference": {"metric": "throughput", "station_id": None},
                 },
-                {"label": "Utilización de Recepción", "value": 100.0, "unit": "%"},
+                {
+                    "label": "Utilización de Recepción",
+                    "value": 100.0,
+                    "unit": "%",
+                    "reference": {"metric": "utilization", "station_id": "intake"},
+                },
             ]
             assert "Recepción" not in provider.calls[-1]
+            assert "intake" not in provider.calls[-1]
+            assert loads(provider.calls[-1])["facts"]["util_1"] == {"value": 100.0, "unit": "%"}
             provider.response["facts"] = ["throughput", "private_extra_fact"]
             assert (await owner.post(path, headers=ORIGIN)).status_code == 502
             monkeypatch.setattr(assistant, "configured_provider", lambda: None)

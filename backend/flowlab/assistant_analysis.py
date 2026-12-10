@@ -1,17 +1,34 @@
 from dataclasses import dataclass
 from math import isfinite
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
 from flowlab.comparison import summarize_stations
 from flowlab.contracts import InputModel, SimulationConfig, SimulationResult
 
+ObservationMetric = Literal[
+    "throughput",
+    "completed",
+    "pending",
+    "mean_wait",
+    "mean_total",
+    "utilization",
+    "mean_queue",
+    "max_queue",
+]
+
+
+class ObservationReference(BaseModel):
+    metric: ObservationMetric
+    station_id: str | None
+
 
 class Observation(BaseModel):
     label: str
     value: float
     unit: str
+    reference: ObservationReference | None = None
 
 
 class Proposal(BaseModel):
@@ -71,33 +88,67 @@ class Evidence:
 
 
 def evidence_for(config: SimulationConfig, result: SimulationResult) -> Evidence:
+    facts: dict[str, Observation] = {}
+
+    def add_fact(
+        key: str,
+        metric: ObservationMetric,
+        label: str,
+        value: float | None,
+        unit: str,
+        station_id: str | None = None,
+    ) -> None:
+        if value is None:
+            return
+        if not isfinite(value) or value < 0:
+            raise ValueError("Una métrica guardada está fuera de rango.")
+        facts[key] = Observation(
+            label=label,
+            value=value,
+            unit=unit,
+            reference=ObservationReference(metric=metric, station_id=station_id),
+        )
+
     summary = result.summary
-    raw_facts = [
+    global_facts: list[tuple[ObservationMetric, str, float | None, str]] = [
         ("throughput", "Rendimiento medio", summary.throughput_mean_per_hour, "ent./h"),
         ("completed", "Completadas por réplica", summary.completed_mean, "ent."),
         ("pending", "Pendientes por réplica", summary.pending_mean, "ent."),
         ("mean_wait", "Espera media", summary.mean_wait_minutes, "min"),
         ("mean_total", "Tiempo medio en el sistema", summary.mean_time_in_system_minutes, "min"),
     ]
+    for metric, label, value, unit in global_facts:
+        add_fact(metric, metric, label, value, unit)
+
     stations = summarize_stations(result)
     for index, station in enumerate(config.stations, start=1):
         stats = stations.get(station.id)
         if stats is None:
             raise ValueError("Faltan resultados de la estación guardada.")
-        raw_facts.extend(
-            [
-                (f"util_{index}", f"Utilización de {station.name}", stats.utilization_percent, "%"),
-                (f"queue_{index}", f"Cola media en {station.name}", stats.queue_mean, "ent."),
-                (f"peak_{index}", f"Cola máxima en {station.name}", stats.queue_max, "ent."),
-            ]
+        add_fact(
+            f"util_{index}",
+            "utilization",
+            f"Utilización de {station.name}",
+            stats.utilization_percent,
+            "%",
+            station.id,
         )
-    facts = {}
-    for key, label, value, unit in raw_facts:
-        if value is None:
-            continue
-        if not isfinite(value) or value < 0:
-            raise ValueError("Una métrica guardada está fuera de rango.")
-        facts[key] = Observation(label=label, value=value, unit=unit)
+        add_fact(
+            f"queue_{index}",
+            "mean_queue",
+            f"Cola media en {station.name}",
+            stats.queue_mean,
+            "ent.",
+            station.id,
+        )
+        add_fact(
+            f"peak_{index}",
+            "max_queue",
+            f"Cola máxima en {station.name}",
+            stats.queue_max,
+            "ent.",
+            station.id,
+        )
 
     inferences = {}
     proposals = {}

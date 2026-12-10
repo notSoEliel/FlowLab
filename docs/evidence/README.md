@@ -63,3 +63,9 @@ Para repetir la comparación, apunta `FLOWLAB_E2E_BASE_URL` a la instancia de pr
 ## Plan 005 · Colas privadas e impresión
 
 `capturas/planes/005/` guarda la comparación de las colas históricas en escritorio y móvil y un informe de prueba A4, con datos ficticios. El informe incluye una diferencia de horizonte probada contra SimPy y una curva que termina en el minuto 60. Para repetirlo define `FLOWLAB_PRIVATE_ANALYSIS_EVIDENCE_DIR`, activa PostgreSQL de prueba y ejecuta `npm run test:e2e -- tests/e2e/private-analysis.spec.ts tests/e2e/diagnostic.spec.ts` en Chromium.
+
+## Plan 006 · Asistente y casos de la guía
+
+`capturas/planes/006/` conserva el prompt y la respuesta de Ollama, la revisión de cambios completa, la explicación de la ejecución y la guía con las dos respuestas reales de SimPy. `interaccion-real.json` registra la propuesta, el resultado calculado y la explicación. Las pruebas controladas de aclaración e indisponibilidad se conservan en `assistant.spec.ts`.
+
+Para repetir la evidencia, configura PostgreSQL desechable y Ollama con `qwen3:4b-instruct`, activa `FLOWLAB_REQUIRE_PERSISTENCE=1` y `FLOWLAB_REQUIRE_LLM=1` y define `FLOWLAB_INTERVALO_EVIDENCE_DIR` y `FLOWLAB_ASSISTANT_EVIDENCE_DIR`. Ejecuta `npm run test:e2e -- tests/e2e/assistant.spec.ts tests/e2e/intervalo.spec.ts` en Chromium y repite con `FLOWLAB_BROWSER=webkit`.

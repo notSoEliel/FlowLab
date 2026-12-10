@@ -50,8 +50,13 @@ export type AssistantDraft = AssistantProvenance & (
   | { config: null; clarification: string }
 )
 
+export type AssistantObservationReference = {
+  metric: 'throughput' | 'completed' | 'pending' | 'mean_wait' | 'mean_total' | 'utilization' | 'mean_queue' | 'max_queue'
+  station_id: string | null
+}
+
 export type AssistantExplanation = AssistantProvenance & {
-  observations: { label: string; value: number; unit: string }[]
+  observations: { label: string; value: number; unit: string; reference?: AssistantObservationReference | null }[]
   inference: string | null
   proposals: { label: string; detail: string }[]
 }

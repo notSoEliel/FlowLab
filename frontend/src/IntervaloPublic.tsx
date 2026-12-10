@@ -2,19 +2,19 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowDownRight, ArrowUpRight, Check, Play } from 'lucide-react'
 import { ClinicReplay } from './ClinicReplay'
+import { GuideCases } from './GuideCases'
 import { QueueComparison } from './QueueComparison'
 import { capacityLabel, clinicCapacities, clinicCapacityAt, clinicPath, clinicStation } from './clinicDemo'
-import type { ClinicCapacity } from './clinicDemo'
+import type { ClinicCapacity, ProcessExample } from './clinicDemo'
 import { RouteLink } from './navigation'
 import { exactMinute, waitingAtMinute } from './queueTimeline'
 import { exampleModel, formatNumber } from './simulation'
-import type { SimulationRequest } from './simulation'
 import type { ClinicRecords, ClinicSession } from './useClinicSession'
 import './intervalo-public.css'
 
 type PublicPage = 'home' | 'demo' | 'about'
 type Navigate = (path: string, options?: { replace?: boolean; preserveFocus?: boolean }) => void
-type OpenDemoModel = (config: SimulationRequest) => void
+type OpenDemoModel = (model: ProcessExample) => void
 type ClinicControls = {
   capacity: ClinicCapacity
   selectCapacity: (capacity: ClinicCapacity) => void
@@ -105,7 +105,7 @@ function Home({ navigate, capacity, selectCapacity, clinic }: ClinicControls & {
   )
 }
 
-function About({ navigate }: { navigate: Navigate }) {
+function About({ navigate, onOpenDemoModel }: { navigate: Navigate; onOpenDemoModel: OpenDemoModel }) {
   return (
     <section className="intervalo-article" aria-labelledby="intervalo-about-title">
       <header className="intervalo-article__header">
@@ -134,6 +134,7 @@ function About({ navigate }: { navigate: Navigate }) {
         </RouteLink>
         <RouteLink href="/modelo" navigate={navigate} className="intervalo-link">Abrir el editor</RouteLink>
       </div>
+      <GuideCases onCopy={onOpenDemoModel} />
     </section>
   )
 }
@@ -301,7 +302,7 @@ function Demo({ navigate, onOpenDemoModel, capacity, selectCapacity, clinic }: C
   const feedback = running ? `Simulando con ${capacityLabel(capacity)}…`
     : result && !error ? `Simulación completada con ${capacityLabel(capacity)}.` : ''
   function copySelected() {
-    if (result) onOpenDemoModel(result.config)
+    if (result) onOpenDemoModel({ config: result.config, name: 'Atención ambulatoria · copia de la demo', stationId: clinicStation })
   }
 
   return (
@@ -374,7 +375,7 @@ function Demo({ navigate, onOpenDemoModel, capacity, selectCapacity, clinic }: C
       <DemoComparison records={records} capacity={capacity} onCopy={copySelected} />
       {!hasComparison && <div className="intervalo-demo-next">
         {result && !running
-          ? <button className="intervalo-action intervalo-action--outline" type="button" onClick={() => onOpenDemoModel(result.config)}>
+          ? <button className="intervalo-action intervalo-action--outline" type="button" onClick={copySelected}>
             Abrir esta configuración en el editor <ArrowUpRight size={16} aria-hidden="true" />
           </button>
           : <RouteLink href="/modelo" navigate={navigate} className="intervalo-link">Abrir el editor <ArrowUpRight size={16} aria-hidden="true" /></RouteLink>}
@@ -403,7 +404,7 @@ export function IntervaloPublic({ page, navigate, search, hash, clinic, onOpenDe
     <main id="contenido" className="intervalo-public" tabIndex={-1}>
       {page === 'home' && <Home navigate={navigate} capacity={capacity} selectCapacity={selectCapacity} clinic={clinic} />}
       {page === 'demo' && <Demo navigate={navigate} capacity={capacity} selectCapacity={selectCapacity} clinic={clinic} onOpenDemoModel={onOpenDemoModel} />}
-      {page === 'about' && <About navigate={navigate} />}
+      {page === 'about' && <About navigate={navigate} onOpenDemoModel={onOpenDemoModel} />}
     </main>
   )
 }

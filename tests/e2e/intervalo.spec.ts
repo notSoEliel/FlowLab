@@ -29,6 +29,40 @@ function activate(control: Locator, browserName: string) {
   return browserName === 'webkit' ? control.press('Enter') : control.click();
 }
 
+test('contrasta dos casos de la guía y abre una copia de logística', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 980 });
+  await page.goto('/como-funciona');
+  const clinic = page.getByRole('article', { name: 'Atención ambulatoria' });
+  const clinicResponse = clinicExecution(page);
+  await clinic.getByRole('button', { name: 'Simular este caso' }).press('Enter');
+  expect((await clinicResponse).ok()).toBe(true);
+  await expect(clinic.getByText('Primera espera en Consulta al minuto 10.')).toBeVisible();
+
+  const logistics = page.getByRole('article', { name: 'Preparación de pedidos' });
+  const logisticsResponse = page.waitForResponse((response) => response.url().endsWith('/api/demos/logistica'));
+  await logistics.getByRole('button', { name: 'Simular este caso' }).press('Enter');
+  const response = await logisticsResponse;
+  expect(response.ok()).toBe(true);
+  const demo = await response.json();
+  expect(demo.result.summary).toMatchObject({ completed_mean: 6, pending_mean: 4, mean_wait_minutes: 2.5 });
+  expect(demo.queue.points).toContainEqual({ minute: 4, waiting: 1 });
+  await expect(logistics.getByText('Primera espera en Empaque al minuto 4.')).toBeVisible();
+  await audit(page, 1440);
+  await capture(page, '10-guia-casos-1440.png');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await audit(page, 390);
+  await capture(page, '11-guia-casos-390.png');
+
+  await logistics.getByRole('button', { name: 'Abrir una copia en el editor' }).press('Enter');
+  await expect(page.getByLabel('Nombre del proceso')).toHaveValue('Preparación de pedidos · copia del ejemplo');
+  await expect(page.getByLabel('Estación activa')).toHaveValue('log-empaque');
+  const simulation = page.waitForResponse((value) => value.url().endsWith('/api/simulations'));
+  await page.getByRole('button', { name: 'Ejecutar simulación', exact: true }).press('Enter');
+  const rerun = await simulation;
+  expect(rerun.ok()).toBe(true);
+  expect(await rerun.json()).toEqual(demo.result);
+});
+
 test('recorre Intervalo y compara dos ejecuciones reales sin una cuenta', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 1440, height: 980 });
   const errors: string[] = [];

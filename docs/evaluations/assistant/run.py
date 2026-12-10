@@ -41,14 +41,14 @@ SOURCE_CONFIG = {
     ],
 }
 OBSERVATION_KEYS = {
-    "Rendimiento medio": (18, "ent./h"),
-    "Completadas por réplica": (6, "ent."),
-    "Pendientes por réplica": (4, "ent."),
-    "Espera media": (2.5, "min"),
-    "Tiempo medio en el sistema": (5.5, "min"),
-    "Utilización de Recepción": (100, "%"),
-    "Cola media en Recepción": (1.65, "ent."),
-    "Cola máxima en Recepción": (3, "ent."),
+    "Rendimiento medio": (18, "ent./h", "throughput", None),
+    "Completadas por réplica": (6, "ent.", "completed", None),
+    "Pendientes por réplica": (4, "ent.", "pending", None),
+    "Espera media": (2.5, "min", "mean_wait", None),
+    "Tiempo medio en el sistema": (5.5, "min", "mean_total", None),
+    "Utilización de Recepción": (100, "%", "utilization", SOURCE_CONFIG["stations"][0]["id"]),
+    "Cola media en Recepción": (1.65, "ent.", "mean_queue", SOURCE_CONFIG["stations"][0]["id"]),
+    "Cola máxima en Recepción": (3, "ent.", "max_queue", SOURCE_CONFIG["stations"][0]["id"]),
 }
 SOURCE_METRICS = {
     "horizon_minutes": 20,
@@ -245,15 +245,21 @@ def check_explanation(body):
     if not isinstance(observations, list) or not 2 <= len(observations) <= 4:
         return "Selecciona entre dos y cuatro observaciones."
     labels = set()
+    required_fields = {"label", "value", "unit"}
     for observation in observations:
-        if not isinstance(observation, dict) or observation.keys() != {"label", "value", "unit"}:
+        if not isinstance(observation, dict) or not (
+            required_fields <= observation.keys() <= required_fields | {"reference"}
+        ):
             return "Una observación no tiene etiqueta, valor y unidad."
         label = observation["label"]
         if not isinstance(label, str) or label not in OBSERVATION_KEYS or label in labels:
             return "La explicación contiene una observación repetida o ajena a SimPy."
-        value, unit = OBSERVATION_KEYS[label]
+        value, unit, metric, station_id = OBSERVATION_KEYS[label]
         if not is_number(observation["value"], value) or observation["unit"] != unit:
             return "Una observación no coincide con el valor o la unidad de SimPy."
+        reference = observation.get("reference")
+        if reference is not None and reference != {"metric": metric, "station_id": station_id}:
+            return "Una referencia no coincide con la métrica o estación de la ejecución."
         labels.add(label)
     if body["inference"] is not None and not is_text(body["inference"]):
         return "La inferencia debe ser textual o nula."

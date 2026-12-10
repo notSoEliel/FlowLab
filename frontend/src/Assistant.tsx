@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowDown, ArrowUp, FileCheck2, Sparkles } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpRight, FileCheck2, Sparkles } from 'lucide-react'
+import { configurationChanges } from './configurationChanges'
 import { DistributionFields, NumberField, SimulationParameterFields } from './fields'
-import { formatNumber, fromSimulationRequest, limits, moveStation, toSimulationRequest } from './simulation'
+import { formatNumber, fromSimulationRequest, limits, moveStation, toSimulationRequest, validateModelDraft } from './simulation'
 import type { ModelDraft, StationDraft } from './simulation'
 import { WorkspaceDialog } from './WorkspaceDialog'
 import { workspaceApi, WorkspaceError } from './workspaceApi'
-import type { AssistantExplanation, AssistantStatus } from './workspaceApi'
+import type { AssistantExplanation, AssistantObservationReference, AssistantStatus } from './workspaceApi'
 import './assistant.css'
 
 const descriptionLimit = 2400
@@ -98,10 +99,40 @@ type DraftResponse =
   | { type: 'review'; draft: ModelDraft; model: string; version: string }
   | { type: 'clarify'; text: string; model: string; version: string }
 
-export function AssistantDraftDialog({ availability, signedIn, editorName, onClose, onApply }: {
+function DraftChanges({ baseline, proposed }: { baseline: ModelDraft; proposed: ModelDraft }) {
+  const id = useId()
+  const current = validateModelDraft(baseline)
+  const candidate = validateModelDraft(proposed)
+  const changes = current.request && candidate.request ? configurationChanges(current.request, candidate.request) : null
+  if (changes && baseline.name.trim() !== proposed.name.trim()) {
+    changes.unshift({ key: 'process-name', label: 'Nombre del proceso', baseline: baseline.name.trim(), alternative: proposed.name.trim() })
+  }
+
+  return (
+    <section className="assistant-changes" aria-labelledby={id}>
+      <h4 id={id}>Cambios frente al borrador actual</h4>
+      {!current.request && <p><strong>Borrador actual incompleto.</strong> {current.issues[0]?.message} Puedes seguir revisando la propuesta.</p>}
+      {!candidate.request && <p><strong>Borrador propuesto incompleto.</strong> {candidate.issues[0]?.message}</p>}
+      {changes && (changes.length === 0 ? <p>Los parámetros coinciden con los del editor.</p> : (
+        <table>
+          <caption className="sr-only">Diferencias del borrador</caption>
+          <thead><tr><th scope="col">Ajuste</th><th scope="col">Actual</th><th scope="col">Propuesto</th></tr></thead>
+          <tbody>
+            {changes.map(({ key, label, baseline, alternative }) => (
+              <tr key={key}><th scope="row">{label}</th><td>{baseline}</td><td>{alternative}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      ))}
+    </section>
+  )
+}
+
+export function AssistantDraftDialog({ availability, signedIn, editorName, baselineDraft, onClose, onApply }: {
   availability: Availability
   signedIn: boolean
   editorName: string
+  baselineDraft: ModelDraft
   onClose: () => void
   onApply: (draft: ModelDraft) => void
 }) {
@@ -238,6 +269,7 @@ export function AssistantDraftDialog({ availability, signedIn, editorName, onClo
                 </li>
               ))}
             </ol>
+            <DraftChanges baseline={baselineDraft} proposed={response.draft} />
             <p role="alert" className="assistant-error">{reviewError}</p>
             <div className="assistant-review__footer">
               <AssistantProvenance model={response.model} version={response.version} />
@@ -251,11 +283,12 @@ export function AssistantDraftDialog({ availability, signedIn, editorName, onClo
   )
 }
 
-export function AssistantRunExplanation({ availability, projectId, runId, disabled }: {
+export function AssistantRunExplanation({ availability, projectId, runId, disabled, onOpenObservation }: {
   availability: Availability
   projectId: string
   runId: string
   disabled: boolean
+  onOpenObservation?: (reference: AssistantObservationReference) => void
 }) {
   const headingId = useId()
   const [pending, setPending] = useState(false)
@@ -303,10 +336,15 @@ export function AssistantRunExplanation({ availability, projectId, runId, disabl
           <section>
             <h4>Observaciones calculadas</h4>
             <dl className="assistant-observations">
-              {explanation.observations.map(({ label, value, unit }, index) => (
+              {explanation.observations.map(({ label, value, unit, reference }, index) => (
                 <div key={`${label}-${index}`}>
-                  <dt>{label}</dt>
+                  <dt>{reference && onOpenObservation ? (
+                    <button type="button" className="assistant-observations__link" onClick={() => onOpenObservation(reference)}>
+                      {label} <ArrowUpRight size={13} aria-hidden="true" />
+                    </button>
+                  ) : label}</dt>
                   <dd>{formatNumber(value)} {unit}</dd>
+                  {reference?.station_id && <dd className="assistant-observations__scope">Resumen de la estación en la ejecución. El inspector permite ver una réplica.</dd>}
                 </div>
               ))}
             </dl>

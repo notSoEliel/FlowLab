@@ -13,8 +13,11 @@ export type ClinicDemo = {
   queue: { station_id: string; points: QueuePoint[] }
 }
 
+export type ProcessExample = { name: string; config: SimulationRequest; stationId: string }
+
 export const clinicCapacities = [1, 2] as const
 export const clinicStation = 'consulta'
+export const logisticsStation = 'log-empaque'
 
 export function clinicCapacityAt(search: string): ClinicCapacity {
   const values = new URLSearchParams(search).getAll('capacidad')
@@ -29,12 +32,12 @@ export function capacityLabel(capacity: ClinicCapacity) {
   return capacity === 1 ? '1 recurso' : '2 recursos'
 }
 
-export async function runClinicDemo(capacity: ClinicCapacity, signal: AbortSignal): Promise<ClinicDemo> {
-  const response = await fetch('/api/demos/clinica', {
+async function runDemo(path: string, stationId: string, signal: AbortSignal, body?: string): Promise<ClinicDemo> {
+  const response = await fetch(path, {
     method: 'POST',
     credentials: 'omit',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ capacity }),
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body,
     signal: AbortSignal.any([signal, AbortSignal.timeout(20_000)]),
   })
   if (!response.ok) throw new Error('El motor no pudo completar la demostración.')
@@ -42,13 +45,25 @@ export async function runClinicDemo(capacity: ClinicCapacity, signal: AbortSigna
   const demo: ClinicDemo = await response.json()
   const horizon = demo?.config?.horizon_minutes
   const points = demo?.queue?.points
-  const consultation = demo?.config?.stations?.find(({ id }) => id === clinicStation)
-  if (demo?.queue?.station_id !== clinicStation || !Number.isFinite(horizon) || horizon <= 0 ||
-      consultation?.capacity !== capacity || !demo.result?.summary || demo.result.horizon_minutes !== horizon ||
+  const station = demo?.config?.stations?.find(({ id }) => id === stationId)
+  if (demo?.queue?.station_id !== stationId || !Number.isFinite(horizon) || horizon <= 0 ||
+      !station || !demo.result?.summary || demo.result.horizon_minutes !== horizon ||
       !Array.isArray(points) || points.length < 2 || points[0]?.minute !== 0 || points.at(-1)?.minute !== horizon ||
       points.some((point, index) => !Number.isFinite(point?.minute) ||
         !Number.isInteger(point?.waiting) || point.waiting < 0 || (index > 0 && point.minute <= (points[index - 1]?.minute ?? 0)))) {
     throw new Error('El motor devolvió una traza incompatible con la demostración.')
   }
   return demo
+}
+
+export async function runClinicDemo(capacity: ClinicCapacity, signal: AbortSignal) {
+  const demo = await runDemo('/api/demos/clinica', clinicStation, signal, JSON.stringify({ capacity }))
+  if (demo.config.stations.find(({ id }) => id === clinicStation)?.capacity !== capacity) {
+    throw new Error('El motor devolvió una capacidad incompatible con la demostración.')
+  }
+  return demo
+}
+
+export function runLogisticsDemo(signal: AbortSignal) {
+  return runDemo('/api/demos/logistica', logisticsStation, signal)
 }

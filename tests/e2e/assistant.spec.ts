@@ -36,16 +36,42 @@ test('con proveedor indisponible conserva el editor y la simulación manual', as
   });
   expect(registered.status()).toBe(201);
   await page.goto('/modelo');
-  await page.getByRole('button', { name: 'Generar borrador con IA' }).click();
+  await activate(page.getByRole('button', { name: 'Generar borrador con IA' }));
   const dialog = page.getByRole('dialog', { name: 'Generar borrador con IA' });
   await dialog.getByLabel('Descripción del proceso').fill(description);
-  await dialog.getByRole('button', { name: 'Generar borrador', exact: true }).click();
+  await activate(dialog.getByRole('button', { name: 'Generar borrador', exact: true }));
   await expect(dialog.getByText('El asistente está desactivado o no disponible en este momento.')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   const response = page.waitForResponse((value) => value.url().endsWith('/api/simulations'));
-  await page.getByRole('button', { name: 'Ejecutar simulación', exact: true }).click();
+  await activate(page.getByRole('button', { name: 'Ejecutar simulación', exact: true }));
   expect((await response).status()).toBe(200);
+});
+
+test('una solicitud ambigua pide aclaración y conserva el modelo', async ({ page }) => {
+  test.skip(process.env.FLOWLAB_REQUIRE_PERSISTENCE !== '1', 'Requiere PostgreSQL.');
+  await page.route('**/api/assistant/status', (route) => route.fulfill({
+    json: { enabled: true, model: 'prueba-aclaracion' },
+  }));
+  await page.route('**/api/assistant/drafts', (route) => route.fulfill({
+    json: { config: null, clarification: '¿Qué estaciones tiene el proceso?', model: 'prueba-aclaracion', prompt_version: 'v1' },
+  }));
+  const registered = await page.request.post('/api/auth/register', {
+    data: { email: `clarification-${randomUUID()}@example.com`, password: randomUUID() },
+  });
+  expect(registered.status()).toBe(201);
+  await page.goto('/modelo');
+  const name = page.getByLabel('Nombre del proceso');
+  await name.fill('Borrador en curso');
+  await activate(page.getByRole('button', { name: 'Generar borrador con IA' }));
+  const dialog = page.getByRole('dialog', { name: 'Generar borrador con IA' });
+  await dialog.getByLabel('Descripción del proceso').fill('Quiero mejorar el proceso de atención.');
+  await activate(dialog.getByRole('button', { name: 'Generar borrador', exact: true }));
+  await expect(dialog.getByRole('heading', { name: 'Faltan datos del proceso' })).toBeFocused();
+  await expect(dialog.getByText('¿Qué estaciones tiene el proceso?')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Aplicar borrador al editor' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(name).toHaveValue('Borrador en curso');
 });
 
 test('revisa un borrador de Ollama y explica después una ejecución de SimPy', async ({ page }) => {
@@ -86,7 +112,15 @@ test('revisa un borrador de Ollama y explica después una ejecución de SimPy', 
       stations: [{ name: 'Consulta', capacity: 1, service: { kind: 'constant', minutes: 3 } }],
     });
     await expect(dialog.getByRole('heading', { name: 'Borrador propuesto' })).toBeVisible();
+    const changes = dialog.getByRole('table', { name: 'Diferencias del borrador' });
+    const horizon = changes.getByRole('row', { name: /^Horizonte / });
+    await expect(horizon.getByRole('cell')).toHaveText(['120 min', '20 min']);
+    const proposedHorizon = dialog.getByRole('spinbutton', { name: /Horizonte/ });
+    await proposedHorizon.fill('22');
+    await expect(horizon.getByRole('cell')).toHaveText(['120 min', '22 min']);
+    await proposedHorizon.fill('20');
     await capture(page, dialog, '07-borrador-real-1440.png');
+    await capture(page, dialog.getByRole('region', { name: 'Cambios frente al borrador actual' }), '12-diferencias-del-borrador.png');
     await activate(dialog.getByRole('button', { name: 'Aplicar borrador al editor' }));
     await expect(dialog).toHaveCount(0);
     expect(unsolicitedWrites).toBe(0);
@@ -113,6 +147,16 @@ test('revisa un borrador de Ollama y explica después una ejecución de SimPy', 
     await expect(region.getByRole('heading', { name: 'Observaciones calculadas' })).toBeVisible();
     await expect(region.getByRole('heading', { name: 'Inferencias' })).toBeVisible();
     await expect(region.getByRole('heading', { name: 'Propuestas pendientes de simular' })).toBeVisible();
+    for (const { label, reference } of explanation.observations) {
+      expect(reference).toBeTruthy();
+      await activate(region.getByRole('button', { name: label, exact: true }));
+      if (reference.station_id) {
+        await expect(page.getByRole('heading', { name: 'Inspección por estación' })).toBeFocused();
+        await expect(page.getByLabel('Estación a inspeccionar')).toHaveValue(reference.station_id);
+      } else {
+        await expect(page.locator(`#result-metric-${reference.metric}`)).toBeFocused();
+      }
+    }
     await capture(page, region, '08-explicacion-real-1440.png');
     await page.setViewportSize({ width: 390, height: 844 });
     const audit = await new AxeBuilder({ page }).withTags(axeTags).analyze();

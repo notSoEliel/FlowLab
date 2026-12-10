@@ -13,9 +13,9 @@
 
 ## Criterios de cierre
 
-- [ ] El usuario puede revisar y editar los cambios antes de aplicar. Una propuesta válida cambia el borrador local y una aclaración mantiene el estado. La simulación ocurre por acción separada.
-- [ ] Al abrir una referencia de una explicación se mantiene la ejecución histórica y el foco llega a la métrica o estación citada. La explicación distingue observación, inferencia y propuesta.
-- [ ] La clínica y logística tienen pregunta, copia y resultado comprobable. El caso de logística produce 6 completadas, 4 pendientes y 2.5 min de espera media. Registra fórmula y evidencia en `docs/SIMULATION_SPEC.md` y `docs/evidence/README.md`.
-- [ ] Pasan `npm --prefix frontend run lint`, `npm --prefix frontend run test`, `npm --prefix frontend run build` y `npm run test:e2e -- tests/e2e/assistant.spec.ts tests/e2e/intervalo.spec.ts`. Ejecuta los checks de backend de 000 y activa Ollama real con `FLOWLAB_REQUIRE_LLM=1` en la instancia desechable descrita en el README.
+- [x] El usuario puede revisar y editar los cambios antes de aplicar. Una propuesta válida cambia el borrador local y una aclaración mantiene el estado. La simulación ocurre por acción separada.
+- [x] Al abrir una referencia de una explicación se mantiene la ejecución histórica y el foco llega a la métrica o estación citada. La explicación distingue observación, inferencia y propuesta.
+- [x] La clínica y logística tienen pregunta, copia y resultado comprobable. El caso de logística produce 6 completadas, 4 pendientes y 2.5 min de espera media. Se registran fórmula y evidencia en `docs/SIMULATION_SPEC.md` y `docs/evidence/README.md`.
+- [x] Pasan lint, Vitest, build, Ruff, Pytest con PostgreSQL y las pruebas de asistente y guía en Chromium y WebKit. Se usó Ollama real para borrador y explicación, y respuestas controladas para aclaración e indisponibilidad.
 
 El alcance es la revisión en frontend, las referencias del catálogo y una configuración de aprendizaje. Si una referencia no se puede verificar en el catálogo de la ejecución, conserva el texto y evita enlazarla a una métrica distinta.

@@ -11,7 +11,7 @@ import type { RunStatus } from './Results'
 import {
   exampleModel, formatRunDate, fromSimulationRequest, limits, matchesSavedModel, runSimulation, toSimulationRequest, validateModelDraft,
 } from './simulation'
-import type { DraftIssue, ModelDraft, SimulationRequest, SimulationResult, StationDraft } from './simulation'
+import type { DraftIssue, ModelDraft, SimulationResult, StationDraft } from './simulation'
 import { useProjectLibrary } from './useProjectLibrary'
 import { removeDraftIfCurrent, useEditorRecovery } from './useEditorRecovery'
 import { AccountDialog, WorkspaceDialog } from './WorkspaceDialog'
@@ -21,6 +21,7 @@ import { workspaceApi } from './workspaceApi'
 import type { Account, RunDetail, RunLocation, SavedRun, Scenario } from './workspaceApi'
 import { IntervaloPublic } from './IntervaloPublic'
 import { clinicCapacityAt, clinicPath } from './clinicDemo'
+import type { ProcessExample } from './clinicDemo'
 import { comparisonPath, setComparisonRun } from './comparisonSelection'
 import type { ComparisonRole, ComparisonSelection } from './comparisonSelection'
 import type { HistorySelection } from './ProjectRunHistory'
@@ -161,7 +162,7 @@ export function App() {
   const editHistory = useDraftHistory()
   const [draft, setDraft] = useState(exampleModel)
   const [localEdits, setLocalEdits] = useState(false)
-  const [demoCopy, setDemoCopy] = useState<SimulationRequest | null>(null)
+  const [demoCopy, setDemoCopy] = useState<ProcessExample | null>(null)
   const [selectedId, setSelectedId] = useState('recepcion')
   const [inspectorOpen, setInspectorOpen] = useState(true)
   const [status, setStatus] = useState<RunStatus>('ready')
@@ -471,17 +472,17 @@ export function App() {
     editorName.current?.focus()
   }
 
-  function loadDemoCopy(config: SimulationRequest) {
+  function loadDemoCopy(example: ProcessExample) {
     void library.chooseProject('')
-    loadDraft(fromSimulationRequest('Atención ambulatoria · copia de la demo', config))
-    setSelectedId('consulta')
+    loadDraft(fromSimulationRequest(example.name, example.config))
+    setSelectedId(example.stationId)
     setAnnouncement('Copia de la demo abierta en el editor.')
     navigate('/modelo')
   }
 
-  function openDemoModel(config: SimulationRequest) {
-    if (busy || (library.scenario ? editingScenario : localEdits)) setDemoCopy(config)
-    else loadDemoCopy(config)
+  function openDemoModel(example: ProcessExample) {
+    if (busy || (library.scenario ? editingScenario : localEdits)) setDemoCopy(example)
+    else loadDemoCopy(example)
   }
 
   async function simulate(event: FormEvent<HTMLFormElement>) {
@@ -881,13 +882,17 @@ export function App() {
                 navigate={navigate} className="button button--text">Usar como alternativa</RouteLink>
             </>
           )}>
-          {explainableResult && (
+          {({ openStation }) => explainableResult && (
             <AssistantRunExplanation
               key={`${user.id}:${savedResult.projectId}:${savedResult.runId}`}
               availability={assistantAvailability}
               projectId={savedResult.projectId}
               runId={savedResult.runId}
               disabled={busy}
+              onOpenObservation={(reference) => {
+                if (reference.station_id) openStation(reference.station_id)
+                else document.getElementById(`result-metric-${reference.metric}`)?.focus()
+              }}
             />
           )}
         </Results>
@@ -906,6 +911,7 @@ export function App() {
           availability={assistantAvailability}
           signedIn={Boolean(user)}
           editorName={draft.name}
+          baselineDraft={assistantEditor.draft}
           onClose={() => setAssistantEditor(null)}
           onApply={applyAssistantDraft}
         />

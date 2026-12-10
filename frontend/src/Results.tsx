@@ -30,18 +30,20 @@ const placeholders = {
 }
 
 function Indicator({
+  metric,
   label,
   value,
   unit,
   icon: Icon,
 }: {
+  metric: string
   label: string
   value: number | null
   unit: string
   icon: typeof Gauge
 }) {
   return (
-    <div className="indicator">
+    <div className="indicator" id={`result-metric-${metric}`} tabIndex={-1}>
       <dt><Icon size={16} aria-hidden="true" />{label}</dt>
       <dd>
         {formatNumber(value)} {value === null ? <span className="sr-only">Sin dato</span> : <span>{unit}</span>}
@@ -103,10 +105,10 @@ export function Results({ result, status, context, savedRun, comparisonActions, 
       {result && summary ? (
         <>
           <dl className="indicator-strip">
-            <Indicator label="Rendimiento" value={summary.throughput_mean_per_hour} unit="ent./h" icon={Gauge} />
-            <Indicator label="Espera promedio" value={summary.mean_wait_minutes} unit="min" icon={Hourglass} />
-            <Indicator label="Tiempo en el sistema" value={summary.mean_time_in_system_minutes} unit="min" icon={Clock3} />
-            <Indicator label={replicas > 1 ? 'Completadas por réplica' : 'Entidades completadas'} value={summary.completed_mean} unit="ent." icon={ChartNoAxesCombined} />
+            <Indicator metric="throughput" label="Rendimiento" value={summary.throughput_mean_per_hour} unit="ent./h" icon={Gauge} />
+            <Indicator metric="mean_wait" label="Espera promedio" value={summary.mean_wait_minutes} unit="min" icon={Hourglass} />
+            <Indicator metric="mean_total" label="Tiempo en el sistema" value={summary.mean_time_in_system_minutes} unit="min" icon={Clock3} />
+            <Indicator metric="completed" label={replicas > 1 ? 'Completadas por réplica' : 'Entidades completadas'} value={summary.completed_mean} unit="ent." icon={ChartNoAxesCombined} />
           </dl>
           <div className="results__details">
             <section className="results__report" aria-labelledby="station-result-title">
@@ -173,7 +175,7 @@ export function Results({ result, status, context, savedRun, comparisonActions, 
                   <dt>{replicas > 1 ? 'Admitidas por réplica' : 'Entidades admitidas'}</dt>
                   <dd>{formatNumber(summary.completed_mean + summary.pending_mean)}</dd>
                 </div>
-                <div>
+                <div id="result-metric-pending" tabIndex={-1}>
                   <dt>{replicas > 1 ? 'Pendientes por réplica' : 'Entidades pendientes'}</dt>
                   <dd>{formatNumber(summary.pending_mean)}</dd>
                 </div>

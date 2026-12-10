@@ -10,7 +10,7 @@ from pydantic import ValidationError
 
 from flowlab import llm_provider
 from flowlab.assistant import DraftSelection
-from flowlab.assistant_analysis import Selection, evidence_for
+from flowlab.assistant_analysis import Observation, Selection, evidence_for
 from flowlab.contracts import SimulationConfig
 from flowlab.llm_provider import Ollama, ProviderFailure, configured_ollama
 from flowlab.mcp_gateway import McpOllama
@@ -65,11 +65,52 @@ def test_explanation_reuses_exact_data_and_omits_undefined_wait(linear_config):
     evidence = evidence_for(parsed, simulate(parsed))
     assert "mean_wait" not in evidence.facts and "mean_total" not in evidence.facts
     assert evidence.facts["throughput"].value == 0
+    assert evidence.facts["throughput"].model_dump()["reference"] == {
+        "metric": "throughput",
+        "station_id": None,
+    }
     assert parsed.stations[0].name not in json.dumps(evidence.choices())
     evidence.verify(Selection(facts=["throughput", "pending"], inference=None, proposals=[]))
     for facts in (["throughput", "throughput"], ["invented", "pending"], ["mean_wait", "pending"]):
         with pytest.raises(ValueError, match="Referencias"):
             evidence.verify(Selection(facts=facts, inference=None, proposals=[]))
+
+
+def test_explanation_references_duplicate_station_names_by_historical_id(linear_config):
+    first = linear_config["stations"][0]
+    first.update(id="intake-original", name="Recepción histórica")
+    linear_config["stations"].append({**first, "id": "review-original"})
+    historic = SimulationConfig.model_validate(linear_config)
+    evidence = evidence_for(historic, simulate(historic))
+    expected = {
+        "throughput": ("throughput", None),
+        "completed": ("completed", None),
+        "pending": ("pending", None),
+        "mean_wait": ("mean_wait", None),
+        "mean_total": ("mean_total", None),
+        "util_1": ("utilization", "intake-original"),
+        "queue_1": ("mean_queue", "intake-original"),
+        "peak_1": ("max_queue", "intake-original"),
+        "util_2": ("utilization", "review-original"),
+        "queue_2": ("mean_queue", "review-original"),
+        "peak_2": ("max_queue", "review-original"),
+    }
+    assert {
+        key: observation.model_dump()["reference"] for key, observation in evidence.facts.items()
+    } == {
+        key: {"metric": metric, "station_id": station_id}
+        for key, (metric, station_id) in expected.items()
+    }
+    assert evidence.facts["util_1"].label == evidence.facts["util_2"].label
+    choices = evidence.choices()
+    assert choices["facts"] == {
+        key: {"value": item.value, "unit": item.unit} for key, item in evidence.facts.items()
+    }
+    assert evidence.selection_schema()["properties"]["facts"]["items"]["enum"] == list(expected)
+    assert (
+        Observation(label="Rendimiento medio", value=18, unit="ent./h").model_dump()["reference"]
+        is None
+    )
 
 
 def test_explanation_never_proposes_capacity_outside_contract(linear_config):

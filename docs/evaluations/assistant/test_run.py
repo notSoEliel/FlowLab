@@ -77,6 +77,19 @@ class EvaluatorTests(unittest.TestCase):
             ],
         }
         self.assertIsNone(check_explanation(output))
+        output["observations"][0]["reference"] = None
+        output["observations"].append({
+            "label": "Utilización de Recepción", "value": 100.0, "unit": "%",
+            "reference": {"metric": "utilization", "station_id": "recepcion"},
+        })
+        self.assertIsNone(check_explanation(output))
+        output["observations"][2]["reference"]["station_id"] = "otra-estacion"
+        self.assertIsNotNone(check_explanation(output))
+        output["observations"].pop()
+        output["observations"][0]["reference"] = {"metric": "completed", "station_id": None}
+        self.assertIsNotNone(check_explanation(output))
+        output["observations"][0]["reference"] = {"metric": "throughput", "station_id": None}
+        self.assertIsNone(check_explanation(output))
         output["observations"][1] = deepcopy(output["observations"][0])
         self.assertIsNotNone(check_explanation(output))
         output["observations"][1] = {"label": "Pendientes por réplica", "value": 4, "unit": "min"}
