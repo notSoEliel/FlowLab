@@ -4,6 +4,7 @@ from decimal import Decimal
 from hashlib import sha256
 from random import Random
 from statistics import mean, stdev
+from time import monotonic
 
 import simpy
 
@@ -20,6 +21,15 @@ from flowlab.contracts import (
     StationResult,
     Summary,
 )
+
+
+class SimulationDeadlineExceeded(RuntimeError):
+    pass
+
+
+def check_deadline(deadline: float | None) -> None:
+    if deadline is not None and monotonic() >= deadline:
+        raise SimulationDeadlineExceeded
 
 
 def sample_time(distribution: Distribution, rng: Random) -> Decimal:
@@ -111,8 +121,13 @@ class EntityTotals:
 
 
 def run_replication(
-    config: SimulationConfig, seed: int, *, queue: QueueTrace | None = None
+    config: SimulationConfig,
+    seed: int,
+    *,
+    queue: QueueTrace | None = None,
+    deadline: float | None = None,
 ) -> ReplicationResult:
+    check_deadline(deadline)
     env = simpy.Environment(initial_time=Decimal(0))
     arrivals_rng = stream(seed, "arrivals")
     stations = [
@@ -153,8 +168,14 @@ def run_replication(
     horizon = Decimal(str(config.horizon_minutes))
     # SimPy coerces a numeric run(until=...) to binary float. Step through the
     # decimal event times to exclude events exactly on the observation boundary.
+    events_until_check = 128
     while (event_minute := env.peek()) < horizon:
         env.step()
+        if deadline is not None:
+            events_until_check -= 1
+            if events_until_check == 0:
+                check_deadline(deadline)
+                events_until_check = 128
         # Simultaneous callbacks can briefly add a waiter and start its service.
         # Record the state after all events at this time have been processed.
         if (
@@ -164,6 +185,7 @@ def run_replication(
             and env.peek() != event_minute
         ):
             queue.points.append(QueuePoint(minute=float(event_minute), waiting=observed.waiting))
+    check_deadline(deadline)
     if queue is not None:
         queue.points.append(
             QueuePoint(minute=config.horizon_minutes, waiting=queue.points[-1].waiting)
@@ -207,11 +229,16 @@ def summarize(results: list[ReplicationResult]) -> Summary:
     )
 
 
-def simulate(config: SimulationConfig, *, queue: QueueTrace | None = None) -> SimulationResult:
+def simulate(
+    config: SimulationConfig,
+    *,
+    queue: QueueTrace | None = None,
+    deadline: float | None = None,
+) -> SimulationResult:
     if queue is not None and config.replications != 1:
         raise ValueError("La cronología requiere una sola réplica.")
     results = [
-        run_replication(config, seed, queue=queue)
+        run_replication(config, seed, queue=queue, deadline=deadline)
         for seed in replication_seeds(config.seed, config.replications)
     ]
     return SimulationResult(

@@ -154,3 +154,9 @@ Pasaron las pruebas dirigidas en Chromium y WebKit, además de lint, 27 unitaria
 El plan 006 permite editar la propuesta de IA y revisar cada diferencia antes de aplicarla. Las observaciones de una explicación llevan a su métrica o estación dentro de la misma ejecución. La guía abre copias de clínica y logística. En logística, SimPy produjo seis completadas, cuatro pendientes, una espera media de 2.5 min y la primera cola en Empaque al minuto 4. La copia arrojó el mismo resultado completo.
 
 Pasaron 11 pruebas dirigidas en cada navegador. Se usó Ollama real para propuesta y explicación, y respuestas controladas para aclaración y fallo del proveedor. Se inspeccionaron las capturas de la guía, la revisión y la explicación. Pasaron Ruff y el conjunto de Pytest con PostgreSQL desechable, además de lint, Vitest y build. [Evidencia](evidence/README.md#plan-006--asistente-y-casos-de-la-guía)
+
+## 10 de diciembre de 2026 · Sensibilidad y objetivos operativos
+
+El plan 007 permite comparar entre dos y cinco capacidades de una estación sin alterar el escenario guardado. El barrido de Consulta mostró el mismo resultado observado con dos y tres recursos en la clínica. Desde Comparar se pueden evaluar objetivos con las réplicas de cada ejecución histórica antes de leer el informe. Los casos con espera indefinida conservan su propio recuento y las diferencias de horizonte se muestran por ejecución.
+
+Un ensayo de 100 000 visitas planificadas tardó 0.762 s por ASGI. Se verificó el límite de carga, la propiedad, el tiempo máximo, el comportamiento del turno al desconectarse y las semillas de un caso estocástico. Los recorridos de barrido y comparación pasaron en Chromium y WebKit. [Evidencia](evidence/README.md#plan-007--experimentos-operativos)

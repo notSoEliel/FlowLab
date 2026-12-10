@@ -97,3 +97,10 @@ Cuando existe, `reference` contiene `metric` y `station_id`. Las métricas globa
 Las dos operaciones de IA son de lectura. La generación devuelve un borrador listo para revisar, sin crear proyectos ni ejecutar SimPy. Solicitar una explicación conserva la ejecución original. El cliente debe volver al editor o solicitar un análisis explícitamente si cambia la selección.
 
 Los estados 429, 502 y 503 representan capacidad ocupada, respuesta del modelo fuera del contrato y proveedor ausente o fallido. Un resultado histórico inconsistente devuelve 409 y una ejecución ajena devuelve 404. El estado configurado no acredita que Ollama esté disponible.
+# Experimentos de capacidad
+
+`POST /api/projects/{project_id}/scenarios/{scenario_id}/experiments/capacity` requiere sesión, origen autorizado y propiedad del escenario. Recibe `station_id` y `capacities`, de dos a cinco enteros distintos entre 1 y 64, incluyendo la capacidad actual de esa estación. Lee una instantánea de la configuración guardada y la usa para todo el barrido. Conserva el orden de las capacidades solicitadas y modifica solo la de la estación elegida.
+
+Devuelve `scenario_version_id`, `engine_version`, `station_id`, `station_name`, `baseline_capacity` y `variants[]` con `capacity`, `result` y `throughput_comparison`. El contraste de rendimiento reutiliza el método de comparación de ejecuciones. El contraste de la base consigo misma es `null`. Los resultados son exploratorios y la ruta no escribe escenarios ni historial.
+
+Se admiten hasta 100 000 visitas planificadas en el conjunto de capacidades. Con llegadas deshabilitadas se presupuestan cero visitas. El servidor reserva un barrido concurrente por proceso, aplica tres segundos de espera por propietario al terminar y comprueba un límite de diez segundos durante la simulación. Responde `422` ante parámetros o presupuesto inválidos, `429` con `Retry-After` cuando el turno está ocupado o el plazo del propietario sigue activo, y `503` si vence el límite. Una desconexión del cliente puede dejar el cálculo en curso hasta que termine o alcance el límite, sin escribir resultados en el historial.

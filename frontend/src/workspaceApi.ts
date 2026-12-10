@@ -110,6 +110,19 @@ export type RunComparisonResult = {
   }
 }
 
+export type CapacitySweep = {
+  scenario_version_id: string
+  engine_version: string
+  station_id: string
+  station_name: string
+  baseline_capacity: number
+  variants: {
+    capacity: number
+    result: SimulationResult
+    throughput_comparison: RunComparisonResult['uncertainty'] | null
+  }[]
+}
+
 export class WorkspaceError extends Error {
   constructor(readonly status: number, message: string) {
     super(message)
@@ -197,6 +210,9 @@ export const workspaceApi = {
     request<Scenario[]>(scenarios(projectId), signal),
   createScenario: (projectId: string, name: string, config: SimulationRequest, signal: AbortSignal) =>
     request<Scenario>(scenarios(projectId), signal, body('POST', { name, config })),
+  sweepCapacity: (projectId: string, scenarioId: string, stationId: string, capacities: number[], signal: AbortSignal) =>
+    request<CapacitySweep>(`${scenario(projectId, scenarioId)}/experiments/capacity`, signal,
+      body('POST', { station_id: stationId, capacities })),
   updateScenario: (
     projectId: string,
     current: Scenario,

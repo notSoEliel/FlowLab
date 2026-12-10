@@ -11,7 +11,7 @@ Estos planes cubren las tareas de [Próximas mejoras del sitio](../docs/ROADMAP.
 | 004 | [Biblioteca, historial y selección de ejecuciones](004-proyectos-y-ejecuciones.md) | F10, F11 | 003 | Verificado en Chromium, WebKit y PostgreSQL |
 | 005 | [Resultados, comparación privada e impresión](005-analisis-privado.md) | F12, F13, F16 | 002, 004 | Verificado en navegador y en PDF A4 |
 | 006 | [Revisión del asistente y ejemplos](006-asistente-y-ejemplos.md) | F14, F15 | 003, 005 | Verificado en Chromium, WebKit y Ollama local |
-| 007 | [Sensibilidad y objetivos operativos](007-experimentos.md) | F17, F18 | 005 | Plan listo |
+| 007 | [Sensibilidad y objetivos operativos](007-experimentos.md) | F17, F18 | 005 | Verificado en Chromium, WebKit y PostgreSQL |
 | 008 | [Intercambio de modelos](008-intercambio.md) | F19 | 003, 004 | Plan listo |
 | 009 | [Banco de pruebas y navegación del editor](009-banco-de-pruebas.md) | F22, F23 | 003, 007, 008 | Plan listo |
 | 010 | [Proyectos y fichas de decisión](010-fichas-de-decision.md) | F24, F25 | 004, 005, 009 | Plan listo |

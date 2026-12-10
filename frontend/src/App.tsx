@@ -32,7 +32,22 @@ import './intervalo-workspace.css'
 import './editor-workshop.css'
 
 const ProcessDiagram = lazy(() => import('./ProcessDiagram'))
+const CapacityExperiment = lazy(() => import('./CapacityExperiment'))
 const noHistorySelection: HistorySelection = { baseline: null, alternative: null }
+
+function CapacityPanel({ projectId, scenario, onSessionExpired }: {
+  projectId: string
+  scenario: Scenario
+  onSessionExpired: () => void
+}) {
+  const [open, setOpen] = useState(false)
+  return <details className="capacity-panel frame" onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <summary>Probar un rango de capacidades</summary>
+    {open && <Suspense fallback={<p className="workspace-state" role="status">Cargando el experimento…</p>}>
+      <CapacityExperiment projectId={projectId} scenario={scenario} onSessionExpired={onSessionExpired} />
+    </Suspense>}
+  </details>
+}
 
 function StationInspector({
   stations,
@@ -870,6 +885,10 @@ export function App() {
             <SimulationParameters draft={draft} issues={editIssues} update={(values, group) => updateDraft(values, selectedId, group)} />
           </fieldset>
         </form>
+        {user && library.project && library.scenario?.scenario_version_id && (
+          <CapacityPanel key={`${user.id}:${library.project.id}:${library.scenario.scenario_version_id}`}
+            projectId={library.project.id} scenario={library.scenario} onSessionExpired={library.sessionExpired} />
+        )}
         </>
         )}
         {(page === 'model' || page === 'results' || page === 'run') && (

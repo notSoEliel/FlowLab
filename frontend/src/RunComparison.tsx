@@ -3,6 +3,8 @@ import type { FormEvent } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { ComparisonReport } from './ComparisonReport'
 import { PrivateQueueComparison } from './PrivateQueueComparison'
+import { OperationalGoals } from './OperationalGoalPanel'
+import { isStochastic } from './operationalGoals'
 import { parseComparisonSelection, setComparisonRun } from './comparisonSelection'
 import type { ComparisonSelection } from './comparisonSelection'
 import { formatRunDate } from './simulation'
@@ -223,6 +225,8 @@ function ComparisonPanel({ projectId, projectName, revision, disabled, search, n
     : validAlternative && !validBaseline ? 'Elige la ejecución base.' : null
   const labelBase = `${formId}-baseline`
   const labelAlternative = `${formId}-alternative`
+  const baseChoice = currentRuns.find(({ id }) => id === validBaseline)
+  const alternativeChoice = currentRuns.find(({ id }) => id === validAlternative)
 
   return (
     <div className="comparison-panel">
@@ -277,6 +281,26 @@ function ComparisonPanel({ projectId, projectName, revision, disabled, search, n
       <p role="alert" className="comparison-status workspace-alert">
         {activeComparison?.status === 'error' ? activeComparison.message : activeWarning ?? activeLookupError ?? activeList?.error}
       </p>
+      {!disabled && baseChoice && alternativeChoice && baseChoice.id !== alternativeChoice.id && (
+        <OperationalGoals key={comparisonKey} getSamples={async (signal) => {
+          try {
+            return await Promise.all([
+              { role: 'Base', choice: baseChoice }, { role: 'Alternativa', choice: alternativeChoice },
+            ].map(async ({ role, choice }) => {
+              const run = await workspaceApi.getRun(projectId, choice.scenario_id, choice.id, signal)
+              if (run.id !== choice.id || run.scenario_version_id !== choice.scenario_version_id ||
+                  run.result.horizon_minutes !== choice.horizon_minutes || run.result.seed !== choice.seed ||
+                  run.result.replications.length !== choice.replications) {
+                throw new Error('La ejecución recuperada no corresponde a la selección.')
+              }
+              return { label: `${role} · ${run.scenario_name}`, result: run.result, stochastic: isStochastic(run.config) }
+            }))
+          } catch (error) {
+            if (error instanceof WorkspaceError && error.status === 401 && !signal.aborted) onSessionExpired()
+            throw error
+          }
+        }} />
+      )}
       {activeComparison?.status === 'ready' && (
         <ComparisonReport result={activeComparison.result} projectName={projectName}>
           <PrivateQueueComparison key={comparisonKey} result={activeComparison.result} projectId={projectId}

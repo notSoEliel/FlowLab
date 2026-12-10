@@ -1,0 +1,47 @@
+.experiment-goals {
+  min-inline-size: 0;
+  margin-block: 1.5rem;
+  padding: clamp(0.875rem, 2vw, 1.5rem);
+  border-block-start: 2px solid #50459d;
+  background: #f3eef8;
+  color: #25203e;
+}
+
+.experiment-goals h3 { margin-block: 0 0.9rem; }
+.experiment-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0.75rem; align-items: end; }
+.experiment-form .button { justify-self: start; }
+.experiment-note { margin-block: 0.6rem 0; color: #534863; font-size: 0.875rem; }
+.experiment-table { max-inline-size: 100%; overflow: auto; }
+.experiment-table table { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.experiment-table caption { text-align: start; font-weight: 700; margin-block-end: 0.45rem; }
+.experiment-table :is(th, td) { padding: 0.55rem 0.7rem; border-block-end: 1px solid #ccc3df; text-align: start; }
+.experiment-table td { white-space: nowrap; }
+
+.capacity-panel { margin-block: 1.2rem; padding: 0; }
+.capacity-panel > summary { cursor: pointer; padding: 1rem 1.25rem; font-weight: 650; }
+.capacity-study { padding: 0.25rem clamp(0.875rem, 2vw, 1.5rem) 1rem; color: #25203e; }
+.capacity-study > h3 { margin-block: 0 0.3rem; }
+.capacity-study > p { margin-block: 0 0.75rem; }
+.capacity-study > p:empty, .experiment-goals > p:empty { display: none; }
+.capacity-readings { margin-block-start: 1rem; max-inline-size: 100%; }
+.capacity-base { margin-inline-start: 0.4rem; color: #544980; font-size: 0.75rem; }
+.capacity-bar { display: block; min-inline-size: 4.5rem; block-size: 0.32rem; margin-block-start: 0.2rem; background: #e8e0f1; }
+.capacity-bar i { display: block; block-size: 100%; }
+.capacity-bar--wait i { background: #6a459b; }
+.capacity-bar--out i { background: #3044a3; }
+
+.experiment-mobile-label { display: none; }
+.experiment-table { container-type: inline-size; }
+@container (width < 38rem) {
+  .experiment-table :is(table, caption, tbody) { display: block; }
+  .experiment-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .experiment-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 0.55rem; border-block-end: 1px solid #ccc3df; }
+  .experiment-table th[scope="row"] { grid-column: 1 / -1; padding-block-end: 0.45rem; }
+  .experiment-table :is(th, td) { min-inline-size: 0; padding: 0.3rem 0.45rem; border: 0; white-space: normal; overflow-wrap: anywhere; }
+  .experiment-mobile-label { display: block; color: #534863; font-size: 0.8rem; }
+  th .experiment-mobile-label { display: inline; font-weight: 400; }
+}
+
+@media print {
+  .experiment-goals { display: none; }
+}

@@ -69,3 +69,7 @@ Para repetir la comparación, apunta `FLOWLAB_E2E_BASE_URL` a la instancia de pr
 `capturas/planes/006/` conserva el prompt y la respuesta de Ollama, la revisión de cambios completa, la explicación de la ejecución y la guía con las dos respuestas reales de SimPy. `interaccion-real.json` registra la propuesta, el resultado calculado y la explicación. Las pruebas controladas de aclaración e indisponibilidad se conservan en `assistant.spec.ts`.
 
 Para repetir la evidencia, configura PostgreSQL desechable y Ollama con `qwen3:4b-instruct`, activa `FLOWLAB_REQUIRE_PERSISTENCE=1` y `FLOWLAB_REQUIRE_LLM=1` y define `FLOWLAB_INTERVALO_EVIDENCE_DIR` y `FLOWLAB_ASSISTANT_EVIDENCE_DIR`. Ejecuta `npm run test:e2e -- tests/e2e/assistant.spec.ts tests/e2e/intervalo.spec.ts` en Chromium y repite con `FLOWLAB_BROWSER=webkit`.
+
+## Plan 007 · Experimentos operativos
+
+`capturas/planes/007/` conserva el barrido y las metas de la clínica a 1280 y 390 px. `desconexion.json` registra una prueba sobre Compose con 100 000 visitas posibles. Se cerró la solicitud a los 110 ms. Otro usuario recibió `429` mientras el barrido continuaba y `200` al reintentar. El escenario original conservó cero ejecuciones en su historial. La prueba ASGI de 100 000 visitas tardó 0.762 s en esta máquina. Para repetir las capturas usa `FLOWLAB_EXPERIMENT_EVIDENCE_DIR` y `npm run test:e2e -- tests/e2e/experiments.spec.ts` con PostgreSQL desechable.

@@ -18,9 +18,11 @@
 
 ## Criterios de cierre
 
-- [ ] Sensibilidad reproduce la clínica, relaciona mediciones y recursos y tiene presupuesto y ejecución acotada verificados antes de activarse en proyectos.
-- [ ] Todos los escenarios de objetivo reportan el denominador correcto y mantienen casos indefinidos visibles. Se verifica el estimador con resultados conocidos y se documenta en `docs/SIMULATION_SPEC.md`.
-- [ ] La interfaz funciona a 390 y 1280 px con controles, gráfica y tabla. El experimento no modifica la configuración de origen ni las métricas de una ejecución guardada.
-- [ ] Si se modifica la API, actualiza `docs/API_CONTRACTS.md`, prueba propiedad y límites con PostgreSQL de 000 y ejecuta desde `backend/` `uv run --locked ruff check .`, `uv run --locked ruff format --check .` y `uv run --locked pytest`. Ejecuta `npm --prefix frontend run lint`, `npm --prefix frontend run test`, `npm --prefix frontend run build` y `npm run test:e2e -- tests/e2e/comparison.spec.ts` con pruebas nuevas o ampliadas del barrido y las metas en ambos navegadores.
+- [x] Sensibilidad reproduce la clínica, relaciona mediciones y recursos y tiene presupuesto y ejecución acotada verificados antes de activarse en proyectos.
+- [x] Todos los escenarios de objetivo reportan el denominador correcto y mantienen casos indefinidos visibles. Se verifica el estimador con resultados conocidos y se documenta en `docs/SIMULATION_SPEC.md`.
+- [x] La interfaz funciona a 390 y 1280 px con controles, gráfica y tabla. El experimento no modifica la configuración de origen ni las métricas de una ejecución guardada.
+- [x] Si se modifica la API, actualiza `docs/API_CONTRACTS.md`, prueba propiedad y límites con PostgreSQL de 000 y ejecuta desde `backend/` `uv run --locked ruff check .`, `uv run --locked ruff format --check .` y `uv run --locked pytest`. Ejecuta `npm --prefix frontend run lint`, `npm --prefix frontend run test`, `npm --prefix frontend run build` y `npm run test:e2e -- tests/e2e/comparison.spec.ts` con pruebas nuevas o ampliadas del barrido y las metas en ambos navegadores.
 
 El alcance es variar la capacidad de una estación en una cadena lineal y medir umbrales sobre SimPy. Si el prototipo no demuestra un presupuesto operativo, conserva el barrido privado deshabilitado y documenta la medición. Si el intervalo aún requiere validación, mantén disponible el recuento de objetivos sobre ejecuciones existentes con su alcance descriptivo y registra el trabajo estadístico pendiente.
+
+Se verificó el presupuesto en ASGI y la desconexión por HTTP en Compose. El límite privado es 100 000 visitas, con un turno por proceso y comprobación de diez segundos dentro del motor. Las capturas de escritorio y móvil y el registro del ensayo están en el material auxiliar indicado en [evidence/README.md](../docs/evidence/README.md#plan-007--experimentos-operativos).

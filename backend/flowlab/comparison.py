@@ -120,13 +120,26 @@ def confidence_interval(
 
 
 def throughput_uncertainty(baseline: SavedResult, alternative: SavedResult) -> Uncertainty:
-    if baseline.choice.horizon_minutes != alternative.choice.horizon_minutes:
+    return throughput_uncertainty_for_results(
+        baseline.result,
+        alternative.result,
+        same_engine=baseline.choice.engine_version == alternative.choice.engine_version,
+    )
+
+
+def throughput_uncertainty_for_results(
+    baseline: SimulationResult,
+    alternative: SimulationResult,
+    *,
+    same_engine: bool,
+) -> Uncertainty:
+    if baseline.horizon_minutes != alternative.horizon_minutes:
         return Uncertainty(reason="different_horizon")
-    if baseline.choice.engine_version != alternative.choice.engine_version:
+    if not same_engine:
         return Uncertainty(reason="different_engine")
 
-    a = {row.seed: row.throughput_per_hour for row in baseline.result.replications}
-    b = {row.seed: row.throughput_per_hour for row in alternative.result.replications}
+    a = {row.seed: row.throughput_per_hour for row in baseline.replications}
+    b = {row.seed: row.throughput_per_hour for row in alternative.replications}
     if min(len(a), len(b)) < MIN_REPLICATIONS:
         return Uncertainty(reason="few_replications")
 

@@ -57,8 +57,8 @@ La variante **Intervalo** sigue como dirección visual. La portada puede usar un
 
 ### Prioridad 2 · Experimentos que amplían el producto
 
-- [ ] **Explorar la sensibilidad a la capacidad.** Probar una serie acotada de capacidades para una estación y mostrar en una sola gráfica el intercambio entre espera, salidas y recursos. Definir el presupuesto de simulación y las reglas estadísticas antes de habilitar el barrido en proyectos propios.
-- [ ] **Evaluar objetivos operativos.** Permitir que el analista declare un límite de espera o una meta de salidas antes de comparar. Mostrar qué alternativas cumplen el objetivo medido, con resultados por réplica y su incertidumbre cuando proceda. Evitar inferir costos que el modelo no contiene.
+- [x] **Explorar la sensibilidad a la capacidad.** Probar una serie acotada de capacidades para una estación y mostrar en una sola gráfica el intercambio entre espera, salidas y recursos. Definir el presupuesto de simulación y las reglas estadísticas antes de habilitar el barrido en proyectos propios.
+- [x] **Evaluar objetivos operativos.** Permitir que el analista declare un límite de espera o una meta de salidas antes de comparar. Mostrar qué alternativas cumplen el objetivo medido, con resultados por réplica y su incertidumbre cuando proceda. Evitar inferir costos que el modelo no contiene.
 - [ ] **Probar el intercambio de modelos.** Explorar exportación e importación del JSON de configuración, con previsualización editable, validación y creación de un escenario nuevo. Comprobar la ida y vuelta con misma semilla y los mismos resultados.
 
 ### Siguiente ronda · Diseño y flujo de trabajo de Intervalo
