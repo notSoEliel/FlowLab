@@ -8,3 +8,5 @@
 4. Incorporar encuadre y búsqueda por nombre de estación dentro del editor. Añadir una paleta pequeña para ir a una estación, encuadrar y abrir la prueba. La apertura por teclado ignora campos editables. Mantener las acciones visibles y enfocar el nodo o control al cerrar.
 
 **Aceptación.** Reproducir el cambio de Consulta sobre una copia de la clínica, comprobar que el inspector sigue identificando base y prueba al volver y guardar solo al confirmarlo. Repetir con un borrador editado, una estación con nombre duplicado, 12 estaciones, teclado y movimiento reducido. Registrar captura a 1440 y 1280 px y probar que la lista móvil mantiene la edición básica.
+
+**Verificación.** Los recorridos de Chromium y WebKit cubrieron ambos orígenes, confirmación de guardado, búsqueda de dos estaciones con el mismo nombre y selección de la duodécima. Se inspeccionó el panel en escritorio y se comprobó el caso móvil con axe. [Evidencia](../docs/evidence/README.md#plan-009--pruebas-temporales-y-búsqueda)

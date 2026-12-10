@@ -180,3 +180,9 @@ El editor permite buscar estaciones por nombre y posición, encuadrar el proceso
 ## 10 de diciembre de 2026 · Actividad y fichas de decisión
 
 La vista previa del proyecto abre el proceso, su última ejecución y la ficha fijada. El modelo actual se identifica como posterior cuando difiere de la revisión ejecutada. Cada ficha registra el par y una conclusión opcional. Su enlace recupera las ejecuciones históricas, y la impresión A4 incluye conclusión, resultados y procedencia. Si se elimina una ejecución se conserva el texto de la ficha y se informa que falta esa fuente. El acceso y la fijación se comprobaron con otra cuenta. [Evidencia](evidence/README.md#plan-010--ficha-de-decisión)
+
+## 10 de diciembre de 2026 · Portada y modo presentación
+
+La portada enlaza la ilustración con la estación de Consulta y la presentación recorre cola, cambio y resultado con un cursor compartido. A 1280 × 720, la vista contiene las dos trazas, el reloj y la lectura de ambas series. El ensayo automatizado conserva las observaciones originales de SimPy. Se verificaron los enlaces directos, la vuelta al editor y el movimiento reducido en Chromium y WebKit.
+
+La matriz final conserva 34 estados sin desbordamiento de página ni hallazgos en las reglas de axe ejecutadas. Las medianas locales de tres cargas frías pasaron de 84 a 60 ms en portada y se mantuvieron en 60 ms en editor entre `05cf401` y `7b30f12`. El CLS se mantuvo en 0 y 0.006, respectivamente. La portada transfirió 2 290 bytes adicionales de JavaScript y 921 bytes de CSS. La traza de reproducción del caso público no registró tareas de 50 ms o más en Chromium. [Evidencia](evidence/README.md#plan-011--portada-y-modo-presentación)

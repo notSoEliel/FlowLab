@@ -8,3 +8,5 @@
 4. Ensayar el recorrido a 1280 × 720. Incluir portada, clínica y una visita al editor si queda tiempo. Registrar duración y capturas de la ejecución real. Verificar navegación atrás, enlace directo, foco, pausa, Escape, lectura móvil y movimiento reducido. Repetir en Chromium y WebKit.
 
 **Aceptación.** Proyectar el recorrido completo en menos de cuatro minutos. La cola de un recurso marca una persona al minuto 10 y la comparación conserva 13 y 0 min de espera media, con 14 y 18 completadas. Las transiciones conservan el foco, los rótulos son legibles a 1280 × 720 y la portada pasa la comprobación de rendimiento y lectura a 320 y 390 px.
+
+**Verificación.** Los tres momentos se recorrieron con teclado y un único cursor en Chromium y WebKit. La gráfica completa cabe a 1280 × 720. La apertura directa a 390 px pasó con movimiento reducido. El ensayo automatizado y las respuestas originales se guardaron en material auxiliar. [Evidencia](../docs/evidence/README.md#plan-011--portada-y-modo-presentación)

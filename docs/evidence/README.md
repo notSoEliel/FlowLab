@@ -94,4 +94,4 @@ Para repetir, utiliza `capturar.mjs` y `medir.mjs` en `antes-2989d92/`, `traza-l
 
 ## Plan 011 · Portada y modo presentación
 
-`capturas/planes/011/` conserva la portada, los tres momentos a 1280 × 720 px, el resultado a 390 px y el editor abierto desde la demo. `ensayo.json` registra el flujo automatizado con teclado y las dos respuestas originales de SimPy. `presentation.spec.ts` verifica el enlace directo, la pausa, las flechas, Escape, la continuidad del reloj, el regreso al editor y movimiento reducido.
+`capturas/planes/011/` conserva la portada, los tres momentos a 1280 × 720 px, el resultado a 390 px y el editor abierto desde la demo. `ensayo.json` registra el flujo automatizado con teclado y las dos respuestas originales de SimPy. `presentation.spec.ts` verifica el enlace directo, la pausa, las flechas, Escape, la continuidad del reloj, el regreso al editor y movimiento reducido. `verificacion/` conserva 26 capturas equivalentes, el informe de axe en 34 estados y tres cargas frías por ruta para `7b30f12`.

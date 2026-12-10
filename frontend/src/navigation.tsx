@@ -77,7 +77,11 @@ export function useNavigation() {
       window.cancelAnimationFrame(focusFrame)
       if (pathname !== previous.pathname || hash !== previous.hash) {
         focusFrame = window.requestAnimationFrame(() => {
-          if (routeAddress(window.location) === nextAddress) focusLocation(hash, false)
+          if (routeAddress(window.location) !== nextAddress) return
+          const target = hash && document.getElementById(hash.slice(1))
+          // A native fragment link may have already focused the target and the user moved on inside it.
+          if (pathname === previous.pathname && target && target.contains(document.activeElement)) return
+          focusLocation(hash, false)
         })
       }
     }
