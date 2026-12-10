@@ -79,6 +79,8 @@ function isModelDraft(value: unknown): value is ModelDraft {
   return isRecord(value) && typeof value.name === 'string' && typeof value.horizon === 'string' &&
     typeof value.seed === 'string' && typeof value.replications === 'string' &&
     isRecord(value.arrivals) && typeof value.arrivals.enabled === 'boolean' &&
+    (value.arrivals.disabledLimit === undefined || (typeof value.arrivals.disabledLimit === 'number' &&
+      Number.isInteger(value.arrivals.disabledLimit) && value.arrivals.disabledLimit >= 0 && value.arrivals.disabledLimit <= 5000)) &&
     typeof value.arrivals.limit === 'string' && isDraftDistribution(value.arrivals.interval) &&
     Array.isArray(value.stations) && value.stations.every(isStationDraft)
 }

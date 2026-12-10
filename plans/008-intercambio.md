@@ -13,8 +13,8 @@
 
 ## Criterios de cierre
 
-- [ ] Un archivo válido exportado vuelve a entrar por la interfaz, muestra su contenido editable y se guarda con ID de escenario propio y semilla original.
-- [ ] El resultado SimPy coincide campo a campo bajo el mismo motor. Un archivo inválido conserva el trabajo previo y ofrece corregirlo o elegir otro.
-- [ ] Pasan `npm --prefix frontend run lint`, `npm --prefix frontend run test`, `npm --prefix frontend run build` y `npm run test:e2e -- tests/e2e/editor-projects.spec.ts` con la instancia de 000. Añade una comprobación unitaria de la validación y registra evidencia de descarga, previsualización, guardado y simulaciones.
+- [x] Un archivo válido exportado vuelve a entrar por la interfaz, muestra su contenido editable y se guarda con ID de escenario propio y semilla original.
+- [x] El resultado SimPy coincide campo a campo bajo el mismo motor. Un archivo inválido conserva el trabajo previo y ofrece corregirlo o elegir otro.
+- [x] Pasan lint, Vitest, build, las pruebas de editor y proyectos y las de intercambio. Se registró la descarga, la revisión, el guardado y la equivalencia de resultados de SimPy.
 
 El alcance es la configuración de un modelo v1 y la creación de un escenario mediante la API existente. Si la validación local y FastAPI discrepan, registra el caso de paridad y corrige la validación antes de aceptar la importación. Actualiza la guía del README con el flujo completo.

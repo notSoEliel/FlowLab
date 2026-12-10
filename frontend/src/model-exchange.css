@@ -1,0 +1,11 @@
+.model-import { inline-size: min(46rem, calc(100% - 1.5rem)); overscroll-behavior: contain; }
+.model-import::backdrop { overflow: hidden; overscroll-behavior: contain; }
+.model-import__body { padding: clamp(0.875rem, 2.5vw, 1.5rem); }
+.model-import__body h3 { margin-block: 0 0.4rem; }
+.model-import__fields { min-inline-size: 0; padding: 0; margin: 0; border: 0; }
+.model-import__fields input[type="file"] { max-inline-size: 100%; }
+.model-import__status:empty { display: none; }
+.model-import__preview { margin-block: 1rem; padding-block-start: 1rem; border-block-start: 2px solid #50459d; }
+.model-import__file { overflow-wrap: anywhere; margin-block: 0 0.85rem; color: #534863; }
+.model-import__preview > .field { margin-block: 0.85rem; }
+.model-exchange-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-block: 0.6rem; }

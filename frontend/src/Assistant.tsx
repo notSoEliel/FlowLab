@@ -57,7 +57,7 @@ function AssistantProvenance({ model, version }: { model: string; version: strin
   return <p className="assistant-provenance">Modelo {model} <span>Prompt {version}</span></p>
 }
 
-function DraftStation({ station, index, total, update, move }: {
+export function DraftStation({ station, index, total, update, move }: {
   station: StationDraft
   index: number
   total: number
@@ -71,7 +71,7 @@ function DraftStation({ station, index, total, update, move }: {
       <div className="assistant-station__fields">
         <div className="field">
           <label htmlFor={id}>Nombre de la estación</label>
-          <input id={id} value={station.name} maxLength={80} required
+          <input id={id} value={station.name} maxLength={160} required
             onChange={(event) => update({ ...station, name: event.target.value })} />
         </div>
         <NumberField label="Capacidad" unit="recursos" min={1} max={limits.capacity}

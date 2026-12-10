@@ -73,3 +73,7 @@ Para repetir la evidencia, configura PostgreSQL desechable y Ollama con `qwen3:4
 ## Plan 007 · Experimentos operativos
 
 `capturas/planes/007/` conserva el barrido y las metas de la clínica a 1280 y 390 px. `desconexion.json` registra una prueba sobre Compose con 100 000 visitas posibles. Se cerró la solicitud a los 110 ms. Otro usuario recibió `429` mientras el barrido continuaba y `200` al reintentar. El escenario original conservó cero ejecuciones en su historial. La prueba ASGI de 100 000 visitas tardó 0.762 s en esta máquina. Para repetir las capturas usa `FLOWLAB_EXPERIMENT_EVIDENCE_DIR` y `npm run test:e2e -- tests/e2e/experiments.spec.ts` con PostgreSQL desechable.
+
+## Plan 008 · Intercambio de modelos
+
+`capturas/planes/008/` conserva la revisión editable, la confirmación móvil, el JSON exportado y las respuestas de SimPy antes y después de importar el modelo estocástico. Para repetir la evidencia, define `FLOWLAB_MODEL_EXCHANGE_EVIDENCE_DIR` y ejecuta `npm run test:e2e -- tests/e2e/model-exchange.spec.ts` con PostgreSQL desechable.

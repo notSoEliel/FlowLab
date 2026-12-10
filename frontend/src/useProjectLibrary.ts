@@ -177,6 +177,10 @@ export function useProjectLibrary({
     })
   }
 
+  function receiveImportedScenario(targetProjectId: string, created: Scenario) {
+    if (targetProjectId === projectId) setScenarios((current) => [created, ...current.filter(({ id }) => id !== created.id)])
+  }
+
   function updateScenario(changes: () => { name?: string; config?: SimulationRequest }, renamed?: (name: string) => void) {
     if (!scenario) return Promise.resolve(false)
     return perform('Guardando cambios…', (signal) => workspaceApi.updateScenario(projectId, scenario, changes(), signal), (updated) => {
@@ -225,7 +229,7 @@ export function useProjectLibrary({
   return {
     projects, scenarios, history, runsRevision, project, scenario, pending, error, notice, conflict,
     listProjects, chooseProject, createProject, renameProject, removeProject,
-    chooseScenario, reloadScenario, createScenario, updateScenario, removeScenario,
+    chooseScenario, reloadScenario, createScenario, receiveImportedScenario, updateScenario, removeScenario,
     unbindScenario, runStored, openRun, logout, clearError: () => setError(''),
     receiveProjects: setProjects, reportError: setError, sessionExpired,
   }

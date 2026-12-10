@@ -16,6 +16,10 @@ El simulador permite editar una cadena de estaciones, configurar llegadas y recu
 
 En **Proyectos**, pulsa **Continuar** para abrir el último escenario del proyecto en este navegador. Al volver a un escenario con una edición local, usa **Retomar borrador** o **Descartar borrador**. Si la revisión guardada cambió, puedes recuperar tu edición y guardarla como alternativa. Si el navegador bloquea el almacenamiento, avisa al editar y permite seguir simulando y guardando como de costumbre.
 
+Para probar varias capacidades sobre una misma versión guardada, abre **Probar un rango de capacidades** debajo del editor. Elige una estación y un intervalo de dos a cinco capacidades que incluya la capacidad guardada. En el barrido o al elegir dos ejecuciones en **Comparar**, usa **Objetivos por réplica** para evaluar una espera máxima, un mínimo de completadas o ambas condiciones.
+
+Usa **Descargar modelo actual** para obtener un JSON con el modelo que ves en el editor, incluidas las ediciones validadas, las distribuciones y la semilla. Desde el editor o **Proyectos**, abre **Importar modelo**, elige un JSON de hasta 64 KiB y revisa los parámetros. Puedes corregir el nombre, los tiempos y el orden de estaciones antes de elegir el proyecto de destino y pulsar **Guardar como escenario nuevo**. Puedes empezar la revisión sin sesión y continuarla después de iniciar sesión. El CSV se descarga desde Resultados.
+
 - **Duplicar**, en **Escenarios del proyecto**, copia la configuración guardada del escenario elegido y crea otro escenario con nombre propio.
 - **Guardar como alternativa**, en el editor, usa la configuración que estás editando. Puedes ejecutar ambas versiones y compararlas sin alterar la configuración ni el historial del escenario base.
 

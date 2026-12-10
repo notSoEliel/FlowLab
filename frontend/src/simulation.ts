@@ -32,7 +32,7 @@ export type ModelDraft = {
   horizon: string
   seed: string
   replications: string
-  arrivals: { enabled: boolean; limit: string; interval: DraftDistribution }
+  arrivals: { enabled: boolean; limit: string; interval: DraftDistribution; disabledLimit?: number }
   stations: StationDraft[]
 }
 
@@ -150,12 +150,12 @@ export function validateModelDraft(draft: ModelDraft): DraftValidation {
     : null
   const arrivalLimit = draft.arrivals.enabled
     ? parseNumber(draft.arrivals.limit, 'El límite de llegadas', { field: 'arrivalLimit' }, 0, limits.arrivalLimit, true)
-    : 0
+    : parseNumber(String(draft.arrivals.disabledLimit ?? 0), 'El límite de llegadas', { field: 'arrivalLimit' }, 0, limits.arrivalLimit, true)
 
   if (draft.stations.length < 1 || draft.stations.length > limits.stations) {
     issues.push({ field: 'stations', message: `El modelo debe tener entre 1 y ${limits.stations} estaciones.` })
   }
-  if (arrivalLimit !== null && replications !== null && arrivalLimit * draft.stations.length * replications > limits.visits) {
+  if (draft.arrivals.enabled && arrivalLimit !== null && replications !== null && arrivalLimit * draft.stations.length * replications > limits.visits) {
     issues.push({
       field: 'visits',
       message: 'Reduce el límite de llegadas, las estaciones o las réplicas. El máximo es 100 000 visitas previstas.',
@@ -165,7 +165,7 @@ export function validateModelDraft(draft: ModelDraft): DraftValidation {
   const stations = draft.stations.flatMap((station, index) => {
     const stationId = station.id
     const name = station.name.trim()
-    const validName = Boolean(name) && name.length <= 80
+    const validName = name.length > 0 && Array.from(name).length <= 80 && !name.includes('\u0000') && !/\p{Surrogate}/u.test(name)
     if (!validName) {
       issues.push({ field: 'stationName', stationId, message: `Escribe un nombre de hasta 80 caracteres para la estación ${index + 1}.` })
     }
@@ -287,6 +287,7 @@ export function fromSimulationRequest(name: string, config: SimulationRequest): 
       enabled: arrivals.interval !== null,
       interval: arrivals.interval ? draftDistribution(arrivals.interval) : { kind: 'constant', time: '6' },
       limit: String(arrivals.limit),
+      ...(arrivals.interval === null && arrivals.limit !== 0 ? { disabledLimit: arrivals.limit } : {}),
     },
     stations: config.stations.map((station) => ({
       id: station.id,

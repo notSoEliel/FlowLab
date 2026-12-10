@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent } from 'react'
 import {
-  ArrowDown, ArrowUp, ChevronDown, CircleAlert, FlaskConical, Pencil, Play, Redo2, RotateCcw, Settings2, Sparkles, Trash2, Undo2,
+  ArrowDown, ArrowUp, ChevronDown, CircleAlert, Download, FlaskConical, Pencil, Play, Redo2, RotateCcw, Settings2, Sparkles, Trash2, Undo2, Upload,
 } from 'lucide-react'
 import { AssistantDraftDialog, AssistantRunExplanation, useAssistantStatus } from './Assistant'
 import { DistributionFields, editorFieldId, NumberField, SimulationParameterFields } from './fields'
@@ -30,9 +30,11 @@ import { useClinicSession } from './useClinicSession'
 import { useDraftHistory } from './useDraftHistory'
 import './intervalo-workspace.css'
 import './editor-workshop.css'
+import './model-exchange.css'
 
 const ProcessDiagram = lazy(() => import('./ProcessDiagram'))
 const CapacityExperiment = lazy(() => import('./CapacityExperiment'))
+const ModelImportDialog = lazy(() => import('./ModelImportDialog'))
 const noHistorySelection: HistorySelection = { baseline: null, alternative: null }
 
 function CapacityPanel({ projectId, scenario, onSessionExpired }: {
@@ -101,7 +103,7 @@ function StationInspector({
           <input
             id={nameId}
             value={station.name}
-            maxLength={80}
+            maxLength={160}
             required
             aria-invalid={Boolean(nameIssue) || undefined}
             aria-describedby={nameIssue ? `${nameId}-hint` : undefined}
@@ -177,6 +179,8 @@ export function App() {
   const editHistory = useDraftHistory()
   const [draft, setDraft] = useState(exampleModel)
   const [localEdits, setLocalEdits] = useState(false)
+  const [modelImport, setModelImport] = useState<{ owner?: string } | null>(null)
+  const requestedImport = useRef<string | null>(null)
   const [demoCopy, setDemoCopy] = useState<ProcessExample | null>(null)
   const [selectedId, setSelectedId] = useState('recepcion')
   const [inspectorOpen, setInspectorOpen] = useState(true)
@@ -262,6 +266,7 @@ export function App() {
     showRun: showSavedRun,
     expireSession: () => {
       setUser(null)
+      setModelImport(null)
       setRecentProjects({})
       setHistoryDraft(null)
       setRouteNotice('')
@@ -270,6 +275,13 @@ export function App() {
     },
   })
   const { receiveProjects, reportError } = library
+
+  useEffect(() => {
+    if (requestedImport.current && library.scenario?.id === requestedImport.current) {
+      requestedImport.current = null
+      editorName.current?.focus()
+    }
+  }, [library.scenario?.id])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -361,6 +373,7 @@ export function App() {
     sessionRequest.current?.abort()
     setAssistantEditor(null)
     setUser(account)
+    setModelImport((current) => current && !current.owner ? { owner: account.id } : current)
     setRecentProjects(readRecentProjects(account.id).value)
     setSessionKnown(true)
     void library.listProjects()
@@ -498,6 +511,29 @@ export function App() {
   function openDemoModel(example: ProcessExample) {
     if (busy || (library.scenario ? editingScenario : localEdits)) setDemoCopy(example)
     else loadDemoCopy(example)
+  }
+
+  async function exportModel() {
+    const validation = validateModelDraft(draft)
+    if (!validation.request) {
+      setShowIssues(true)
+      requestAnimationFrame(() => document.getElementById('editor-issues')?.focus())
+      return
+    }
+    try {
+      const { downloadModelFile } = await import('./modelExchange')
+      downloadModelFile(validation.request, draft.name)
+      setAnnouncement('Archivo de configuración descargado.')
+    } catch {
+      setError('No se pudo descargar el modelo. Vuelve a intentarlo.')
+    }
+  }
+
+  function openImportedModel(projectId: string, scenario: Scenario) {
+    setModelImport(null)
+    requestedImport.current = scenario.id
+    setRouteNotice('')
+    navigate(projectPath('model', projectId, scenario.id))
   }
 
   async function simulate(event: FormEvent<HTMLFormElement>) {
@@ -697,6 +733,10 @@ export function App() {
           {page === 'history' && <p>Recupera la configuración y las métricas de cada ejecución guardada.</p>}
           {page === 'compare' && <p>Elige dos ejecuciones del mismo proyecto para medir el efecto de un cambio.</p>}
           {page === 'projects' && user && <p>Abre un proyecto para continuar con sus escenarios.</p>}
+          {page === 'projects' && user && <div className="model-exchange-actions">
+            <button type="button" className="button button--secondary" aria-haspopup="dialog" disabled={busy}
+              onClick={() => setModelImport({ owner: user.id })}><Upload size={16} aria-hidden="true" /> Importar modelo</button>
+          </div>}
         </header>
         <div className="sr-only" role="status">{announcement}</div>
         {page === 'missing' ? (
@@ -810,6 +850,13 @@ export function App() {
                 </button>
               </div>
             </header>
+            <div className="model-exchange-actions" role="group" aria-label="Archivos de configuración">
+              <button type="button" className="button button--text" onClick={() => void exportModel()}>
+                <Download size={16} aria-hidden="true" /> Descargar modelo actual
+              </button>
+              <button type="button" className="button button--text" aria-haspopup="dialog" disabled={!sessionKnown}
+                onClick={() => setModelImport({ owner: user?.id })}><Upload size={16} aria-hidden="true" /> Importar modelo</button>
+            </div>
             <div className="workshop-parameters" aria-label="Parámetros actuales">
               <button type="button" onClick={() => focusEditorField('horizon')}>Horizonte <strong>{draft.horizon || '—'} min</strong></button>
               <button type="button" onClick={() => focusEditorField('replications')}>Réplicas <strong>{draft.replications || '—'}</strong></button>
@@ -934,6 +981,15 @@ export function App() {
           onClose={() => setAssistantEditor(null)}
           onApply={applyAssistantDraft}
         />
+      )}
+      {modelImport && (!modelImport.owner || modelImport.owner === user?.id) && (
+        <Suspense fallback={<p className="workspace-state" role="status">Cargando importación…</p>}>
+          <ModelImportDialog projects={library.projects} accountId={user?.id} canOpen={
+            !(library.scenario ? editingScenario : localEdits) || draftProtected}
+            onClose={() => setModelImport(null)} onSignIn={() => setAccountDialogOpen(true)}
+            onSave={library.receiveImportedScenario} onOpen={openImportedModel} onExpired={library.sessionExpired}
+            onNewProject={(project) => receiveProjects((current) => [project, ...(current ?? [])])} />
+        </Suspense>
       )}
       {accountDialogOpen ? <AccountDialog onClose={() => setAccountDialogOpen(false)} onSignIn={signIn} /> : null}
       {demoCopy && (

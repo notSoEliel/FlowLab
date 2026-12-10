@@ -160,3 +160,9 @@ Pasaron 11 pruebas dirigidas en cada navegador. Se usó Ollama real para propues
 El plan 007 permite comparar entre dos y cinco capacidades de una estación sin alterar el escenario guardado. El barrido de Consulta mostró el mismo resultado observado con dos y tres recursos en la clínica. Desde Comparar se pueden evaluar objetivos con las réplicas de cada ejecución histórica antes de leer el informe. Los casos con espera indefinida conservan su propio recuento y las diferencias de horizonte se muestran por ejecución.
 
 Un ensayo de 100 000 visitas planificadas tardó 0.762 s por ASGI. Se verificó el límite de carga, la propiedad, el tiempo máximo, el comportamiento del turno al desconectarse y las semillas de un caso estocástico. Los recorridos de barrido y comparación pasaron en Chromium y WebKit. [Evidencia](evidence/README.md#plan-007--experimentos-operativos)
+
+## 10 de diciembre de 2026 · Intercambio de modelos
+
+El plan 008 añade descarga de la configuración y una vista previa editable en el navegador. Se puede iniciar la revisión antes de entrar a una cuenta. Para guardar, se comprueban la sesión y el proyecto y se crea un escenario nuevo. Se probó que un archivo inválido conserva la revisión anterior, que abrir la copia enfoca el editor y que un cambio de cuenta durante la vista previa impide guardar bajo una identidad distinta.
+
+La clínica determinista y una configuración estocástica de seis réplicas reprodujeron todos sus indicadores y semillas con la misma versión de SimPy. Pasaron ocho pruebas dirigidas de editor, proyectos e intercambio en Chromium, y las dos de intercambio en WebKit. [Evidencia](evidence/README.md#plan-008--intercambio-de-modelos)
