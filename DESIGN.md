@@ -129,3 +129,17 @@ El diagrama de la clínica coloca una marca por entidad en espera frente a Consu
 Se probaron dos composiciones en la aplicación. A 1280 px, el diagrama ocupa 869 px con el inspector lateral visible y 1196 px al ocultarlo. El inspector empieza visible para configurar las estaciones. Al trabajar con cadenas largas se puede plegar y volver a abrir al seleccionar una estación. En móvil, la lista numerada permite seleccionar la estación y leer su nombre sin ampliar el diagrama. Los botones de deshacer y rehacer, y los enlaces a horizonte, réplicas y llegadas, se mantienen próximos a Ejecutar.
 
 Para el arrastre se comparó un desplazamiento provisional de nodos y flechas con una marca de inserción sobre un trazado estable. Se usa la marca con el índice de destino. El orden cambia al soltar. La selección de la estación y su inspector siguen vinculados por ID, incluidos los enlaces desde errores de validación.
+
+## Banco de pruebas en el editor
+
+Se estudiaron dos composiciones a 1280 px. La prueba dentro del inspector entregaba acceso inmediato al ajuste, a costa de desplazar las propiedades de la estación. La prueba inferior permite leer el modelo base, la prueba y sus unidades con el ancho completo y conserva el inspector para editar. Se eligió la segunda. La paleta presenta primero las acciones del lienzo y agrupa por separado los resultados de búsqueda de estaciones. El orden visible distingue estaciones con el mismo nombre. El foco vuelve a la propiedad o al control elegido y `Alt+K` se ignora en campos editables.
+
+## Actividad y fichas de proyecto
+
+Se plantearon una vista centrada en la última decisión y una entrada centrada en el proceso. Se eligió conservar el proceso y la acción de continuar en la vista previa. La ejecución histórica y la ficha fijada se leen inmediatamente debajo, y cada una abre un destino específico. Una ficha distingue la conclusión escrita, los datos históricos y la fecha de registro. Al desaparecer una fuente, conserva la conclusión y muestra el estado de los datos.
+
+## Portada y presentación
+
+La composición con dos trazas en el hero permitía ver el resultado al primer vistazo y competía por espacio con el selector y la ilustración. Se eligió conectar la ilustración con Consulta mediante el indicador de recursos y continuar debajo con Recepción, Consulta y Alta. La lectura cambia al cambiar la capacidad o al recibir resultados. Se conservan la escala de la imagen y el espacio de los indicadores.
+
+En el modo presentación, el fondo violeta de Intervalo sostiene tres momentos. La gráfica clara conserva la posición, la escala y el reloj mientras el contenido lateral pasa de espera a recursos y a resultados. El título toma el foco al cambiar de momento. Los enlaces permiten abrir cada momento directamente, y Escape devuelve a la comparación de la demo. Las transiciones de opacidad y posición son breves y se aplican solo con movimiento permitido. La gráfica, los datos y los controles permanecen disponibles en movimiento reducido.

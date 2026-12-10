@@ -65,9 +65,10 @@ export function useQueueTimeline(
   horizon: number,
   landmarks: readonly (number | null)[],
   onMinuteChange?: (minute: number) => void,
+  startAt = 0,
 ) {
   const minutes = useMemo(() => queueTimelineMinutes(horizon, landmarks), [horizon, landmarks])
-  const [cursor, setCursor] = useState({ tick: 0, playing: false })
+  const [cursor, setCursor] = useState(() => ({ tick: Math.max(0, minutes.indexOf(startAt)), playing: false }))
   const { playing } = cursor
   const timelineMax = minutes.length - 1
   const tick = Math.min(cursor.tick, timelineMax)

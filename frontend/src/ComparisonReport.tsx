@@ -185,10 +185,11 @@ function ConfigurationChanges({ baseline_config, alternative_config }: Pick<RunC
   )
 }
 
-export function ComparisonReport({ result, projectName, children }: {
+export function ComparisonReport({ result, projectName, children, decision }: {
   result: RunComparisonResult
   projectName: string
   children?: ReactNode
+  decision?: ReactNode
 }) {
   const headingId = useId()
   const report = useRef<HTMLElement>(null)
@@ -226,6 +227,7 @@ export function ComparisonReport({ result, projectName, children }: {
           <Printer size={16} aria-hidden="true" /> Imprimir comparación
         </button>
       </header>
+      {decision}
       <ConfigurationChanges baseline_config={result.baseline_config} alternative_config={result.alternative_config} />
       <section className="comparison-results">
         <div className="comparison-results__heading">

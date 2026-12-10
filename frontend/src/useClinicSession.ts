@@ -38,7 +38,11 @@ export function useClinicSession() {
     }
   }
 
-  return { records, pending, failed, cancel, simulate }
+  function remember(results: ClinicRecords) {
+    setRecords((previous) => ({ ...previous, ...results }))
+  }
+
+  return { records, pending, failed, cancel, simulate, remember }
 }
 
 export type ClinicSession = ReturnType<typeof useClinicSession>

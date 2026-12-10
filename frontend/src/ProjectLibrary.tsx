@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { ArrowRight, ChevronDown, Copy, FolderOpen, LogOut, Play, Plus, RotateCcw, Save, Trash2 } from 'lucide-react'
 import type { ProjectLibrary } from './useProjectLibrary'
 import type { Account, Project, SavedRun, Scenario } from './workspaceApi'
@@ -14,6 +14,7 @@ import './editor-workshop.css'
 import './project-directory.css'
 
 const RunComparison = lazy(() => import('./RunComparison'))
+const ProjectDecisions = lazy(() => import('./DecisionCards').then((module) => ({ default: module.ProjectDecisions })))
 
 type PanelView = 'projects' | 'model' | 'history' | 'compare'
 
@@ -43,11 +44,12 @@ function normalizedName(name: string) {
   return name.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es-PA').trim()
 }
 
-function ProjectPreview({ project, scenarioName, currentConfig, loading }: {
+function ProjectPreview({ project, scenarioName, currentConfig, loading, children }: {
   project: Project | undefined
   scenarioName: string | undefined
   currentConfig: SimulationRequest | undefined
   loading: boolean
+  children?: ReactNode
 }) {
   const stations = currentConfig?.stations ?? []
   const remaining = stations.length - previewStationLimit
@@ -77,6 +79,7 @@ function ProjectPreview({ project, scenarioName, currentConfig, loading }: {
           ) : (
             <p>Este proyecto todavía no tiene escenarios guardados.</p>
           )}
+          {children}
         </>
       ) : (
         <p>Selecciona el nombre de un proyecto para ver sus estaciones.</p>
@@ -86,7 +89,7 @@ function ProjectPreview({ project, scenarioName, currentConfig, loading }: {
 }
 
 function ProjectDirectory({
-  projects, activeProject, previewScenario, loadingPreview, recentProjects, disabled, selectProject, openEditor,
+  projects, activeProject, previewScenario, loadingPreview, recentProjects, disabled, selectProject, openEditor, summary,
 }: {
   projects: Project[]
   activeProject: Project | undefined
@@ -96,6 +99,7 @@ function ProjectDirectory({
   disabled: boolean
   selectProject: (id: string) => void
   openEditor: (id: string) => void
+  summary?: ReactNode
 }) {
   const [query, setQuery] = useState('')
   const [order, setOrder] = useState<ProjectOrder>('opened')
@@ -149,8 +153,9 @@ function ProjectDirectory({
       )}
       <div className="project-workshop__content">
         <ProjectPreview project={activeProject} scenarioName={previewScenario?.name}
-          currentConfig={previewScenario?.config} loading={loadingPreview}
-        />
+          currentConfig={previewScenario?.config} loading={loadingPreview}>
+          {summary}
+        </ProjectPreview>
         {ordered.length > 0 ? (
           <ul className="project-directory">
             {ordered.map((item) => {
@@ -239,6 +244,7 @@ export function ProjectLibraryPanel({
   user, library, editing, disabled, configured, draftName, renameDraft, view, chooseProject, openEditor, openRun, removeProject,
   onSelectScenario, onDuplicateScenario, onSaveAlternative, onRemoveScenario, recentProjects, draftProtected, draftGuarded, draftPending,
   historySelection, pickComparisonRun, openHistoryComparison, comparisonSearch, changeComparisonSelection,
+  navigate,
 }: {
   user: Account
   library: ProjectLibrary
@@ -256,6 +262,7 @@ export function ProjectLibraryPanel({
   openHistoryComparison: () => void
   comparisonSearch: string
   changeComparisonSelection: (selection: ComparisonSelection, options?: { replace?: boolean }) => void
+  navigate: (href: string) => void
   removeProject: () => Promise<boolean>
   onSelectScenario: (id: string) => Promise<boolean | void>
   onDuplicateScenario: (scenario: Scenario, name: string) => Promise<boolean>
@@ -462,6 +469,10 @@ export function ProjectLibraryPanel({
           loadingPreview={library.pending === 'Cargando escenarios…'} recentProjects={recentProjects} disabled={disabled}
           selectProject={selectProjectPreview}
           openEditor={(id) => confirmSwitch(() => openEditor(id))}
+          summary={project && <Suspense fallback={<p role="status">Cargando actividad…</p>}>
+            <ProjectDecisions key={project.id} projectId={project.id} navigate={(href) => confirmSwitch(() => navigate(href))}
+              onExpired={library.sessionExpired} />
+          </Suspense>}
         />
       )}
 
@@ -523,6 +534,7 @@ export function ProjectLibraryPanel({
             onSessionExpired={library.sessionExpired}
             search={comparisonSearch}
             navigateSelection={changeComparisonSelection}
+            navigate={navigate}
           />
         </Suspense>
       ) : null}

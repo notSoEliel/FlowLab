@@ -83,3 +83,15 @@ Para repetir la evidencia, configura PostgreSQL desechable y Ollama con `qwen3:4
 `capturas/planes/despues-008/` conserva la matriz de 34 estados y 26 capturas equivalentes a `antes-2989d92/`, con las reglas de axe registradas y sin desbordamiento de página observado. `rendimiento.json` contiene tres muestras frías por ruta. `cursor-traza.json` y `traza-larga.json` conservan la prueba de fluidez y los números de SimPy con su referencia original.
 
 Para repetir, utiliza `capturar.mjs` y `medir.mjs` en `antes-2989d92/`, `traza-larga.mjs` en `despues-001-002/` y las variables `FLOWLAB_MEASURE_URL` y `FLOWLAB_MEASURE_OUTPUT`. Para la suite completa de Chromium usa `FLOWLAB_E2E_BASE_URL`, `FLOWLAB_REQUIRE_PERSISTENCE=1`, Ollama precargado y `FLOWLAB_REQUIRE_LLM=1`. En el ensayo se verificaron 36 pruebas en el barrido general y se repitieron tres tras alcanzar el límite de solicitudes de autenticación. La repetición dirigida pasó con el backend desechable recién iniciado.
+
+## Plan 009 · Pruebas temporales y búsqueda
+
+`capturas/planes/009/` conserva la búsqueda por nombre a 1440 px, una prueba sobre un modelo en edición y una prueba sobre la versión guardada a 1280 px. `editor-trial.spec.ts` compara los dos valores de Consulta, comprueba que el modelo original no cambia y distingue la última de dos estaciones con el mismo nombre en una cadena de doce.
+
+## Plan 010 · Ficha de decisión
+
+`capturas/planes/010/` conserva la actividad del proyecto, la ficha a 390 px y `ficha-decision-a4.pdf`. Se inspeccionaron las tres páginas. El informe incluye la conclusión, los resultados, la gráfica al inicio de la espera y la procedencia. `decisions.spec.ts` comprueba que se recupera el mismo par después de editar el modelo y que la conclusión sigue visible si se elimina una fuente. `test_decisions.py` prueba propiedad, fijación y eliminación frente a PostgreSQL.
+
+## Plan 011 · Portada y modo presentación
+
+`capturas/planes/011/` conserva la portada, los tres momentos a 1280 × 720 px, el resultado a 390 px y el editor abierto desde la demo. `ensayo.json` registra el flujo automatizado con teclado y las dos respuestas originales de SimPy. `presentation.spec.ts` verifica el enlace directo, la pausa, las flechas, Escape, la continuidad del reloj, el regreso al editor y movimiento reducido.

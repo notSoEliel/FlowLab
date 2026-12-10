@@ -28,6 +28,20 @@ export function clinicPath(path: '/' | '/demo', capacity: ClinicCapacity, hash =
   return `${path}${capacity === 2 ? '?capacidad=2' : ''}${hash}`
 }
 
+export const presentationMoments = ['cola', 'cambio', 'resultado'] as const
+export type PresentationMoment = typeof presentationMoments[number]
+
+export function presentationPath(moment: PresentationMoment, capacity: ClinicCapacity = 1) {
+  const query = new URLSearchParams({ presentar: moment })
+  if (capacity === 2) query.set('capacidad', '2')
+  return `/demo?${query}`
+}
+
+export function presentationMomentAt(search: string): PresentationMoment | undefined {
+  const value = new URLSearchParams(search).get('presentar')
+  return presentationMoments.find((moment) => moment === value)
+}
+
 export function capacityLabel(capacity: ClinicCapacity) {
   return capacity === 1 ? '1 recurso' : '2 recursos'
 }

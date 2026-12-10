@@ -172,3 +172,11 @@ La clínica determinista y una configuración estocástica de seis réplicas rep
 Se revisaron 34 estados de la portada, clínica, editor, biblioteca, resultados y comparación a 1440, 1280, 390 y 320 px. Se guardaron 26 capturas, sin desbordamiento de página ni hallazgos en las reglas de axe ejecutadas. La traza densa de 4 638 puntos mantuvo 410 entidades en cola al minuto 60 y 818 al terminar, de acuerdo con la respuesta de SimPy. El observador de Chromium no registró tareas largas durante esa reproducción.
 
 En tres cargas frías, las medianas observadas de LCP fueron 100 y 84 ms en portada, y 68 y 60 ms en editor, entre `2989d92` y `05cf401`. El CLS fue 0.001 y 0 en portada, y 0.006 en ambas mediciones de editor. Crecieron 13 150 bytes de JavaScript transferido en portada y 14 604 en editor. Los tiempos son mediciones locales. Se verificaron las 39 pruebas de Chromium en dos ejecuciones por el límite de autenticación y los casos nuevos en WebKit. [Evidencia](evidence/README.md#cierre-de-la-primera-ronda--plan-000)
+
+## 10 de diciembre de 2026 · Prueba temporal y búsqueda en el editor
+
+El editor permite buscar estaciones por nombre y posición, encuadrar el proceso y abrir una prueba de capacidad. El experimento conserva la edición actual, usa las dos configuraciones de la misma prueba y advierte cuando el modelo cambió después. Guardar una alternativa requiere un nombre y confirmación. Al cerrar la comparación, el foco regresa al control que permite ejecutarla. [Evidencia](evidence/README.md#plan-009--pruebas-temporales-y-búsqueda)
+
+## 10 de diciembre de 2026 · Actividad y fichas de decisión
+
+La vista previa del proyecto abre el proceso, su última ejecución y la ficha fijada. El modelo actual se identifica como posterior cuando difiere de la revisión ejecutada. Cada ficha registra el par y una conclusión opcional. Su enlace recupera las ejecuciones históricas, y la impresión A4 incluye conclusión, resultados y procedencia. Si se elimina una ejecución se conserva el texto de la ficha y se informa que falta esa fuente. El acceso y la fijación se comprobaron con otra cuenta. [Evidencia](evidence/README.md#plan-010--ficha-de-decisión)

@@ -143,7 +143,7 @@ const defaultEdgeOptions = {
   markerEnd: { type: MarkerType.ArrowClosed, color: '#5b69a0', width: 18, height: 18 },
 }
 
-function ViewportControls() {
+function ViewportControls({ fitButtonRef }: { fitButtonRef?: RefObject<HTMLButtonElement | null> }) {
   const { zoomIn, zoomOut, fitView } = useReactFlow()
   const { zoom } = useViewport()
   return (
@@ -151,7 +151,7 @@ function ViewportControls() {
       <button type="button" aria-label="Alejar diagrama" title="Alejar" onClick={() => void zoomOut()}><Minus size={16} /></button>
       <span aria-hidden="true">{Math.round(zoom * 100)}%</span>
       <button type="button" aria-label="Acercar diagrama" title="Acercar" onClick={() => void zoomIn()}><Plus size={16} /></button>
-      <button type="button" aria-label="Ajustar diagrama a la ventana" title="Ajustar diagrama" onClick={() => void fitView({ padding: 0.15 })}><Maximize size={15} /></button>
+      <button ref={fitButtonRef} type="button" aria-label="Ajustar diagrama a la ventana" title="Ajustar diagrama" onClick={() => void fitView({ padding: 0.15 })}><Maximize size={15} /></button>
     </Panel>
   )
 }
@@ -163,6 +163,7 @@ export default function ProcessDiagram({
   onAdd,
   onReorder,
   atCapacity,
+  fitButtonRef,
 }: {
   stations: StationDraft[]
   selectedId: string
@@ -170,6 +171,7 @@ export default function ProcessDiagram({
   onAdd: () => void
   onReorder?: (stationId: string, targetIndex: number) => void
   atCapacity: boolean
+  fitButtonRef?: RefObject<HTMLButtonElement | null>
 }) {
   const gestureRef = useRef<ReorderGesture | null>(null)
   const [preview, setPreview] = useState<ReorderPreview | null>(null)
@@ -331,7 +333,7 @@ export default function ProcessDiagram({
           aria-label="Diagrama de estaciones en serie"
         >
           <Background variant={BackgroundVariant.Dots} gap={22} color="#aba1c1" size={1} />
-          <ViewportControls />
+          <ViewportControls fitButtonRef={fitButtonRef} />
         </ReactFlow>
         {visiblePreview?.marker && (
           <>

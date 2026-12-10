@@ -18,6 +18,10 @@ En **Proyectos**, pulsa **Continuar** para abrir el último escenario del proyec
 
 Para probar varias capacidades sobre una misma versión guardada, abre **Probar un rango de capacidades** debajo del editor. Elige una estación y un intervalo de dos a cinco capacidades que incluya la capacidad guardada. En el barrido o al elegir dos ejecuciones en **Comparar**, usa **Objetivos por réplica** para evaluar una espera máxima, un mínimo de completadas o ambas condiciones.
 
+En el editor, **Buscar acciones** o `Alt+K` permite encontrar una estación por nombre y encuadrar el proceso. **Probar un cambio de capacidad** calcula dos resultados con la misma configuración y semillas. El experimento conserva la edición actual. Si tienes un proyecto abierto puedes guardar el ajuste probado como escenario alternativo.
+
+En **Comparar**, después de ejecutar la comparación, abre **Guardar ficha de decisión** para registrar una conclusión y fijarla en el proyecto. La ficha recupera las dos ejecuciones históricas y se puede imprimir. En la demo pública, **Modo presentación** recorre la espera, el cambio de capacidad y su resultado, con pausa y lectura de datos en el mismo reloj.
+
 Usa **Descargar modelo actual** para obtener un JSON con el modelo que ves en el editor, incluidas las ediciones validadas, las distribuciones y la semilla. Desde el editor o **Proyectos**, abre **Importar modelo**, elige un JSON de hasta 64 KiB y revisa los parámetros. Puedes corregir el nombre, los tiempos y el orden de estaciones antes de elegir el proyecto de destino y pulsar **Guardar como escenario nuevo**. Puedes empezar la revisión sin sesión y continuarla después de iniciar sesión. El CSV se descarga desde Resultados.
 
 - **Duplicar**, en **Escenarios del proyecto**, copia la configuración guardada del escenario elegido y crea otro escenario con nombre propio.

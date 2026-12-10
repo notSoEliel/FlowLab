@@ -18,6 +18,8 @@ type QueueComparisonProps = {
   alternative: QueueSeries
   onMinuteChange?: (minute: number) => void
   id?: string
+  startAtFirstWait?: boolean
+  showSourceData?: boolean
 }
 
 function formatReading(waiting: number | null) {
@@ -54,7 +56,7 @@ function QueueCurve({ graph, reading, cutoff, lastPoint, minute, alternative }: 
 }
 
 export function QueueComparison({
-  baseline, alternative, onMinuteChange, id = 'comparacion-colas',
+  baseline, alternative, onMinuteChange, id = 'comparacion-colas', startAtFirstWait, showSourceData,
 }: QueueComparisonProps) {
   const baseId = useId()
   const horizon = Math.max(baseline.horizon, alternative.horizon)
@@ -80,7 +82,7 @@ export function QueueComparison({
   )
   const baselineGraph = useMemo(() => buildQueueGraph(baseline.points, horizon, maximum), [baseline.points, horizon, maximum])
   const alternativeGraph = useMemo(() => buildQueueGraph(alternative.points, horizon, maximum), [alternative.points, horizon, maximum])
-  const timeline = useQueueTimeline(horizon, landmarks, onMinuteChange)
+  const timeline = useQueueTimeline(horizon, landmarks, onMinuteChange, startAtFirstWait ? firstWaiting ?? 0 : 0)
   const minuteText = exactMinute.format(timeline.minute)
   const horizonText = exactMinute.format(horizon)
   const baselineReading = comparisonWaiting(baseline.points, timeline.minute, baselineCutoff)
@@ -173,6 +175,16 @@ export function QueueComparison({
           ))}
         </tbody>
       </table>
+      {showSourceData && <details className="queue-comparison__source">
+        <summary>Ver cambios registrados</summary>
+        <table>
+          <caption className="sr-only">Cambios de la cola de Consulta</caption>
+          <thead><tr><th scope="col">Serie</th><th scope="col">Minuto</th><th scope="col">En cola</th></tr></thead>
+          <tbody>{rows.flatMap(({ key, name }) => (key === 'baseline' ? baseline.points : alternative.points).map(({ minute, waiting }) => (
+            <tr key={`${key}:${minute}`}><td>{name}</td><td>{exactMinute.format(minute)}</td><td>{formatReading(waiting)}</td></tr>
+          )))}</tbody>
+        </table>
+      </details>}
     </section>
   )
 }

@@ -37,3 +37,15 @@ export function comparisonPath(projectId: string, selection: ComparisonSelection
   const route = projectPath('compare', projectId)
   return query.size ? `${route}?${query}` : route
 }
+
+export function decisionPath(projectId: string, decisionId: string) {
+  const query = new URLSearchParams({ ficha: decisionId })
+  return `${projectPath('compare', projectId)}?${query}`
+}
+
+export function decisionFromSearch(search: string) {
+  const values = new URLSearchParams(search).getAll('ficha')
+  if (values.length === 0) return undefined
+  const [value] = values
+  return values.length === 1 && value && uuid.test(value) ? value.toLowerCase() : null
+}

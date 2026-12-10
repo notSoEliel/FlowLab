@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
-import type { FormEvent, KeyboardEvent } from 'react'
+import type { FormEvent, KeyboardEvent, RefObject } from 'react'
 import {
-  ArrowDown, ArrowUp, ChevronDown, CircleAlert, Download, FlaskConical, Pencil, Play, Redo2, RotateCcw, Settings2, Sparkles, Trash2, Undo2, Upload,
+  ArrowDown, ArrowUp, ChevronDown, CircleAlert, Download, FlaskConical, Pencil, Play, Redo2, RotateCcw, Search, Settings2, Sparkles, Trash2, Undo2, Upload,
 } from 'lucide-react'
 import { AssistantDraftDialog, AssistantRunExplanation, useAssistantStatus } from './Assistant'
+import { EditorCommands } from './EditorCommands'
 import { DistributionFields, editorFieldId, NumberField, SimulationParameterFields } from './fields'
 import { ProjectLibraryPanel } from './ProjectLibrary'
 import { Results } from './Results'
@@ -11,7 +12,7 @@ import type { RunStatus } from './Results'
 import {
   exampleModel, formatRunDate, fromSimulationRequest, limits, matchesSavedModel, runSimulation, toSimulationRequest, validateModelDraft,
 } from './simulation'
-import type { DraftIssue, ModelDraft, SimulationResult, StationDraft } from './simulation'
+import type { DraftIssue, ModelDraft, SimulationRequest, SimulationResult, StationDraft } from './simulation'
 import { useProjectLibrary } from './useProjectLibrary'
 import { removeDraftIfCurrent, useEditorRecovery } from './useEditorRecovery'
 import { AccountDialog, WorkspaceDialog } from './WorkspaceDialog'
@@ -34,6 +35,7 @@ import './model-exchange.css'
 
 const ProcessDiagram = lazy(() => import('./ProcessDiagram'))
 const CapacityExperiment = lazy(() => import('./CapacityExperiment'))
+const EditorCapacityTrial = lazy(() => import('./EditorCapacityTrial'))
 const ModelImportDialog = lazy(() => import('./ModelImportDialog'))
 const noHistorySelection: HistorySelection = { baseline: null, alternative: null }
 
@@ -47,6 +49,24 @@ function CapacityPanel({ projectId, scenario, onSessionExpired }: {
     <summary>Probar un rango de capacidades</summary>
     {open && <Suspense fallback={<p className="workspace-state" role="status">Cargando el experimento…</p>}>
       <CapacityExperiment projectId={projectId} scenario={scenario} onSessionExpired={onSessionExpired} />
+    </Suspense>}
+  </details>
+}
+
+function EditorTrialPanel({ panelRef, draft, selectedId, projectId, saved, onSave, onExpired }: {
+  panelRef: RefObject<HTMLDetailsElement | null>
+  draft: ModelDraft
+  selectedId: string
+  projectId?: string
+  saved?: Scenario
+  onSave?: (name: string, config: SimulationRequest) => Promise<boolean>
+  onExpired: () => void
+}) {
+  const [open, setOpen] = useState(false)
+  return <details ref={panelRef} className="capacity-panel editor-trial-panel frame" onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <summary>Probar un cambio de capacidad</summary>
+    {open && <Suspense fallback={<p className="workspace-state" role="status">Cargando la prueba…</p>}>
+      <EditorCapacityTrial draft={draft} selectedId={selectedId} projectId={projectId} saved={saved} onSave={onSave} onExpired={onExpired} />
     </Suspense>}
   </details>
 }
@@ -180,6 +200,9 @@ export function App() {
   const [draft, setDraft] = useState(exampleModel)
   const [localEdits, setLocalEdits] = useState(false)
   const [modelImport, setModelImport] = useState<{ owner?: string } | null>(null)
+  const [commandsOpen, setCommandsOpen] = useState(false)
+  const fitButton = useRef<HTMLButtonElement>(null)
+  const trialPanel = useRef<HTMLDetailsElement>(null)
   const requestedImport = useRef<string | null>(null)
   const [demoCopy, setDemoCopy] = useState<ProcessExample | null>(null)
   const [selectedId, setSelectedId] = useState('recepcion')
@@ -408,9 +431,16 @@ export function App() {
   }
 
   function handleEditShortcut(event: KeyboardEvent<HTMLFormElement>) {
-    if (event.defaultPrevented || event.nativeEvent.isComposing || !(event.metaKey || event.ctrlKey) || event.altKey) return
+    if (event.defaultPrevented || event.nativeEvent.isComposing) return
     const target = event.target
-    if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"]')) return
+    if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select'))) return
+    if (event.altKey && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.code === 'KeyK') {
+      if (busy || awaitingRecovery) return
+      event.preventDefault()
+      setCommandsOpen(true)
+      return
+    }
+    if (!(event.metaKey || event.ctrlKey) || event.altKey) return
     const key = event.key.toLowerCase()
     if (key !== 'z' && key !== 'y') return
     const direction = key === 'y' || event.shiftKey ? 'redo' : 'undo'
@@ -773,6 +803,7 @@ export function App() {
             openHistoryComparison={openHistoryComparison}
             comparisonSearch={search}
             changeComparisonSelection={changeComparisonSelection}
+            navigate={navigate}
             removeProject={removeProject}
             onRemoveScenario={removeScenario}
             onSelectScenario={chooseScenario}
@@ -893,6 +924,10 @@ export function App() {
               <p className="run-error" role="alert"><CircleAlert size={18} aria-hidden="true" />{error}</p>
             ) : null}
             <div className="workshop-diagram-actions">
+              <button type="button" className="button button--text" aria-haspopup="dialog" aria-keyshortcuts="Alt+K"
+                onClick={() => setCommandsOpen(true)}>
+                <Search size={16} aria-hidden="true" /> Buscar acciones <kbd aria-hidden="true">Alt K</kbd>
+              </button>
               <button type="button" className="button button--text" aria-controls="editor-inspector" aria-expanded={inspectorOpen}
                 onClick={() => setInspectorOpen((visible) => !visible)}>
                 <Settings2 size={16} aria-hidden="true" /> {inspectorOpen ? 'Ocultar propiedades' : 'Mostrar propiedades'}
@@ -907,6 +942,7 @@ export function App() {
                   onAdd={addStation}
                   onReorder={moveToPosition}
                   atCapacity={draft.stations.length >= limits.stations}
+                  fitButtonRef={fitButton}
                 />
               </Suspense>
               <ol className="workshop-stations" aria-label="Estaciones en orden">
@@ -932,8 +968,14 @@ export function App() {
             <SimulationParameters draft={draft} issues={editIssues} update={(values, group) => updateDraft(values, selectedId, group)} />
           </fieldset>
         </form>
+        {!awaitingRecovery && (
+          <EditorTrialPanel key={`trial:${user?.id}:${library.project?.id}:${library.scenario?.scenario_version_id}`} panelRef={trialPanel}
+            draft={draft} selectedId={selectedId} projectId={library.project?.id} saved={library.scenario}
+            onSave={user && library.project ? (name, config) => library.createScenario(name, () => config, false) : undefined}
+            onExpired={library.sessionExpired} />
+        )}
         {user && library.project && library.scenario?.scenario_version_id && (
-          <CapacityPanel key={`${user.id}:${library.project.id}:${library.scenario.scenario_version_id}`}
+          <CapacityPanel key={`sweep:${user.id}:${library.project.id}:${library.scenario.scenario_version_id}`}
             projectId={library.project.id} scenario={library.scenario} onSessionExpired={library.sessionExpired} />
         )}
         </>
@@ -981,6 +1023,21 @@ export function App() {
           onClose={() => setAssistantEditor(null)}
           onApply={applyAssistantDraft}
         />
+      )}
+      {commandsOpen && page === 'model' && (
+        <EditorCommands stations={draft.stations} onClose={() => setCommandsOpen(false)}
+          onSelect={(id) => focusEditorField('stationName', id)}
+          onFit={() => {
+            fitButton.current?.click()
+            fitButton.current?.focus()
+          }}
+          onTry={() => {
+            const panel = trialPanel.current
+            if (panel) {
+              panel.open = true
+              panel.querySelector('summary')?.focus()
+            }
+          }} />
       )}
       {modelImport && (!modelImport.owner || modelImport.owner === user?.id) && (
         <Suspense fallback={<p className="workspace-state" role="status">Cargando importación…</p>}>

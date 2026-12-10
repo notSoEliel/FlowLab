@@ -9,6 +9,7 @@ from flowlab.assistant import router as assistant_router
 from flowlab.auth import router as auth_router
 from flowlab.contracts import MAX_VISITS, SimulationConfig, SimulationResult
 from flowlab.database import DATABASE_UNAVAILABLE
+from flowlab.decisions import router as decisions_router
 from flowlab.demos import router as demos_router
 from flowlab.experiments import router as experiments_router
 from flowlab.project_comparison import router as comparison_router
@@ -24,6 +25,7 @@ app.include_router(demos_router)
 app.include_router(projects_router)
 app.include_router(comparison_router)
 app.include_router(experiments_router)
+app.include_router(decisions_router)
 
 VALIDATION_MESSAGES = {
     "duplicate_station_id": "Cada estación debe tener un identificador único.",

@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowDownRight, ArrowUpRight, Check, Play } from 'lucide-react'
 import { ClinicReplay } from './ClinicReplay'
 import { GuideCases } from './GuideCases'
 import { QueueComparison } from './QueueComparison'
-import { capacityLabel, clinicCapacities, clinicCapacityAt, clinicPath, clinicStation } from './clinicDemo'
+import { capacityLabel, clinicCapacities, clinicCapacityAt, clinicPath, clinicStation, presentationMomentAt, presentationPath } from './clinicDemo'
 import type { ClinicCapacity, ProcessExample } from './clinicDemo'
 import { RouteLink } from './navigation'
 import { exactMinute, waitingAtMinute } from './queueTimeline'
@@ -22,6 +22,7 @@ type ClinicControls = {
 }
 
 const example = exampleModel()
+const ClinicPresentation = lazy(() => import('./ClinicPresentation'))
 
 function CapacityOptions({ capacity, onSelect }: {
   capacity: ClinicCapacity
@@ -79,7 +80,7 @@ function Home({ navigate, capacity, selectCapacity, clinic }: ClinicControls & {
               </button>
             </form>
             <div className="intervalo-preview__result">
-              <dl aria-busy={running || undefined}>
+              <dl key={`${capacity}:${Boolean(measurement)}`} data-ready={Boolean(measurement)} aria-busy={running || undefined}>
                 <div><dt>Espera promedio</dt><dd>{measurement?.mean_wait_minutes == null ? '—' : <>{formatNumber(measurement.mean_wait_minutes)} <span>min</span></>}</dd></div>
                 <div><dt>Atenciones completadas</dt><dd>{measurement ? formatNumber(measurement.completed_mean) : '—'}</dd></div>
               </dl>
@@ -99,8 +100,22 @@ function Home({ navigate, capacity, selectCapacity, clinic }: ClinicControls & {
             fetchPriority="high"
             alt="Tres estaciones azules conectadas por una guía, con esferas que esperan frente a la estación central."
           />
-          <figcaption>Ilustración del flujo de atención</figcaption>
+          <figcaption>
+            <span>Ilustración del flujo de atención</span>
+            <RouteLink className="intervalo-hero__station" href={clinicPath('/demo', capacity)} navigate={navigate}
+              aria-label={`Ver Consulta con ${capacityLabel(capacity)}`}>
+              <span className="intervalo-hero__signal" data-capacity={capacity} aria-hidden="true"><i /><i /></span>
+              Consulta <ArrowUpRight size={14} aria-hidden="true" />
+            </RouteLink>
+          </figcaption>
         </figure>
+        <section className="intervalo-home-path" aria-labelledby="intervalo-home-path-title">
+          <div>
+            <h2 id="intervalo-home-path-title">Sigue la espera hasta Consulta.</h2>
+            <RouteLink href={presentationPath('cola', capacity)} navigate={navigate} className="intervalo-link">Ver caso en modo presentación <ArrowUpRight size={15} aria-hidden="true" /></RouteLink>
+          </div>
+          <ol aria-label="Flujo de la clínica"><li>Recepción</li><li>Consulta</li><li>Alta</li></ol>
+        </section>
       </section>
   )
 }
@@ -187,7 +202,7 @@ function Difference({ value, unit }: { value: number | null; unit: string }) {
   return <>{formatNumber(Math.abs(value))} {unit}{unit ? ' ' : ''}{value < 0 ? 'menos' : 'más'}</>
 }
 
-function DemoComparison({ records, capacity, onCopy }: { records: ClinicRecords; capacity: ClinicCapacity; onCopy: () => void }) {
+function DemoComparison({ records, capacity, onCopy, navigate }: { records: ClinicRecords; capacity: ClinicCapacity; onCopy: () => void; navigate: Navigate }) {
   const baselineRun = records[1]
   const alternativeRun = records[2]
   if (!baselineRun || !alternativeRun) return null
@@ -201,6 +216,7 @@ function DemoComparison({ records, capacity, onCopy }: { records: ClinicRecords;
       <div className="intervalo-demo-comparison__intro">
         <h2 id="intervalo-comparison-title">Lo que cambia con dos recursos</h2>
         <p><strong>Consulta pasó de 1 a 2 recursos.</strong> Las llegadas y los tiempos de servicio siguen iguales. Las dos ejecuciones duran {example.horizon} minutos.</p>
+        <RouteLink href={presentationPath('cola', capacity)} navigate={navigate} className="intervalo-link intervalo-presentation-link">Modo presentación <ArrowUpRight size={16} aria-hidden="true" /></RouteLink>
       </div>
       <div className="intervalo-demo-comparison__findings">
         <table>
@@ -372,7 +388,7 @@ function Demo({ navigate, onOpenDemoModel, capacity, selectCapacity, clinic }: C
         onMinuteChange={(minute) => setQueueCursor((previous) => previous.capacity === capacity && previous.minute === minute
           ? previous : { capacity, minute })}
       />}
-      <DemoComparison records={records} capacity={capacity} onCopy={copySelected} />
+      <DemoComparison records={records} capacity={capacity} onCopy={copySelected} navigate={navigate} />
       {!hasComparison && <div className="intervalo-demo-next">
         {result && !running
           ? <button className="intervalo-action intervalo-action--outline" type="button" onClick={copySelected}>
@@ -394,6 +410,7 @@ export function IntervaloPublic({ page, navigate, search, hash, clinic, onOpenDe
   onOpenDemoModel: OpenDemoModel
 }) {
   const capacity = clinicCapacityAt(search)
+  const presentation = page === 'demo' ? presentationMomentAt(search) : undefined
   function selectCapacity(next: ClinicCapacity) {
     if (next === capacity) return
     clinic.cancel()
@@ -403,7 +420,11 @@ export function IntervaloPublic({ page, navigate, search, hash, clinic, onOpenDe
   return (
     <main id="contenido" className="intervalo-public" tabIndex={-1}>
       {page === 'home' && <Home navigate={navigate} capacity={capacity} selectCapacity={selectCapacity} clinic={clinic} />}
-      {page === 'demo' && <Demo navigate={navigate} capacity={capacity} selectCapacity={selectCapacity} clinic={clinic} onOpenDemoModel={onOpenDemoModel} />}
+      {page === 'demo' && (presentation ? (
+        <Suspense fallback={<p role="status" className="intervalo-article">Cargando presentación…</p>}>
+          <ClinicPresentation moment={presentation} capacity={capacity} clinic={clinic} navigate={navigate} />
+        </Suspense>
+      ) : <Demo navigate={navigate} capacity={capacity} selectCapacity={selectCapacity} clinic={clinic} onOpenDemoModel={onOpenDemoModel} />)}
       {page === 'about' && <About navigate={navigate} onOpenDemoModel={onOpenDemoModel} />}
     </main>
   )

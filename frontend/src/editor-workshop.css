@@ -377,7 +377,7 @@
 .workshop-issues li { font-size: 0.86rem; }
 .workshop-issues__link { padding: 0.14rem 0; border: 0; background: transparent; color: inherit; text-align: start; text-decoration: underline; }
 .workshop-stations { display: none; }
-.workshop-diagram-actions { display: flex; justify-content: flex-end; margin-block-end: 0.35rem; }
+.workshop-diagram-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: flex-end; margin-block-end: 0.35rem; }
 .workspace--model .model-grid.model-grid--expanded { grid-template-columns: minmax(0, 1fr); }
 .model-grid #editor-inspector[hidden] { display: none; }
 
@@ -416,3 +416,20 @@
 @media (pointer: coarse) {
   .workshop-parameters button, .workshop-edits .button { min-block-size: 2.75rem; }
 }
+.editor-commands { inline-size: min(32rem, calc(100% - 1.5rem)); overscroll-behavior: contain; }
+.editor-commands::backdrop { overflow: hidden; overscroll-behavior: contain; }
+.editor-commands__body { padding: 1rem 1.25rem; }
+.editor-commands__body ul { list-style: none; padding: 0; margin-block: 0.75rem 0; }
+.editor-commands__body ul + ul { border-block-start: 1px solid #c4b8db; padding-block-start: 0.5rem; }
+.editor-commands__body li button { display: flex; align-items: center; gap: 0.65rem; inline-size: 100%; min-block-size: 2.75rem; text-align: start; padding: 0.45rem; border: 0; color: #2d2545; background: transparent; cursor: pointer; }
+.editor-commands__body button:is(:focus-visible, :hover) { background: #ece5f6; }
+.editor-commands__body button svg { flex: none; color: #31439a; }
+.workshop-diagram-actions kbd { padding: 0.08em 0.35em; border: 1px solid #a598bc; border-radius: 3px; font-size: 0.72rem; }
+.editor-trial-panel { margin-block: 1rem; }
+.editor-trial-panel > summary { cursor: pointer; padding: 1rem 1.25rem; font-weight: 650; }
+.editor-trial { padding: 0 1.25rem 1.25rem; }
+.editor-trial__results { margin-block: 1rem; border-block-start: 2px solid #50459d; padding-block-start: 0.5rem; }
+.editor-trial__results table { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.editor-trial__results :is(th, td) { padding: 0.45rem 0.4rem; border-block-end: 1px solid #d7cde4; text-align: start; }
+.editor-trial__results td:last-child { color: #2f419d; font-weight: 650; }
+.editor-trial__save { margin-block: 0.9rem 0.6rem; }

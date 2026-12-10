@@ -74,6 +74,22 @@ export type RunChoice = {
   throughput_per_hour: number
 }
 
+export type DecisionCard = {
+  id: string
+  title: string
+  conclusion: string | null
+  pinned: boolean
+  created_at: string
+  baseline_run_id: string | null
+  alternative_run_id: string | null
+}
+
+export type DecisionSummary = {
+  latest_run: RunChoice | null
+  latest_run_is_current: boolean | null
+  pinned: DecisionCard | null
+}
+
 export type ComparisonValues = {
   baseline: number | null
   alternative: number | null
@@ -235,6 +251,14 @@ export const workspaceApi = {
       baseline_run_id: baselineId,
       alternative_run_id: alternativeId,
     })),
+  getDecisionSummary: (projectId: string, signal: AbortSignal) =>
+    request<DecisionSummary>(`${project(projectId)}/decisions`, signal),
+  getDecision: (projectId: string, decisionId: string, signal: AbortSignal) =>
+    request<DecisionCard>(`${project(projectId)}/decisions/${encodeURIComponent(decisionId)}`, signal),
+  createDecision: (projectId: string, input: { title: string; conclusion: string; pin: boolean; baseline_run_id: string; alternative_run_id: string }, signal: AbortSignal) =>
+    request<DecisionCard>(`${project(projectId)}/decisions`, signal, body('POST', input)),
+  pinDecision: (projectId: string, decisionId: string, signal: AbortSignal) =>
+    request<DecisionCard>(`${project(projectId)}/decisions/${encodeURIComponent(decisionId)}/pin`, signal, { method: 'PUT' }),
   run: (projectId: string, current: Scenario, signal: AbortSignal) =>
     request<RunDetail>(runs(projectId, current.id), signal, {
       method: 'POST',

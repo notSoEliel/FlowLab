@@ -3,9 +3,10 @@ import type { FormEvent } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { ComparisonReport } from './ComparisonReport'
 import { PrivateQueueComparison } from './PrivateQueueComparison'
+import { DecisionComposer, DecisionDetail } from './DecisionCards'
 import { OperationalGoals } from './OperationalGoalPanel'
 import { isStochastic } from './operationalGoals'
-import { parseComparisonSelection, setComparisonRun } from './comparisonSelection'
+import { decisionFromSearch, parseComparisonSelection, setComparisonRun } from './comparisonSelection'
 import type { ComparisonSelection } from './comparisonSelection'
 import { formatRunDate } from './simulation'
 import { workspaceApi, WorkspaceError } from './workspaceApi'
@@ -20,6 +21,7 @@ type ComparisonProps = {
   search: string
   navigateSelection: (selection: ComparisonSelection, options?: { replace?: boolean }) => void
   onSessionExpired: () => void
+  navigate: (href: string) => void
 }
 
 type RunList = {
@@ -61,7 +63,7 @@ function messageFor(error: unknown) {
   return error instanceof Error ? error.message : 'No se pudo completar la solicitud. Vuelve a intentar.'
 }
 
-function ComparisonPanel({ projectId, projectName, revision, disabled, search, navigateSelection, onSessionExpired }: ComparisonProps) {
+function ComparisonPanel({ projectId, projectName, revision, disabled, search, navigateSelection, onSessionExpired, navigate }: ComparisonProps) {
   const formId = useId()
   const [refresh, setRefresh] = useState(0)
   const [list, setList] = useState<RunList | null>(null)
@@ -303,6 +305,8 @@ function ComparisonPanel({ projectId, projectName, revision, disabled, search, n
       )}
       {activeComparison?.status === 'ready' && (
         <ComparisonReport result={activeComparison.result} projectName={projectName}>
+          <DecisionComposer key={`decision:${comparisonKey}`} projectId={projectId} comparison={activeComparison.result}
+            navigate={navigate} onExpired={onSessionExpired} />
           <PrivateQueueComparison key={comparisonKey} result={activeComparison.result} projectId={projectId}
             disabled={disabled} onSessionExpired={onSessionExpired} />
         </ComparisonReport>
@@ -312,9 +316,12 @@ function ComparisonPanel({ projectId, projectName, revision, disabled, search, n
 }
 
 export default function RunComparison(props: ComparisonProps) {
+  const decisionId = decisionFromSearch(props.search)
   return (
     <div className="run-comparison">
-      <ComparisonPanel {...props} />
+      {decisionId ? <DecisionDetail key={decisionId} projectId={props.projectId} projectName={props.projectName}
+        cardId={decisionId} navigate={props.navigate} onExpired={props.onSessionExpired} />
+        : <>{decisionId === null && <p role="alert">La dirección de la ficha no es válida.</p>}<ComparisonPanel {...props} /></>}
     </div>
   )
 }

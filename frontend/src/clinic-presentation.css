@@ -1,0 +1,63 @@
+.clinic-presentation {
+  --presentation-paper: #f7f2ff;
+  --presentation-accent: #d3c6ff;
+  min-block-size: calc(100dvh - 4.5rem);
+  background: #282044;
+  color: var(--presentation-paper);
+  padding: 1rem max(1rem, calc((100% - 76rem) / 2));
+}
+
+.clinic-presentation__toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 1.25rem; padding-block-end: 0.8rem; border-block-end: 1px solid #7c71a0; }
+.clinic-presentation__toolbar nav { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.clinic-presentation__toolbar a { display: inline-flex; align-items: center; gap: 0.4rem; min-block-size: 2.75rem; padding: 0.3rem 0.6rem; color: inherit; text-decoration: none; font-weight: 650; }
+.clinic-presentation__toolbar a[aria-current='step'] { background: var(--presentation-accent); color: #282044; }
+.clinic-presentation__toolbar a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.clinic-presentation__stage { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; padding-block-start: clamp(1rem, 2vw, 1.8rem); }
+.clinic-presentation__context { color: var(--presentation-accent); margin: 0 0 0.55rem; }
+.clinic-presentation h1 { font: 400 clamp(2.55rem, 4.6vw, 5.6rem) / 0.95 var(--intervalo-heading); letter-spacing: -0.04em; max-inline-size: 13ch; margin: 0; }
+.clinic-presentation__reading { margin-block-start: 1.3rem; }
+.clinic-presentation__reading dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0.85rem; margin: 0; }
+.clinic-presentation__reading dt { font-weight: 620; color: var(--presentation-accent); }
+.clinic-presentation__reading dd { margin: 0.03em 0 0; font-size: clamp(2rem, 4.5vw, 4.25rem); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.clinic-presentation__reading dd span, .clinic-presentation__reading dd small { color: var(--presentation-accent); font-size: 0.5em; }
+.clinic-presentation__reading p { color: #eee5fb; max-inline-size: 40ch; margin-block: 0.9rem 0; }
+.clinic-presentation__next { margin-block-start: 1.15rem; }
+.clinic-presentation__text .intervalo-action { background: #ddd1ff; color: #221c3b; }
+.clinic-presentation__text .intervalo-action:hover { background: #eee5ff; }
+.clinic-presentation__text :focus-visible, .clinic-presentation__toolbar :focus-visible { outline-color: #e8d8ff; }
+.clinic-presentation .queue-comparison { margin: 0; padding: clamp(0.75rem, 1.4vw, 1.2rem); color: var(--intervalo-ink); }
+.clinic-presentation .queue-comparison h2 { font-size: clamp(1.3rem, 2.5vw, 2rem); }
+.clinic-presentation .intervalo-replay__plot { grid-template-rows: clamp(6.5rem, 16vh, 11.5rem) auto; min-inline-size: 0; }
+.clinic-presentation .intervalo-replay__figure { margin-block: 0.6rem; }
+.clinic-presentation .queue-comparison__source { margin-block-start: 0.5rem; }
+.clinic-presentation .queue-comparison__source summary { cursor: pointer; padding-block: 0.25rem; }
+.clinic-presentation .queue-comparison__source table { inline-size: 100%; text-align: start; }
+.clinic-presentation .queue-comparison__source :is(th, td) { padding: 0.18rem 0.25rem; text-align: start; }
+
+@media (width >= 55rem) and (height < 780px) {
+  .clinic-presentation__stage { padding-block-start: 1rem; }
+  .clinic-presentation .intervalo-replay__header p, .clinic-presentation .intervalo-replay__figure figcaption {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .clinic-presentation .intervalo-replay__plot { grid-template-rows: clamp(6rem, 14vh, 7rem) auto; }
+  .clinic-presentation .intervalo-replay__controls { padding-block: 0.5rem; }
+  .clinic-presentation .queue-comparison__readings { margin-block-start: 0.45rem; }
+  .clinic-presentation .queue-comparison__readings :is(th, td) { padding-block: 0.35rem; }
+}
+
+@media (width < 55rem) {
+  .clinic-presentation__stage { grid-template-columns: minmax(0, 1fr); }
+  .clinic-presentation h1 { max-inline-size: 18ch; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clinic-presentation__reading { animation: presentation-reading-in 200ms ease-out; }
+  @keyframes presentation-reading-in {
+    from { opacity: 0; transform: translateY(0.35rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
