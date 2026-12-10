@@ -166,3 +166,9 @@ Un ensayo de 100 000 visitas planificadas tardó 0.762 s por ASGI. Se verificó 
 El plan 008 añade descarga de la configuración y una vista previa editable en el navegador. Se puede iniciar la revisión antes de entrar a una cuenta. Para guardar, se comprueban la sesión y el proyecto y se crea un escenario nuevo. Se probó que un archivo inválido conserva la revisión anterior, que abrir la copia enfoca el editor y que un cambio de cuenta durante la vista previa impide guardar bajo una identidad distinta.
 
 La clínica determinista y una configuración estocástica de seis réplicas reprodujeron todos sus indicadores y semillas con la misma versión de SimPy. Pasaron ocho pruebas dirigidas de editor, proyectos e intercambio en Chromium, y las dos de intercambio en WebKit. [Evidencia](evidence/README.md#plan-008--intercambio-de-modelos)
+
+## 10 de diciembre de 2026 · Verificación de la primera ronda
+
+Se revisaron 34 estados de la portada, clínica, editor, biblioteca, resultados y comparación a 1440, 1280, 390 y 320 px. Se guardaron 26 capturas, sin desbordamiento de página ni hallazgos en las reglas de axe ejecutadas. La traza densa de 4 638 puntos mantuvo 410 entidades en cola al minuto 60 y 818 al terminar, de acuerdo con la respuesta de SimPy. El observador de Chromium no registró tareas largas durante esa reproducción.
+
+En tres cargas frías, las medianas observadas de LCP fueron 100 y 84 ms en portada, y 68 y 60 ms en editor, entre `2989d92` y `05cf401`. El CLS fue 0.001 y 0 en portada, y 0.006 en ambas mediciones de editor. Crecieron 13 150 bytes de JavaScript transferido en portada y 14 604 en editor. Los tiempos son mediciones locales. Se verificaron las 39 pruebas de Chromium en dos ejecuciones por el límite de autenticación y los casos nuevos en WebKit. [Evidencia](evidence/README.md#cierre-de-la-primera-ronda--plan-000)

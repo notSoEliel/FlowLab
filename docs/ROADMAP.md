@@ -72,10 +72,10 @@ La variante **Intervalo** sigue como dirección visual. La portada puede usar un
 
 ### Comprobación por incremento
 
-- [ ] **Antes y después por pantalla.** Registrar las capturas reales de portada, demo, editor, proyectos, resultados y comparación en escritorio a 1440 y 1280 px. Revisar los recorridos correspondientes a 390 px y el desbordamiento a 320 px. Conservar las tomas originales en la carpeta auxiliar.
-- [ ] **Teclado y accesibilidad.** Completar la demo y la edición de una estación sin ratón. Comprobar foco al navegar, estados de error y recuperación, reproducción con pausa y movimiento reducido. Ejecutar axe en las vistas afectadas, además de la comprobación manual.
-- [ ] **Tiempo de carga y respuesta.** Tomar una línea base de portada y editor con el mismo perfil, equipo y red. Revisar mediana de LCP y CLS en tres cargas frías, peso de los recursos iniciales y fluidez al mover el cursor con una traza larga. Cargar el editor y la comparación cuando corresponda al recorrido.
-- [ ] **Regresión y procedencia.** Ejecutar `npm --prefix frontend run lint`, `npm --prefix frontend run test`, `npm --prefix frontend run build` y `npm run test:e2e`. Si cambia la API, ejecutar Ruff y Pytest con PostgreSQL desechable. Validar en Chromium y WebKit el tramo nuevo, y comprobar que los datos visibles coincidan con la ejecución guardada o la respuesta de la demo.
+- [x] **Antes y después por pantalla.** Registrar las capturas reales de portada, demo, editor, proyectos, resultados y comparación en escritorio a 1440 y 1280 px. Revisar los recorridos correspondientes a 390 px y el desbordamiento a 320 px. Conservar las tomas originales en la carpeta auxiliar.
+- [x] **Teclado y accesibilidad.** Completar la demo y la edición de una estación sin ratón. Comprobar foco al navegar, estados de error y recuperación, reproducción con pausa y movimiento reducido. Ejecutar axe en las vistas afectadas, además de la comprobación manual.
+- [x] **Tiempo de carga y respuesta.** Tomar una línea base de portada y editor con el mismo perfil, equipo y red. Revisar mediana de LCP y CLS en tres cargas frías, peso de los recursos iniciales y fluidez al mover el cursor con una traza larga. Cargar el editor y la comparación cuando corresponda al recorrido.
+- [x] **Regresión y procedencia.** Ejecutar `npm --prefix frontend run lint`, `npm --prefix frontend run test`, `npm --prefix frontend run build` y `npm run test:e2e`. Si cambia la API, ejecutar Ruff y Pytest con PostgreSQL desechable. Validar en Chromium y WebKit el tramo nuevo, y comprobar que los datos visibles coincidan con la ejecución guardada o la respuesta de la demo.
 
 **Orden de trabajo.** Cerrar la revisión del asistente, los ejemplos, los experimentos y el intercambio de modelos. En la siguiente ronda, priorizar el editor y la ficha de proyecto. Completar el recorrido visual de sustentación con evidencia y medir el conjunto antes de marcarlo como terminado.
 

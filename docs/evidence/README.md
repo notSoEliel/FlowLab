@@ -77,3 +77,9 @@ Para repetir la evidencia, configura PostgreSQL desechable y Ollama con `qwen3:4
 ## Plan 008 · Intercambio de modelos
 
 `capturas/planes/008/` conserva la revisión editable, la confirmación móvil, el JSON exportado y las respuestas de SimPy antes y después de importar el modelo estocástico. Para repetir la evidencia, define `FLOWLAB_MODEL_EXCHANGE_EVIDENCE_DIR` y ejecuta `npm run test:e2e -- tests/e2e/model-exchange.spec.ts` con PostgreSQL desechable.
+
+## Cierre de la primera ronda · Plan 000
+
+`capturas/planes/despues-008/` conserva la matriz de 34 estados y 26 capturas equivalentes a `antes-2989d92/`, con las reglas de axe registradas y sin desbordamiento de página observado. `rendimiento.json` contiene tres muestras frías por ruta. `cursor-traza.json` y `traza-larga.json` conservan la prueba de fluidez y los números de SimPy con su referencia original.
+
+Para repetir, utiliza `capturar.mjs` y `medir.mjs` en `antes-2989d92/`, `traza-larga.mjs` en `despues-001-002/` y las variables `FLOWLAB_MEASURE_URL` y `FLOWLAB_MEASURE_OUTPUT`. Para la suite completa de Chromium usa `FLOWLAB_E2E_BASE_URL`, `FLOWLAB_REQUIRE_PERSISTENCE=1`, Ollama precargado y `FLOWLAB_REQUIRE_LLM=1`. En el ensayo se verificaron 36 pruebas en el barrido general y se repitieron tres tras alcanzar el límite de solicitudes de autenticación. La repetición dirigida pasó con el backend desechable recién iniciado.

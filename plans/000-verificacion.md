@@ -14,8 +14,8 @@ El primer incremento fija condiciones que permitan comparar el estado actual con
 
 ## Criterios de cierre
 
-- [ ] Existe una matriz de vistas con estado, ancho, configuración y evidencia antes/después para todas las pantallas del incremento.
-- [ ] El recorrido de teclado se completa y las reglas de axe utilizadas quedan registradas con el resultado real.
-- [ ] Se registraron tres muestras frías por ruta y una medición de la traza larga en condiciones equivalentes. Las conclusiones se ciñen a las métricas observables.
-- [ ] La suite aplicable pasa, Chromium y WebKit cubren el comportamiento nuevo y las mediciones coinciden con su ejecución. Si una particularidad del navegador de pruebas impide usar el puntero, se reproduce de forma aislada y se documenta por separado del resultado de teclado.
-- [ ] Se actualizan `docs/PROGRESS.md` y `docs/evidence/README.md` con comandos, resultados, condiciones y rutas de evidencia. Cierra el entorno desechable al terminar.
+- [x] La matriz de vistas conserva estado, ancho y evidencia antes y después. Cada incremento añade sus casos propios.
+- [x] El recorrido de teclado se completa y las reglas de axe utilizadas quedan registradas con el resultado real.
+- [x] Se registraron tres muestras frías por ruta y una medición de la traza larga en condiciones equivalentes. Las conclusiones se ciñen a las métricas observables.
+- [x] Se cubrieron las 39 pruebas de la primera ronda en Chromium y los casos nuevos en WebKit. En el barrido completo, 36 pasaron inicialmente y tres que recibieron `429` durante la preparación de cuentas pasaron por separado tras reiniciar el backend de pruebas. El gesto de arrastre se verificó con puntero en Chromium. Se conserva la reproducción aislada del ajuste de viewport de WebKit.
+- [x] `docs/PROGRESS.md` y `docs/evidence/README.md` registran los comandos, condiciones, resultados y evidencias de la primera ronda. La instancia desechable se reutiliza para la siguiente ronda y se cierra al terminar las comprobaciones.

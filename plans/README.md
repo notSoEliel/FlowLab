@@ -4,7 +4,7 @@ Estos planes cubren las tareas de [Próximas mejoras del sitio](../docs/ROADMAP.
 
 | Orden | Incremento | Tareas del TODO | Depende de | Estado |
 | --- | --- | --- | --- | --- |
-| 000 | [Línea base y comprobaciones](000-verificacion.md) | Q1–Q4 | — | Línea base registrada, comprobaciones por incremento |
+| 000 | [Línea base y comprobaciones](000-verificacion.md) | Q1–Q4 | — | Primera ronda verificada, se repite por incremento |
 | 001 | [Portada interactiva y continuidad](001-portada-y-navegacion.md) | F01, F04 | 000 | Verificado en Chromium y WebKit |
 | 002 | [Cola y comparación pública](002-clinica-y-sustentacion.md) | F02, F03, F05, F06 | 001 | Verificado en Chromium y WebKit |
 | 003 | [Editor, inspector e historial de edición](003-editor.md) | F07–F09 | 002 | Verificado en Chromium y WebKit |
