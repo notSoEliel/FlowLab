@@ -1,6 +1,6 @@
 # Planes incrementales de FlowLab
 
-Estos planes cubren las 23 tareas abiertas de [Próximas mejoras del sitio](../docs/ROADMAP.md#próximas-mejoras-del-sitio). La referencia de código es `2989d92`. Los cuatro puntos completados de diagnóstico siguen registrados en el roadmap. En este índice, los códigos identifican tareas del TODO y cada plan detalla cómo implementarlas y comprobarlas.
+Estos planes cubren las tareas de [Próximas mejoras del sitio](../docs/ROADMAP.md#próximas-mejoras-del-sitio). La referencia de la primera ronda es `2989d92`. Los cuatro puntos completados de diagnóstico siguen registrados en el roadmap. En este índice, los códigos identifican tareas del TODO y cada plan detalla cómo implementarlas y comprobarlas.
 
 | Orden | Incremento | Tareas del TODO | Depende de | Estado |
 | --- | --- | --- | --- | --- |
@@ -13,6 +13,9 @@ Estos planes cubren las 23 tareas abiertas de [Próximas mejoras del sitio](../d
 | 006 | [Revisión del asistente y ejemplos](006-asistente-y-ejemplos.md) | F14, F15 | 003, 005 | En implementación |
 | 007 | [Sensibilidad y objetivos operativos](007-experimentos.md) | F17, F18 | 005 | Plan listo |
 | 008 | [Intercambio de modelos](008-intercambio.md) | F19 | 003, 004 | Plan listo |
+| 009 | [Banco de pruebas y navegación del editor](009-banco-de-pruebas.md) | F22, F23 | 003, 007, 008 | Plan listo |
+| 010 | [Proyectos y fichas de decisión](010-fichas-de-decision.md) | F24, F25 | 004, 005, 009 | Plan listo |
+| 011 | [Portada y modo presentación](011-modo-presentacion.md) | F20, F21 | 001, 002, 006 | Plan listo |
 
 ### Correspondencia con el TODO
 
@@ -37,6 +40,12 @@ Estos planes cubren las 23 tareas abiertas de [Próximas mejoras del sitio](../d
 | F17 | Explorar la sensibilidad a la capacidad | 007 |
 | F18 | Evaluar objetivos operativos | 007 |
 | F19 | Probar el intercambio de modelos | 008 |
+| F20 | Comparación proyectable | 011 |
+| F21 | Una portada que cuente el caso en movimiento | 011 |
+| F22 | Banco de pruebas en el editor | 009 |
+| F23 | Atajos y navegación del lienzo | 009 |
+| F24 | Inicio de proyecto orientado a decisiones | 010 |
+| F25 | Ficha de decisión que se pueda reproducir | 010 |
 | Q1 | Antes y después por pantalla | 000 |
 | Q2 | Teclado y accesibilidad | 000 |
 | Q3 | Tiempo de carga y respuesta | 000 |
