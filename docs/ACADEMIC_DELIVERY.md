@@ -7,11 +7,13 @@ Teams fija el vencimiento a las 17:30 del 14 de diciembre de 2026, hora de Panam
 
 ## Elementos del repositorio
 
-La guía pide un repositorio Git. Se puede clonar el bundle localmente con `git clone FlowLab.bundle FlowLab` y abrir el README en la carpeta clonada. El bundle conserva ramas, etiquetas e historial.
+El requisito registrado es un repositorio Git. El archivo `FlowLab.bundle` es una opción de empaquetado propuesta por Codex para conservar el historial sin conexión. No consta que el profesor haya aprobado este formato de entrega.
+
+Para revisar la copia local, ejecuta `git clone FlowLab.bundle FlowLab` y abre el README en la carpeta clonada. El bundle conserva ramas, etiquetas e historial. La versión de la sustentación está en `feature/intervalo-navegacion`.
 
 | Elemento de la guía | Ubicación |
 | --- | --- |
-| Git con ramas y commits identificables | Historial completo del bundle. `git log --all --graph --format='%h %an %s'` y `git branch -a` tras clonar. Las contribuciones de Eliel y las de Codex se atribuyen en el AI Development Log. |
+| Git con ramas y commits identificables | Historial del repositorio. `git log --all --graph --format='%h %an %s'` y `git branch -a` tras clonar. Las contribuciones de Eliel y las de Codex se atribuyen en el AI Development Log. |
 | Issues | [Registro local FL-01 a FL-09](BACKLOG.md), [criterios](REQUIREMENTS.md) y [verificación](TRACEABILITY_MATRIX.md). |
 | PR o equivalente | Ramas de implementación, revisiones documentadas y commits de integración en `main`. `git log --first-parent --merges --oneline main` identifica las integraciones. |
 | Historial de cambios y README | [CHANGELOG.md](../CHANGELOG.md) y [README.md](../README.md). |
