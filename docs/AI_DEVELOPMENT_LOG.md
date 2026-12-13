@@ -1,6 +1,6 @@
 # AI Development Log
 
-Eliel García · 1GS242 · 3 de diciembre de 2026
+Eliel García · 1GS242 · 3 al 13 de diciembre de 2026
 
 Pregunta académica: ¿cómo utilizar IA para acelerar el ciclo de desarrollo conservando la calidad del software?
 
@@ -99,3 +99,9 @@ Eliel eligió En movimiento, Planta abierta y Pulso. Con frontend-design y Moder
 En el primer pase de Docker, Chromium aprobó 20 de 21 casos. La traza mostró que durante la transición se podía pulsar el control de la portada en vez del de la demo porque compartían nombre. Se diferenció la acción de la portada y se comprobó la llegada a la demo antes de simular. Pasaron seis repeticiones y las cinco suites públicas en ambos navegadores. La elección de 20 en la prueba de audiencia fue automática. El motor calculó 18 altas con dos puestos.
 
 En la regresión con PostgreSQL temporal, la vista previa devolvió 403 en registros válidos. Se declaró el origen exacto de la interfaz en la API de Playwright. Cuatro casos posteriores recibieron 429 al superar entre todos el límite de autenticación de una dirección. Se separó la suite en tres grupos con procesos independientes, sin cambiar los controles del producto. La prueba de Ollama se ejecutó aparte contra una instancia local con nube desactivada. La generación, revisión y explicación pasaron. Pydantic emitió una advertencia por el campo json de GeneratedJSON al usar MCP. No se suprimió.
+
+## 13 de diciembre de 2026 · Revisión de entrega
+
+Eliel eligió GitHub privado y autorizó publicar el seguimiento y preparar un PR. Codex contrastó la guía con los documentos y las migraciones. Detectó que faltaba decision_cards en el diagrama, incorporó sus dos referencias anulables y el límite de una ficha fijada por proyecto. Conservó la atribución de los commits históricos. Los nombres de autor de Git identifican cuentas y deben interpretarse junto con las contribuciones descritas en este registro.
+
+El [issue de entrega](https://github.com/notSoEliel/FlowLab/issues/1) documenta el trabajo actual. Los [16 issues de requisitos](BACKLOG.md) se registraron después del desarrollo y remiten a cambios anteriores. La [ejecución del código base en GitHub Actions](https://github.com/notSoEliel/FlowLab/actions/runs/49086692171) aprobó 76 casos de Pytest, 83 de Vitest y 46 de Playwright. Se omitió en CI la integración con Ollama real, probada por separado en local. No se atribuye la revisión automática a un revisor humano.
