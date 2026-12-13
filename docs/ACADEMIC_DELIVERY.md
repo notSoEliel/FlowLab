@@ -14,7 +14,7 @@ El [repositorio de FlowLab](https://github.com/notSoEliel/FlowLab) requiere acce
 | Repositorio Git con ramas | [Ramas](https://github.com/notSoEliel/FlowLab/branches/all). La versión integrada está en `main`. |
 | Issues | [Registro FL-01 a FL-16](BACKLOG.md) e [issue de preparación](https://github.com/notSoEliel/FlowLab/issues/1). |
 | Commits identificables | [Historial](https://github.com/notSoEliel/FlowLab/commits/main/). Contrastar el autor Git con las intervenciones reales del [registro de IA](AI_DEVELOPMENT_LOG.md). |
-| PR o equivalente | [PR de documentación](https://github.com/notSoEliel/FlowLab/pulls?q=is%3Apr+head%3Adocs%2Fentrega-academica) y [revisión del primer incremento](evidence/REVIEW_FL_01.md). Las primeras cuatro integraciones fueron locales. |
+| PR o equivalente | [PR de documentación](https://github.com/notSoEliel/FlowLab/pull/18) y [revisión del primer incremento](evidence/REVIEW_FL_01.md). Las primeras cuatro integraciones fueron locales. |
 | Pruebas automatizadas | [Flujo de CI](../.github/workflows/checks.yml), [ejecución verificada](https://github.com/notSoEliel/FlowLab/actions/runs/49086692171) y [Playwright](../tests/e2e/). |
 | Historial de cambios | [Cambios por versión](../CHANGELOG.md). |
 | Pruebas unitarias | [Motor en Pytest](../backend/tests/test_simulation.py) y [modelo del editor en Vitest](../frontend/src/simulation.test.ts). |

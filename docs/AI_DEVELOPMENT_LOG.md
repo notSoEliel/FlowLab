@@ -4,7 +4,7 @@ Eliel García · 1GS242 · 3 al 13 de diciembre de 2026
 
 Pregunta académica: ¿cómo utilizar IA para acelerar el ciclo de desarrollo conservando la calidad del software?
 
-Eliel definió el problema, el outcome, el alcance del proyecto individual y el planteamiento original de arquitectura. El historial del repositorio identifica a Codex como autor de las implementaciones y de la integración. Las intervenciones de los subagentes se atribuyen en el cuerpo de los commits y en este registro.
+Eliel definió el problema, el outcome, el alcance del proyecto individual y el planteamiento original de arquitectura. El historial de desarrollo contiene commits registrados como Eliel G y como Codex — FlowLab. La identidad Git por sí sola no permite atribuir cada línea a una persona o a un agente. Este registro documenta las intervenciones observadas y las decisiones de Eliel.
 
 | Etapa | Participación real | Decisión o evidencia |
 | --- | --- | --- |
@@ -105,3 +105,5 @@ En la regresión con PostgreSQL temporal, la vista previa devolvió 403 en regis
 Eliel eligió GitHub privado y autorizó publicar el seguimiento y preparar un PR. Codex contrastó la guía con los documentos y las migraciones. Detectó que faltaba decision_cards en el diagrama, incorporó sus dos referencias anulables y el límite de una ficha fijada por proyecto. Conservó la atribución de los commits históricos. Los nombres de autor de Git identifican cuentas y deben interpretarse junto con las contribuciones descritas en este registro.
 
 El [issue de entrega](https://github.com/notSoEliel/FlowLab/issues/1) documenta el trabajo actual. Los [16 issues de requisitos](BACKLOG.md) se registraron después del desarrollo y remiten a cambios anteriores. La [ejecución del código base en GitHub Actions](https://github.com/notSoEliel/FlowLab/actions/runs/49086692171) aprobó 76 casos de Pytest, 83 de Vitest y 46 de Playwright. Se omitió en CI la integración con Ollama real, probada por separado en local. No se atribuye la revisión automática a un revisor humano.
+
+El agente de revisión independiente comprobó los enlaces, los doce elementos del índice y las relaciones de la migración 0002 en el [PR 18](https://github.com/notSoEliel/FlowLab/pull/18). Se corrigió la descripción de las dos identidades Git y se enlazó el PR de forma directa. La instalación local en una clonación limpia del código base, con PostgreSQL temporal, reprodujo los 76 casos de Pytest, 83 de Vitest y 46 de navegador. La prueba opcional de Ollama quedó fuera de esta corrida.
