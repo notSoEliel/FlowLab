@@ -188,3 +188,9 @@ La portada enlaza la ilustración con la estación de Consulta y la presentació
 La matriz final conserva 34 estados sin desbordamiento de página ni hallazgos en las reglas de axe ejecutadas. Las medianas locales de tres cargas frías pasaron de 84 a 60 ms en portada y se mantuvieron en 60 ms en editor entre `05cf401` y `7b30f12`. El CLS se mantuvo en 0 y 0.006, respectivamente. La portada transfirió 2 290 bytes adicionales de JavaScript y 921 bytes de CSS. La traza de reproducción del caso público no registró tareas de 50 ms o más en Chromium. [Evidencia](evidence/README.md#plan-011--portada-y-modo-presentación)
 
 La regresión cubrió 44 casos de Chromium en lotes separados por el límite de autenticación. Corrigió un salto de foco intermitente al usar el enlace de salto en móvil y repitió el caso 12 veces con éxito. La repetición de los 13 casos del editor, proyectos y demo pasó en ambos navegadores. También pasaron 76 pruebas de backend con PostgreSQL, 78 unitarias de frontend y la compilación. Los dos casos de presentación pasaron en la instancia local del puerto 4173 tras aplicar la migración de fichas.
+
+## 12 de diciembre de 2026 · Clínica en vivo
+
+FL-10 permite detener la comparación en el primer máximo, registrar una predicción opcional y contrastarla con las altas calculadas. Cambios en ClinicPresentation, QueueComparison, clinic-presentation.css y presentation.spec.ts. Se conserva el contrato de la API y el gráfico mantiene un cursor común. La demo abre en `/demo?presentar=cola`.
+
+Pasaron Ruff, 32 pruebas de API y simulación, ESLint, 78 pruebas de Vitest y la compilación de Docker. La instancia local pasó cuatro casos de presentación y reproducción por navegador y seis repeticiones adicionales por navegador del caso de predicción en Chromium y WebKit. Falta cronometrar la exposición oral y actualizar el paquete de entrega antes de subirlo.

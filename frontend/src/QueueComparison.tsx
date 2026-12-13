@@ -2,7 +2,7 @@ import { useId, useMemo } from 'react'
 import type { QueuePoint } from './clinicDemo'
 import { QueueCursorControls } from './ClinicReplay'
 import {
-  buildQueueGraph, comparisonWaiting, exactMinute, firstWaitingMinute, queueGridPath, queuePlotHeight,
+  buildQueueGraph, comparisonWaiting, firstQueuePeak, exactMinute, firstWaitingMinute, queueGridPath, queuePlotHeight,
   queuePlotWidth, useQueueTimeline,
 } from './queueTimeline'
 import { formatNumber } from './simulation'
@@ -19,7 +19,7 @@ type QueueComparisonProps = {
   onMinuteChange?: (minute: number) => void
   id?: string
   startAtFirstWait?: boolean
-  showSourceData?: boolean
+  clinicPresentation?: boolean
 }
 
 function formatReading(waiting: number | null) {
@@ -55,8 +55,21 @@ function QueueCurve({ graph, reading, cutoff, lastPoint, minute, alternative }: 
   )
 }
 
+function WaitingRoom({ waiting, maximum }: { waiting: number; maximum: number }) {
+  // One silhouette per waiting person. The available positions represent the observed peak.
+  return <span className="waiting-room" aria-hidden="true">
+    {Array.from({ length: Math.min(maximum, 10) }, (_, i) => (
+      <svg key={i} data-occupied={i < waiting} viewBox="0 0 36 50">
+        <path className="bench" d="M3 28v10h30V28M8 38v9m20-9v9" fill="none" strokeWidth="3" strokeLinecap="round" />
+        <g><circle cx="18" cy="10" r="7" />
+          <path d="M6 34v-6a12 10 0 0 1 24 0v6z" /></g>
+      </svg>
+    ))}
+  </span>
+}
+
 export function QueueComparison({
-  baseline, alternative, onMinuteChange, id = 'comparacion-colas', startAtFirstWait, showSourceData,
+  baseline, alternative, onMinuteChange, id = 'comparacion-colas', startAtFirstWait, clinicPresentation,
 }: QueueComparisonProps) {
   const baseId = useId()
   const horizon = Math.max(baseline.horizon, alternative.horizon)
@@ -69,9 +82,11 @@ export function QueueComparison({
   )
   const firstWaiting = firstBaseline !== null && firstAlternative !== null
     ? Math.min(firstBaseline, firstAlternative) : firstBaseline ?? firstAlternative
+  const peak = useMemo(() => clinicPresentation ? firstQueuePeak(baseline.points, baseline.horizon) : null,
+    [clinicPresentation, baseline.points, baseline.horizon])
   const landmarks = useMemo(
-    () => [firstWaiting, baselineCutoff, alternativeCutoff],
-    [firstWaiting, baselineCutoff, alternativeCutoff],
+    () => [firstWaiting, baselineCutoff, alternativeCutoff, peak?.minute ?? null],
+    [firstWaiting, baselineCutoff, alternativeCutoff, peak],
   )
   const maximum = useMemo(
     () => [baseline.points, alternative.points].reduce(
@@ -106,7 +121,11 @@ export function QueueComparison({
           {rows.map((row) => (
             <li key={row.key}>
               <span className={`queue-comparison__swatch queue-comparison__curve--${row.key}`} aria-hidden="true" />
-              <strong>{row.name}</strong> · {row.label}
+              {clinicPresentation && row.waiting !== null ? <>
+                <strong>{row.label}</strong>
+                <WaitingRoom waiting={row.waiting} maximum={maximum} />
+                <span>{formatReading(row.waiting)} en cola</span>
+              </> : <><strong>{row.name}</strong> · {row.label}</>}
             </li>
           ))}
         </ul>
@@ -123,6 +142,17 @@ export function QueueComparison({
               La base usa una línea continua y la alternativa usa una discontinua.
               El control de minutos permite leer ambas series en la tabla.
             </desc>
+            {clinicPresentation && <>
+              <defs>
+                <linearGradient id={baseId + '-wash'} x2="0" y2="1">
+                  <stop stopColor="currentColor" stopOpacity=".38" />
+                  <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+                </linearGradient>
+                <clipPath id={baseId + '-elapsed'}><rect width={cursorX} height={queuePlotHeight} /></clipPath>
+              </defs>
+              <path d={baselineGraph.path + ` V ${queuePlotHeight} H 0 Z`} fill={`url(#${baseId}-wash)`}
+                clipPath={`url(#${baseId}-elapsed)`} />
+            </>}
             <path className="intervalo-replay__grid-lines" d={queueGridPath} />
             <line className="intervalo-replay__cursor" x1={cursorX} x2={cursorX} y1="1" y2={queuePlotHeight} />
             <QueueCurve graph={baselineGraph} reading={baselineReading} cutoff={baselineCutoff}
@@ -159,8 +189,11 @@ export function QueueComparison({
             Ir al inicio de la espera
           </button>
         )}
+        {peak && <button type="button" className="button button--secondary" onClick={() => timeline.seekMinute(peak.minute)}>
+          Ver cola máxima
+        </button>}
       </div>
-      <table className="queue-comparison__readings">
+      <table className={clinicPresentation ? 'sr-only' : 'queue-comparison__readings'}>
         <caption className="sr-only">Lectura simultánea de las colas</caption>
         <thead><tr><th scope="col">Escenario</th><th scope="col">En cola</th></tr></thead>
         <tbody>
@@ -175,7 +208,7 @@ export function QueueComparison({
           ))}
         </tbody>
       </table>
-      {showSourceData && <details className="queue-comparison__source">
+      {clinicPresentation && <details className="queue-comparison__source">
         <summary>Ver cambios registrados</summary>
         <table>
           <caption className="sr-only">Cambios de la cola de Consulta</caption>

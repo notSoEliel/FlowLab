@@ -36,7 +36,7 @@ test('presenta el caso de la clínica en tres momentos con el mismo reloj', asyn
   const retainedMinute = await minute.getAttribute('aria-valuetext');
   await page.getByRole('link', { name: 'Ver cambio', exact: true }).press('Enter');
   await expect(heading).toBeFocused();
-  await expect(heading).toHaveText('Una segunda ventanilla en Consulta.');
+  await expect(heading).toHaveText('Un segundo consultorio.');
   await expect(minute).toHaveAttribute('aria-valuetext', retainedMinute!);
   if (evidence) await page.screenshot({ path: join(evidence, '03-cambio-1280x720.png'), animations: 'disabled' });
   await page.getByRole('link', { name: 'Ver resultado', exact: true }).press('Enter');
@@ -53,7 +53,7 @@ test('presenta el caso de la clínica en tres momentos con el mismo reloj', asyn
   await chart.getByText('Ver cambios registrados', { exact: true }).press('Enter');
   await expect(chart.getByRole('table', { name: 'Cambios de la cola de Consulta', exact: true }).getByRole('row', { name: 'Base 10 1', exact: true })).toBeVisible();
   await page.goBack();
-  await expect(heading).toHaveText('Una segunda ventanilla en Consulta.');
+  await expect(heading).toHaveText('Un segundo consultorio.');
   await expect(minute).toHaveAttribute('aria-valuetext', retainedMinute!);
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/demo#comparacion$/);
@@ -81,4 +81,28 @@ test('abre el resultado por enlace directo en móvil con movimiento reducido', a
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   const evidence = process.env.FLOWLAB_PRESENTATION_EVIDENCE_DIR;
   if (evidence) await page.screenshot({ path: join(evidence, '05-resultado-390.png'), fullPage: true, animations: 'disabled' });
+});
+
+test('el público puede anticipar las altas sin alterar los resultados de SimPy', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/demo?presentar=cola');
+  await page.getByRole('button', { name: 'Ver cola máxima' }).press('Enter');
+  await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', 'Minuto 106 de 120. Base 5. Alternativa 0.');
+  await expect(page.locator('.waiting-room [data-occupied=true]')).toHaveCount(5);
+  await page.getByRole('link', { name: 'Ver cambio', exact: true }).press('Enter');
+  const prediction = page.getByRole('button', { name: '20 altas' });
+  await prediction.press('Enter');
+  await expect(prediction).toHaveAttribute('aria-pressed', 'true');
+  const evidence = process.env.FLOWLAB_PRESENTATION_EVIDENCE_DIR;
+  if (evidence) {
+    await mkdir(evidence, { recursive: true });
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await page.screenshot({ path: join(evidence, '07-prediccion.png'), animations: 'disabled' });
+  }
+  await page.getByRole('link', { name: 'Ver resultado', exact: true }).press('Enter');
+  await expect(page.locator('.clinic-presentation__reading')).toContainText('El público eligió 20 altas. SimPy registró 18.');
+  if (evidence) await page.screenshot({ path: join(evidence, '08-revelacion.png'), animations: 'disabled' });
+  await page.goBack();
+  await prediction.press('Enter');
+  await expect(prediction).toHaveAttribute('aria-pressed', 'false');
 });

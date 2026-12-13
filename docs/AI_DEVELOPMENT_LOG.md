@@ -85,3 +85,9 @@ Tres subagentes trabajaron sobre biblioteca, recuperación de metadatos en el ba
 ## Plan 005 · Diagnóstico privado e impresión
 
 Dos subagentes implementaron los enlaces del inspector y la reconstrucción paralela del par de colas. El agente principal integró ambos flujos y verificó la impresión. El primer PDF tenía cuatro páginas y dejaba dos filas aisladas en la última. Se compactaron tablas y gráficos, y se repitió la impresión hasta verificar tres páginas legibles con Poppler y pypdf. Las verificaciones del motor, de selección histórica y de descarga están en las pruebas dirigidas.
+
+## 12 de diciembre de 2026 · Predicción del público en FL-10
+
+Eliel pidió una nueva experiencia para la sustentación. El agente de interfaz implementó la sala de espera, la selección opcional de altas y el salto al máximo. El agente de propuestas preparó cinco prototipos de portada fuera del repositorio. Ambos consultaron frontend-design y Modern Web Guidance. El agente principal verificó los resultados mediante la API, preparó la presentación y reprodujo en Docker un fallo de foco con teclado. El foco diferido del título podía interrumpir una selección inmediata. Se protegió la interacción ya iniciada y se retiró el fundido de texto que producía contraste bajo durante la entrada.
+
+Playwright eligió 20 altas como dato de prueba. SimPy devolvió 18 con dos recursos. La elección solo vive en la vista y no modifica el cálculo. El ensayo no representa una votación humana. Se verificó con Chromium y WebKit en el puerto 4173. Las capturas y el ensayo JSON quedan en el material auxiliar, en `capturas/reforma12/`.
