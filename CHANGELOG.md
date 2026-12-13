@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## Entrega académica 1.0.0 · 13 de diciembre de 2026
+
+Este corte identifica el conjunto entregable en Git. Las versiones internas de los paquetes y del contrato de simulación mantienen su numeración propia.
+
+- La portada permite comparar cinco sectores y llevar el modelo elegido al editor. La clínica incorpora una reproducción de la cola y una predicción opcional antes de revelar el resultado (FL-10 y FL-16).
+- El editor recupera borradores en el navegador, permite duplicar una versión guardada o crear una alternativa y admite intercambio de modelos JSON (FL-12 y FL-13).
+- La comparación recupera los parámetros históricos, superpone colas y permite guardar fichas de decisión. Los experimentos prueban rangos de capacidad y objetivos por réplica (FL-11).
+- Resultados muestra la cola por estación y réplica y permite exportar datos en CSV (FL-14 y FL-15).
+- El [registro de requisitos](docs/BACKLOG.md) conecta los 16 casos con sus issues retrospectivos, pruebas y cambios. La [guía de evaluación](docs/ACADEMIC_DELIVERY.md) identifica las doce evidencias.
+
 ## 0.4.0 · 3 de diciembre de 2026
 
 - Borradores de procesos en español, con salida validada, revisión editable y confirmación explícita.

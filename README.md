@@ -4,9 +4,17 @@ Simulador web de procesos operativos para Tópicos Especiales II. Eliel García 
 
 El simulador permite editar una cadena de estaciones, configurar llegadas y recursos, y consultar indicadores calculados por SimPy. Con una cuenta local puedes guardar proyectos, escenarios y ejecuciones.
 
+[Guía de evaluación](docs/ACADEMIC_DELIVERY.md) · [Requisitos e issues](docs/BACKLOG.md) · [Registro de IA](docs/AI_DEVELOPMENT_LOG.md) · [Pruebas en GitHub Actions](https://github.com/notSoEliel/FlowLab/actions/workflows/checks.yml)
+
+Con Docker activo, ejecuta `bash scripts/dev-up.sh` en la raíz y abre [FlowLab](http://127.0.0.1:4173). La primera ejecución prepara los contenedores y la base de datos. El laboratorio público funciona sin cuenta ni proveedor de IA.
+
 ## Primer experimento sin cuenta
 
 En [FlowLab local](http://127.0.0.1:4173), pulsa **Probar un ejemplo**. Compara las salidas de Manufactura con uno, dos y tres puestos de ensamble. Con una llegada cada seis minutos terminan 12, 18 y 18 piezas en dos horas. Añadir el tercer puesto no aumenta las salidas en este escenario. Cambia el intervalo y revisa qué estación acumula cola.
+
+![SimPy calcula 12, 18 y 18 piezas terminadas con uno, dos y tres puestos de ensamble.](docs/figuras/manufactura.png)
+
+La captura corresponde a una ejecución determinista de 120 minutos. De las 20 piezas admitidas, dos siguen en proceso con dos puestos. La espera media se calcula sobre las piezas que completan el recorrido.
 
 Selecciona **Logística**, **Servicios**, **Administración** o **Salud**. La tabla vuelve a calcularse al cambiar de sector. **Editar este modelo** abre una copia con la estación central seleccionada. En la guía, elige Entrada, Proceso o Salida para repasar los elementos del modelo.
 
