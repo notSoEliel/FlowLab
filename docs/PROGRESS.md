@@ -200,3 +200,7 @@ Pasaron Ruff, 32 pruebas de API y simulación, ESLint, 78 pruebas de Vitest y la
 La portada, la guía, los proyectos, el editor y los resultados comparten la identidad descrita en DESIGN.md. MotionHero conserva la cinta animada, IndustryScene ilustra etapas y ProcessLab permite comparar uno, dos y tres puestos y continuar en el editor. La API y el cálculo de SimPy siguen intactos. Las propuestas anteriores y el PowerPoint editable con cinco diapositivas y notas permanecen en el material auxiliar. El guion actualizado está en `sustentacion/movimiento/Ensayo.md`.
 
 Pasaron ESLint, 83 pruebas de Vitest, compilación, Ruff y 76 pruebas de pytest con PostgreSQL 17 temporal. En Docker pasaron los 21 casos públicos tanto en Chromium como en WebKit. La revisión visual y la medición local están en [Evidencias](evidence/README.md). Falta ensayar en el equipo de proyección y actualizar el paquete de entrega cuando se cierre la versión académica.
+
+## 13 de diciembre de 2026 · Preparación de la entrega
+
+El [índice académico](ACADEMIC_DELIVERY.md) vincula las doce evidencias. BACKLOG.md identifica el origen retrospectivo de FL-01 a FL-16. DATA_MODEL.md incluye las fichas de decisión, README.md muestra el ensayo de manufactura y CHANGELOG.md recoge el corte académico. La verificación de la rama se puede consultar en el PR vinculado al [issue de entrega](https://github.com/notSoEliel/FlowLab/issues/1). Antes de presentar el enlace privado en Teams se debe comprobar que la cuenta del evaluador tenga acceso.

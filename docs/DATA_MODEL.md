@@ -16,6 +16,7 @@ El modo manual conserva el borrador y el resultado temporal del navegador. El mo
 | `scenarios` | Proyecto y fecha de edición | Su identidad se conserva entre versiones |
 | `scenario_versions` | Escenario y número de revisión únicos | Configuración JSONB validada e inmutable |
 | `simulation_runs` | Versión del escenario y fecha de ejecución | Versión de motor y resultados inmutables, con la semilla consultable |
+| `decision_cards` | Proyecto, ejecución base y ejecución alternativa | Un índice único parcial permite una sola ficha fijada por proyecto |
 
 ```mermaid
 erDiagram
@@ -24,6 +25,11 @@ erDiagram
     PROJECTS ||--o{ SCENARIOS : "contiene"
     SCENARIOS ||--|{ SCENARIO_VERSIONS : "versiona"
     SCENARIO_VERSIONS ||--o{ SIMULATION_RUNS : "reproduce"
+    PROJECTS ||--o{ DECISION_CARDS : "documenta"
+    SIMULATION_RUNS |o--o{ DECISION_CARDS : "base"
+    SIMULATION_RUNS |o--o{ DECISION_CARDS : "alternativa"
 ```
+
+La [migración de fichas](../backend/migrations/versions/0002_decision_cards.py) conserva la conclusión si se elimina una de las ejecuciones. La referencia afectada pasa a ser nula. Al eliminar el proyecto también se eliminan sus fichas.
 
 Para guardar una revisión nueva, la aplicación comprueba la versión esperada y serializa la escritura del escenario. La lectura del historial atraviesa la relación de proyecto del usuario autenticado. Borrar un proyecto o escenario elimina sus descendientes mediante las claves foráneas. Actualizar un escenario conserva las configuraciones de las ejecuciones anteriores.

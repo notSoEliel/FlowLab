@@ -3,23 +3,26 @@
 Eliel García · 1GS242 · 14 de diciembre de 2026  
 Universidad Tecnológica de Panamá · Tópicos Especiales II
 
-Teams fija el vencimiento a las 17:30 del 14 de diciembre de 2026, hora de Panamá. La guía adjunta `DSaIA-ProyectoFinal-1GS242.pdf` indica el 16 de diciembre a las 17:30. Se toma la fecha de Teams. La sustentación se indica para el 14 de diciembre de 18:30 a 20:30 en el salón 3-418.
+## Cómo revisar el proyecto
 
-## Elementos del repositorio
+El [repositorio de FlowLab](https://github.com/notSoEliel/FlowLab) requiere acceso a GitHub. Con una cuenta autorizada, ejecuta `gh repo clone notSoEliel/FlowLab`, entra en `FlowLab` e inicia Docker. Ejecuta `bash scripts/dev-up.sh` y abre [el laboratorio](http://127.0.0.1:4173/#laboratorio). El experimento de manufactura del [README](../README.md) permite comprobar los resultados sin cuenta de la aplicación.
 
-El [repositorio privado de FlowLab](https://github.com/notSoEliel/FlowLab) conserva las ramas, los commits y las etiquetas. La rama principal es `main`. Para revisar el proyecto hace falta una cuenta con acceso al repositorio. Con GitHub CLI autenticado, ejecuta `gh repo clone notSoEliel/FlowLab` y abre el [README](../README.md).
+## Evidencias de los doce elementos de la guía
 
-| Elemento de la guía | Ubicación |
+| Elemento | Dónde comprobarlo |
 | --- | --- |
-| Git con ramas y commits identificables | Historial del repositorio. `git log --all --graph --format='%h %an %s'` y `git branch -a` tras clonar. Las contribuciones de Eliel y las de Codex se atribuyen en el AI Development Log. |
-| Issues | [Registro local de tareas](BACKLOG.md), [criterios](REQUIREMENTS.md) y [verificación](TRACEABILITY_MATRIX.md). |
-| PR o equivalente | Ramas de implementación, revisiones documentadas y commits de integración en `main`. `git log --first-parent --merges --oneline main` identifica las integraciones. |
-| Historial de cambios y README | [CHANGELOG.md](../CHANGELOG.md) y [README.md](../README.md). |
-| Pruebas unitarias y automatizadas | [Estrategia y comandos](TEST_STRATEGY.md), `backend/tests`, `frontend/src/simulation.test.ts`, `tests/e2e` y `.github/workflows/checks.yml`. |
-| Modelo de datos | [Modelo relacional y de simulación](DATA_MODEL.md). |
-| Arquitectura | [Diagrama original](design/Arquitectura_Alto_Nivel.drawio) y [diagrama final](ARCHITECTURE.md). |
-| AI Development Log | [Participación, revisiones y resultados](AI_DEVELOPMENT_LOG.md). |
-| Specs | [Outcome](OUTCOME.md), [requisitos](REQUIREMENTS.md), [reglas y métricas](SIMULATION_SPEC.md), [API](API_CONTRACTS.md) y [seguridad](SECURITY.md). |
+| Repositorio Git con ramas | [Ramas](https://github.com/notSoEliel/FlowLab/branches/all). La versión integrada está en `main`. |
+| Issues | [Registro FL-01 a FL-16](BACKLOG.md) e [issue de preparación](https://github.com/notSoEliel/FlowLab/issues/1). |
+| Commits identificables | [Historial](https://github.com/notSoEliel/FlowLab/commits/main/). Contrastar el autor Git con las intervenciones reales del [registro de IA](AI_DEVELOPMENT_LOG.md). |
+| PR o equivalente | [PR de documentación](https://github.com/notSoEliel/FlowLab/pull/18) y [revisión del primer incremento](evidence/REVIEW_FL_01.md). Las primeras cuatro integraciones fueron locales. |
+| Pruebas automatizadas | [Flujo de CI](../.github/workflows/checks.yml), [ejecución verificada](https://github.com/notSoEliel/FlowLab/actions/runs/49086692171) y [Playwright](../tests/e2e/). |
+| Historial de cambios | [Cambios por versión](../CHANGELOG.md). |
+| Pruebas unitarias | [Motor en Pytest](../backend/tests/test_simulation.py) y [modelo del editor en Vitest](../frontend/src/simulation.test.ts). |
+| Modelo de datos | [Diagrama relacional](DATA_MODEL.md) y [migraciones](../backend/migrations/versions/). |
+| Arquitectura final | [Diseño de partida](design/Arquitectura_Alto_Nivel.drawio) y [arquitectura implementada](ARCHITECTURE.md). |
+| README | [Instalación, ejemplos y controles](../README.md). |
+| AI Development Log | [Decisiones y verificaciones](AI_DEVELOPMENT_LOG.md), [roles](AGENT_WORKFLOW.md) y [skills](SKILLS_REGISTRY.md). |
+| Especificaciones | [Resultado esperado](OUTCOME.md), [arquitectura](ARCHITECTURE.md), [reglas del motor](SIMULATION_SPEC.md), [API](API_CONTRACTS.md), [aceptación](REQUIREMENTS.md), [IA](AI_DEVELOPMENT_LOG.md) y [trazabilidad](TRACEABILITY_MATRIX.md). |
 
 ## Conceptos del semestre
 
@@ -32,7 +35,7 @@ El [repositorio privado de FlowLab](https://github.com/notSoEliel/FlowLab) conse
 | 9–11 · Skills, agente de repositorio y defensa de prompts | Skills oficiales fijadas, skill propia evaluada, cambios con pruebas y restricción de referencias y salidas. |
 | 12–13 · Ramas y desarrollo por especificaciones | Ramas y merges revisados en Git local. Los criterios, contratos y casos analíticos preceden a la integración. |
 | 14–15 · Flujo estructurado y reglas de decisión | El LLM propone JSON. Las validaciones deterministas y el usuario gobiernan su aplicación. La comparación de escenarios usa réplicas y supuestos explícitos. |
-| 16 · Planificación, implementación, revisión e integración | Agentes con objetivos separados, verificación independiente, workflow de GitHub Actions y entrega Git verificable. Los checks se ejecutaron localmente. |
+| 16 · Planificación, implementación, revisión e integración | Agentes con objetivos separados, verificación independiente, workflow de GitHub Actions y entrega Git verificable. La ejecución remota y los ensayos locales se registran por separado. |
 
 ## Demo
 
