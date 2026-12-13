@@ -95,3 +95,13 @@ Para repetir, utiliza `capturar.mjs` y `medir.mjs` en `antes-2989d92/`, `traza-l
 ## Plan 011 · Portada y modo presentación
 
 `capturas/planes/011/` conserva la portada, los tres momentos a 1280 × 720 px, el resultado a 390 px y el editor abierto desde la demo. `ensayo.json` registra el flujo automatizado con teclado y las dos respuestas originales de SimPy. `presentation.spec.ts` verifica el enlace directo, la pausa, las flechas, Escape, la continuidad del reloj, el regreso al editor y movimiento reducido. `verificacion/` conserva 26 capturas equivalentes, el informe de axe en 34 estados y tres cargas frías por ruta para `7b30f12`.
+
+## FL-16 · 13 de diciembre de 2026
+
+Los originales están en la carpeta auxiliar `capturas/movimiento/`. Para reproducir la revisión con Docker activo en 4173, desde esa carpeta ejecuta `URL=http://127.0.0.1:4173 node revisar.cjs`. El script requiere Playwright y axe del repositorio vecino. `auditoria-final.log` cubre inicio, guía, editor, proyectos y demo en 320, 390, 1280 y 1440 px con movimiento reducido. No hubo desbordamiento horizontal ni infracciones detectadas por axe. Esto no certifica conformidad WCAG. `sector0.png` a `sector4.png` muestran las cinco variantes y `ensayo/ensayo.json` conserva la respuesta de la demo.
+
+Para medir la portada se hicieron tres cargas locales por versión en Chromium a 1280 × 720 con animación. En `antes.txt` y `final-perf.txt` la mediana de la primera pintura con contenido pasó de 80 a 92 ms, el CLS de 0,00014 a 0,00149 y la transferencia de recursos sin HTML de 275 178 a 234 222 bytes. No se observaron tareas de 50 ms o más. La muestra local es insuficiente para atribuir la diferencia a las ilustraciones o predecir tiempos en otros dispositivos.
+
+`final-chromium.log` y `final-webkit.log` registran 21 pruebas por navegador en Docker. Las pruebas unitarias recorren 105 configuraciones de ida y vuelta entre ejemplo y editor. Playwright comprueba las tres capacidades en cinco sectores y verifica por API una transferencia de Salud con dos puestos y llegadas cada siete minutos.
+
+En Chromium con PostgreSQL desechable se comprobaron los 47 casos en tandas. Los registros finales son `grupo1.log` (15 casos y el de Ollama omitido), `pasada2.log` (16), `pasada3.log` (15) y `local-ai.log` (el caso de Ollama en una instancia local separada). La prueba de arrastre falló una vez al usar coordenadas precalculadas. Ahora espera las fuentes y usa la posición actual del control para cada arrastre, sin cambiar las comprobaciones de cancelación, orden ni petición final. La ejecución local no equivale a ejecutar GitHub Actions.

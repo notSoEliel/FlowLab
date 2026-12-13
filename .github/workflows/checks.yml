@@ -71,7 +71,10 @@ jobs:
           npm ci
           npm audit --audit-level=moderate
           npx playwright install --with-deps chromium
-          npm run test:e2e
+          # Cada grupo inicia su propia API para aislar el límite de intentos por origen.
+          for part in 1 2 3; do
+            npm run test:e2e -- --shard="$part/3"
+          done
       - name: Detección de secretos en el historial
         run: |
           docker run --rm -v "$PWD:/repo:ro" \

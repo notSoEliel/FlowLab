@@ -89,12 +89,14 @@ test('anticipa el destino del arrastre y solo mueve la estación al soltar', asy
   const source = page.locator('[data-station-id="recepcion"] [data-reorder-handle]');
   const target = page.locator('[data-station-id="alta"]');
   await expect(source).toBeVisible();
-  const from = (await source.boundingBox())!;
-  const to = (await target.boundingBox())!;
+  await page.evaluate(() => document.fonts.ready);
   const active = page.getByLabel('Estación activa');
   const order = () => active.getByRole('option').evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
-  const start = () => page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-  const move = () => page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 });
+  const start = () => source.hover();
+  const move = async () => {
+    const to = (await target.boundingBox())!;
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 });
+  };
   await start();
   await page.mouse.down();
   await move();

@@ -1,3 +1,4 @@
+import { EmptyFlow } from './MotionHero'
 import { lazy, Suspense, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { ArrowRight, ChevronDown, Copy, FolderOpen, LogOut, Play, Plus, RotateCcw, Save, Trash2 } from 'lucide-react'
@@ -106,7 +107,7 @@ function ProjectDirectory({
   const searchRef = useRef<HTMLInputElement>(null)
   const needle = normalizedName(query)
 
-  if (!projects.length) return <p className="project-library__empty">Crea un proyecto para guardar escenarios y volver a sus resultados.</p>
+  if (!projects.length) return <p className="project-library__empty"><EmptyFlow />Crea un proyecto para guardar escenarios y volver a sus resultados.</p>
 
   const openedAt = (item: Project) => recentProjects[item.id]?.openedAt ?? -1
   const ordered = projects.filter((item) => normalizedName(item.name).includes(needle)).sort((first, second) => (

@@ -4,7 +4,13 @@ Simulador web de procesos operativos para Tópicos Especiales II. Eliel García 
 
 El simulador permite editar una cadena de estaciones, configurar llegadas y recursos, y consultar indicadores calculados por SimPy. Con una cuenta local puedes guardar proyectos, escenarios y ejecuciones.
 
-## Recorrido de prueba
+## Primer experimento sin cuenta
+
+En [FlowLab local](http://127.0.0.1:4173), pulsa **Probar un ejemplo**. Compara las salidas de Manufactura con uno, dos y tres puestos de ensamble. Con una llegada cada seis minutos terminan 12, 18 y 18 piezas en dos horas. Añadir el tercer puesto no aumenta las salidas en este escenario. Cambia el intervalo y revisa qué estación acumula cola.
+
+Selecciona **Logística**, **Servicios**, **Administración** o **Salud**. La tabla vuelve a calcularse al cambiar de sector. **Editar este modelo** abre una copia con la estación central seleccionada. En la guía, elige Entrada, Proceso o Salida para repasar los elementos del modelo.
+
+## Recorrido de prueba de la clínica
 
 1. En la portada puedes elegir una capacidad y ejecutar el caso ficticio de atención ambulatoria sin cuenta. **Probar el simulador** lleva la selección y el resultado disponible a la demo.
 2. Ejecuta con **1 recurso**. Abre **Ver la cola** y mueve el cursor al minuto 10 para ver cuándo aparece la primera persona en espera. También puedes reproducir y pausar el recorrido o consultar la tabla de cambios. Las mediciones provienen de la misma ejecución de SimPy.
@@ -86,6 +92,8 @@ npm run test:e2e
 ```
 
 Playwright inicia servidores independientes en puertos reservados para la prueba. Para cambios de interfaz, consulta [el registro de skills](docs/SKILLS_REGISTRY.md). Para extender el producto, revisa [el contrato](docs/API_CONTRACTS.md), [las métricas](docs/SIMULATION_SPEC.md) y [la hoja de ruta](docs/ROADMAP.md).
+
+Para incluir las cuentas con una base PostgreSQL desechable ya migrada, define `FLOWLAB_DATABASE_URL` y `FLOWLAB_REQUIRE_PERSISTENCE=1`. Deja `FLOWLAB_E2E_BASE_URL` sin definir y ejecuta `for part in 1 2 3; do npm run test:e2e -- --shard="$part/3" || break; done`. Cada grupo arranca una API propia. Así las cuentas ficticias de otras pruebas no agotan el límite de 24 intentos por dirección en 60 segundos. El caso de Ollama se ejecuta por separado con el proveedor local activo y `FLOWLAB_REQUIRE_LLM=1`.
 
 Para verificar WebKit contra la aplicación en Compose, ejecuta `npx playwright install webkit` y luego `FLOWLAB_BROWSER=webkit FLOWLAB_E2E_BASE_URL=http://127.0.0.1:4173 npm run test:e2e`.
 

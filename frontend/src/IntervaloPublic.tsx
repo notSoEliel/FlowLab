@@ -11,6 +11,10 @@ import { exactMinute, waitingAtMinute } from './queueTimeline'
 import { exampleModel, formatNumber } from './simulation'
 import type { ClinicRecords, ClinicSession } from './useClinicSession'
 import './intervalo-public.css'
+import { MotionHero } from './MotionHero'
+import { ModelWalkthrough } from './IndustryScene'
+import { ProcessLab } from './ProcessLab'
+import './movement-home.css'
 
 type PublicPage = 'home' | 'demo' | 'about'
 type Navigate = (path: string, options?: { replace?: boolean; preserveFocus?: boolean }) => void
@@ -44,20 +48,23 @@ function CapacityOptions({ capacity, onSelect }: {
   )
 }
 
-function Home({ navigate, capacity, selectCapacity, clinic }: ClinicControls & { navigate: Navigate }) {
+function Home({ navigate, capacity, selectCapacity, clinic, onOpenDemoModel }: ClinicControls & { navigate: Navigate; onOpenDemoModel: OpenDemoModel }) {
   const running = clinic.pending === capacity
   const failed = clinic.failed === capacity
   const measurement = clinic.records[capacity]?.result.summary
   return (
-      <section className="intervalo-hero" aria-labelledby="intervalo-title">
-        <div className="intervalo-hero__copy">
-          <h1 id="intervalo-title">Una ventanilla puede cambiar toda la espera.</h1>
-          <p className="intervalo-hero__intro">Prueba dos capacidades en una clínica ficticia. Sigue la cola minuto a minuto y compara lo que cambia.</p>
+    <>
+      <MotionHero navigate={navigate} />
+      <ModelWalkthrough />
+      <ProcessLab onOpenDemoModel={onOpenDemoModel} />
+      <section className="movement-case" aria-labelledby="clinic-guide">
+        <div className="movement-case__guide">
+          <h2 id="clinic-guide">Sigue una cola minuto a minuto.</h2>
+          <p>Esta demo guiada usa sus propios tiempos. Llega una persona cada seis minutos y cada consulta dura ocho. ¿Cuándo empieza la espera?</p>
+          <ol aria-label="Flujo de la clínica"><li>Recepción</li><li>Consulta</li><li>Alta</li></ol>
           <div className="intervalo-actions">
-            <RouteLink href={clinicPath('/demo', capacity)} navigate={navigate} className="intervalo-action">
-              Probar el simulador <ArrowUpRight size={17} aria-hidden="true" />
-            </RouteLink>
-            <RouteLink href="/modelo" navigate={navigate} className="intervalo-link">Abrir el editor</RouteLink>
+            <RouteLink href={clinicPath('/demo', capacity)} navigate={navigate} className="intervalo-action">Probar el simulador <ArrowUpRight size={17} aria-hidden="true" /></RouteLink>
+            <RouteLink href={presentationPath('cola', capacity)} navigate={navigate} className="intervalo-link">Ver caso en modo presentación <ArrowUpRight size={15} aria-hidden="true" /></RouteLink>
           </div>
         </div>
         <section className="intervalo-preview" aria-labelledby="intervalo-preview-title">
@@ -76,7 +83,7 @@ function Home({ navigate, capacity, selectCapacity, clinic }: ClinicControls & {
               }} />
               <button type="submit" className="intervalo-link intervalo-preview__run" aria-disabled={running || undefined}>
                 <Play size={14} aria-hidden="true" />
-                {running ? 'Ejecutando simulación…' : failed ? 'Reintentar simulación' : 'Ejecutar simulación'}
+                {running ? 'Ejecutando simulación…' : failed ? 'Reintentar simulación' : 'Simular este turno'}
               </button>
             </form>
             <div className="intervalo-preview__result">
@@ -90,33 +97,16 @@ function Home({ navigate, capacity, selectCapacity, clinic }: ClinicControls & {
           </div>
           {failed && <p role="alert" className="intervalo-demo-controls__error">No se pudo ejecutar el caso. Vuelve a intentarlo con la misma capacidad.</p>}
         </section>
-        <figure className="intervalo-hero__art">
-          <img
-            src="/images/intervalo-1280.jpg"
-            srcSet="/images/intervalo-760.jpg 760w, /images/intervalo-1280.jpg 1280w"
-            sizes="(max-width: 46rem) 92vw, (max-width: 92rem) 50vw, 43rem"
-            width={1280}
-            height={853}
-            fetchPriority="high"
-            alt="Tres estaciones azules conectadas por una guía, con esferas que esperan frente a la estación central."
-          />
-          <figcaption>
-            <span>Ilustración del flujo de atención</span>
-            <RouteLink className="intervalo-hero__station" href={clinicPath('/demo', capacity)} navigate={navigate}
-              aria-label={`Ver Consulta con ${capacityLabel(capacity)}`}>
-              <span className="intervalo-hero__signal" data-capacity={capacity} aria-hidden="true"><i /><i /></span>
-              Consulta <ArrowUpRight size={14} aria-hidden="true" />
-            </RouteLink>
-          </figcaption>
-        </figure>
-        <section className="intervalo-home-path" aria-labelledby="intervalo-home-path-title">
-          <div>
-            <h2 id="intervalo-home-path-title">Sigue la espera hasta Consulta.</h2>
-            <RouteLink href={presentationPath('cola', capacity)} navigate={navigate} className="intervalo-link">Ver caso en modo presentación <ArrowUpRight size={15} aria-hidden="true" /></RouteLink>
-          </div>
-          <ol aria-label="Flujo de la clínica"><li>Recepción</li><li>Consulta</li><li>Alta</li></ol>
-        </section>
       </section>
+      <section className="movement-ai" aria-labelledby="assist-title">
+        <div>
+          <h2 id="assist-title">Empieza con tus palabras.</h2>
+          <p>Con una cuenta y la IA local activa, describe tu operación en el editor. Revisa el borrador antes de simular. Después puedes pedir ayuda para interpretar los resultados y decidir qué probar.</p>
+          <RouteLink href="/modelo" navigate={navigate}>Crear un modelo <ArrowUpRight size={18} aria-hidden="true" /></RouteLink>
+        </div>
+        <blockquote>«Cada cuatro minutos llega un pedido. Prepararlo toma tres minutos y empacarlo toma seis. Hay dos personas en empaque. Simula dos horas».<cite>Ejemplo de descripción para la IA</cite></blockquote>
+      </section>
+    </>
   )
 }
 
@@ -126,21 +116,21 @@ function About({ navigate, onOpenDemoModel }: { navigate: Navigate; onOpenDemoMo
       <header className="intervalo-article__header">
         <div>
           <h1 id="intervalo-about-title">De un proceso a una decisión.</h1>
-          <p>La demo usa un modelo de atención con Recepción, Consulta y Alta. Cambia la capacidad de Consulta y compara dos condiciones de la misma cadena.</p>
+          <p>Construye un proceso lineal. Prueba una alternativa y compara cuánto trabajo sale del sistema y cuánto queda pendiente.</p>
         </div>
       </header>
       <ol className="intervalo-method">
         <li>
           <h2>Configura</h2>
-          <p>Elige cuántos recursos pueden atender al mismo tiempo en Consulta.</p>
+          <p>Define cada cuánto llega trabajo y cuánto tarda cada etapa. La capacidad indica cuántas unidades se atienden en paralelo.</p>
         </li>
         <li>
           <h2>Ejecuta</h2>
-          <p>SimPy calcula las llegadas, las colas y las salidas durante los 120 minutos del modelo.</p>
+          <p>SimPy sigue cada llegada hasta el final del turno. Una unidad que aún no sale queda pendiente.</p>
         </li>
         <li>
           <h2>Compara</h2>
-          <p>Revisa el tiempo de espera y las entidades completadas con las mismas llegadas y tiempos de atención.</p>
+          <p>Cambia solo una variable. Contrasta la espera de quienes terminan, el ritmo de salida y la utilización de cada estación.</p>
         </li>
       </ol>
       <div className="intervalo-actions">
@@ -149,6 +139,7 @@ function About({ navigate, onOpenDemoModel }: { navigate: Navigate; onOpenDemoMo
         </RouteLink>
         <RouteLink href="/modelo" navigate={navigate} className="intervalo-link">Abrir el editor</RouteLink>
       </div>
+      <ModelWalkthrough />
       <GuideCases onCopy={onOpenDemoModel} />
     </section>
   )
@@ -418,8 +409,8 @@ export function IntervaloPublic({ page, navigate, search, hash, clinic, onOpenDe
   }
 
   return (
-    <main id="contenido" className="intervalo-public" tabIndex={-1}>
-      {page === 'home' && <Home navigate={navigate} capacity={capacity} selectCapacity={selectCapacity} clinic={clinic} />}
+    <main id="contenido" className={page === 'home' ? 'intervalo-public movimiento-home' : 'intervalo-public'} tabIndex={-1}>
+      {page === 'home' && <Home onOpenDemoModel={onOpenDemoModel} navigate={navigate} capacity={capacity} selectCapacity={selectCapacity} clinic={clinic} />}
       {page === 'demo' && (presentation ? (
         <Suspense fallback={<p role="status" className="intervalo-article">Cargando presentación…</p>}>
           <ClinicPresentation moment={presentation} capacity={capacity} clinic={clinic} navigate={navigate} />

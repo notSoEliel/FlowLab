@@ -19,6 +19,7 @@ export default defineConfig({
     {
       command: 'uv run --locked uvicorn flowlab.main:app --host 127.0.0.1 --port 18221',
       cwd: './backend',
+      env: { FLOWLAB_PUBLIC_ORIGIN: frontend },
       url: `${backend}/api/health`,
     },
     {

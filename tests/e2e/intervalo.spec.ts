@@ -68,7 +68,7 @@ test('recorre Intervalo y compara dos ejecuciones reales sin una cuenta', async 
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Una ventanilla puede cambiar toda la espera.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '¿Dónde se frena tu operación?' })).toBeVisible();
   await audit(page, 1440);
   await capture(page, '01-portada-1440.png');
   await activate(page.getByRole('link', { name: 'Probar el simulador', exact: true }), browserName);
@@ -132,7 +132,7 @@ test('recorre Intervalo y compara dos ejecuciones reales sin una cuenta', async 
   await expect(page.getByRole('heading', { name: 'Prueba otra capacidad.' })).toBeVisible();
   await page.goBack();
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Una ventanilla puede cambiar toda la espera.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '¿Dónde se frena tu operación?' })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -277,7 +277,7 @@ test('conserva la lectura de dos recursos cuando la primera respuesta se retrasa
   await page.goto('/');
   const trial = homeCapacity(page);
   try {
-    await trial.getByRole('button', { name: 'Ejecutar simulación', exact: true }).press('Enter');
+    await trial.getByRole('button', { name: 'Simular este turno', exact: true }).press('Enter');
     expect(await firstRun.promise).toEqual({ status: 200, completed: 14 });
     await trial.getByRole('radio', { name: '1 recurso', exact: true }).press('ArrowRight');
     await expect(trial.getByRole('radio', { name: '2 recursos', exact: true })).toBeChecked();
@@ -317,6 +317,7 @@ test('restaura la comparación y el foco al volver, y conserva la copia editada 
   await process.fill('Operación de prueba pendiente');
   await page.getByRole('link', { name: 'FlowLab', exact: true }).first().press('Enter');
   await page.getByRole('link', { name: 'Probar el simulador', exact: true }).press('Enter');
+  await expect(page.getByRole('heading', { name: 'Prueba otra capacidad.' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Ejecutar simulación', exact: true }).press('Enter');
   await page.getByRole('button', { name: 'Simular con 2 recursos', exact: true }).press('Enter');

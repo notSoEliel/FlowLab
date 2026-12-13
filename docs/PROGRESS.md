@@ -194,3 +194,9 @@ La regresión cubrió 44 casos de Chromium en lotes separados por el límite de 
 FL-10 permite detener la comparación en el primer máximo, registrar una predicción opcional y contrastarla con las altas calculadas. Cambios en ClinicPresentation, QueueComparison, clinic-presentation.css y presentation.spec.ts. Se conserva el contrato de la API y el gráfico mantiene un cursor común. La demo abre en `/demo?presentar=cola`.
 
 Pasaron Ruff, 32 pruebas de API y simulación, ESLint, 78 pruebas de Vitest y la compilación de Docker. La instancia local pasó cuatro casos de presentación y reproducción por navegador y seis repeticiones adicionales por navegador del caso de predicción en Chromium y WebKit. Falta cronometrar la exposición oral y actualizar el paquete de entrega antes de subirlo.
+
+## 13 de diciembre de 2026 · FL-16 · En movimiento
+
+La portada, la guía, los proyectos, el editor y los resultados comparten la identidad descrita en DESIGN.md. MotionHero conserva la cinta animada, IndustryScene ilustra etapas y ProcessLab permite comparar uno, dos y tres puestos y continuar en el editor. La API y el cálculo de SimPy siguen intactos. Las propuestas anteriores y el PowerPoint editable con cinco diapositivas y notas permanecen en el material auxiliar. El guion actualizado está en `sustentacion/movimiento/Ensayo.md`.
+
+Pasaron ESLint, 83 pruebas de Vitest, compilación, Ruff y 76 pruebas de pytest con PostgreSQL 17 temporal. En Docker pasaron los 21 casos públicos tanto en Chromium como en WebKit. La revisión visual y la medición local están en [Evidencias](evidence/README.md). Falta ensayar en el equipo de proyección y actualizar el paquete de entrega cuando se cierre la versión académica.

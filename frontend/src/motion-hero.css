@@ -1,0 +1,70 @@
+.motion-hero {
+  color: white;
+  background: var(--fl-hero);
+  border-block-end: 2px solid var(--fl-ink);
+}
+.motion-hero__stage {
+  display: grid;
+  grid-template-columns: 44% 56%;
+  align-items: center;
+  inline-size: var(--intervalo-width);
+  margin-inline: auto;
+  padding-block: clamp(1rem, 3.6vw, 4rem);
+}
+.motion-hero h1 {
+  margin: 0;
+  font: 700 clamp(3rem, 1rem + 5.1vw, 6.5rem)/0.96 var(--display);
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.motion-hero p {
+  font-size: clamp(1.1rem, 0.6rem + 0.85vw, 1.5rem);
+  line-height: 1.45;
+  max-inline-size: 41ch;
+  margin-block: 1.45em;
+}
+.motion-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.45rem;
+}
+.motion-hero__actions a {
+  font-size: 1.06rem;
+  font-weight: 700;
+  text-underline-offset: 0.24em;
+  padding-block: 0.8em;
+}
+.motion-hero__actions a:first-child {
+  padding-inline: 1.25em;
+  border: 2px solid var(--fl-ink);
+  border-radius: 0.32rem;
+  color: var(--fl-ink);
+  background: var(--fl-yellow);
+  text-decoration: none;
+  box-shadow: 4px 4px 0 var(--fl-ink);
+}
+.motion-hero__actions a:first-child:hover { background: var(--fl-paper); }
+.motion-hero__actions a:hover { text-decoration-thickness: 0.15em; }
+.motion-hero__actions a:focus-visible { outline: 3px solid white; outline-offset: 6px; }
+.motion-art { display: block; width: 100%; height: auto; }
+@media (max-width: 53rem) {
+  .motion-hero__stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-block: 2.5rem 1rem;
+  }
+  .motion-hero h1 { max-inline-size: 15ch; font-size: clamp(2.6rem, 1.2rem + 8vw, 4.5rem); }
+  .motion-art { margin-inline: auto; max-inline-size: 33rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-art__wheel {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: motion-gear 1.8s ease-out;
+  }
+  .motion-art__parcel { animation: motion-arrive 1s ease-out both; }
+  .motion-art__dispatch { animation: motion-arrive 1s 550ms ease-in-out both; }
+  @keyframes motion-gear { from { transform: rotate(-60deg); } }
+  @keyframes motion-arrive { from { transform: translateX(-50px); } }
+}

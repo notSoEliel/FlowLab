@@ -1,3 +1,4 @@
+import { EmptyFlow } from './MotionHero'
 import { useMemo, useState } from 'react'
 import { ArrowRight, BarChart3, ChartNoAxesCombined, Clock3, Download, Gauge, Hourglass } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -196,7 +197,7 @@ export function Results({ result, status, context, savedRun, comparisonActions, 
         </>
       ) : (
         <div className="results-placeholder">
-          {status === 'running' ? <progress aria-label="Simulación en curso" /> : <BarChart3 size={24} aria-hidden="true" />}
+          {status === 'running' ? <progress aria-label="Simulación en curso" /> : status === 'ready' ? <EmptyFlow /> : <BarChart3 size={24} aria-hidden="true" />}
           <p>{placeholders[status]}</p>
         </div>
       )}
