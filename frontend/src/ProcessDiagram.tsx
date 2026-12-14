@@ -168,7 +168,7 @@ export default function ProcessDiagram({
   stations: StationDraft[]
   selectedId: string
   onSelect: (id: string) => void
-  onAdd: () => void
+  onAdd?: () => void
   onReorder?: (stationId: string, targetIndex: number) => void
   atCapacity: boolean
   fitButtonRef?: RefObject<HTMLButtonElement | null>
@@ -301,9 +301,9 @@ export default function ProcessDiagram({
           <h2 id="diagram-title">Diagrama de proceso</h2>
           <p>{stationCount(stations.length)} en serie</p>
         </div>
-        <button type="button" className="button button--canvas" onClick={onAdd} disabled={atCapacity}>
+        {onAdd && <button type="button" className="button button--canvas" onClick={onAdd} disabled={atCapacity}>
           <Plus size={17} aria-hidden="true" /> Agregar estación
-        </button>
+        </button>}
       </header>
       <div className="diagram__surface" data-reordering={visiblePreview ? true : undefined}
         onPointerDown={startReorder} onPointerMove={moveReorder} onPointerUp={finishReorder}

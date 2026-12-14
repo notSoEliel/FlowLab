@@ -8,6 +8,17 @@ El simulador permite editar una cadena de estaciones, configurar llegadas y recu
 
 Con Docker activo, ejecuta `bash scripts/dev-up.sh` en la raíz y abre [FlowLab](http://127.0.0.1:4173). La primera ejecución prepara los contenedores y la base de datos. El laboratorio público funciona sin cuenta ni proveedor de IA.
 
+## Sustentación ampliada
+
+Abre [el recorrido ampliado](http://127.0.0.1:4173/?sustentar=1) en pantalla completa desde la versión actual de `main`. La etiqueta académica v1.0.0 conserva la demo corta previa. La portada reproduce la animación al volver desde PowerPoint, salvo con movimiento reducido.
+
+1. Pulsa **Ver propuesta de IA**. El texto y los parámetros proceden de una [respuesta almacenada](frontend/src/clinicDraft.json) del servicio de borradores con Qwen3 y MCP. El modelo local puede estar apagado.
+2. Selecciona **Revisar en el editor** y cambia Consulta de 1 a 2. El editor de la exposición limita los cambios a esa variable y deja intactos los proyectos.
+3. Pulsa **Simular y comparar**. La ruta pública calcula dos ejecuciones de SimPy. La aplicación comprueba ambas configuraciones antes de mostrar la cola.
+4. Pulsa **Ver cola máxima**, **Ver cambio**, selecciona una predicción si hubo votación y pulsa **Ver resultado**. Escape sale del modo de presentación.
+
+Si el tiempo es corto, entra directamente en [la cola del minuto 10](http://127.0.0.1:4173/demo?presentar=cola). Ambos recorridos necesitan la API local para simular.
+
 ## Primer experimento sin cuenta
 
 En [FlowLab local](http://127.0.0.1:4173), pulsa **Probar un ejemplo**. Compara las salidas de Manufactura con uno, dos y tres puestos de ensamble. Con una llegada cada seis minutos terminan 12, 18 y 18 piezas en dos horas. Añadir el tercer puesto no aumenta las salidas en este escenario. Cambia el intervalo y revisa qué estación acumula cola.

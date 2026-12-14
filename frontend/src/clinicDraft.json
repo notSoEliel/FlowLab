@@ -1,0 +1,61 @@
+{
+  "request": {
+    "description": "Clínica de 120 minutos, una llegada cada 6 minutos y hasta 40 llegadas. Una réplica y semilla 42. Todos los tiempos son fijos. Tres etapas en serie: «Recepción» con 2 puestos de 4 minutos, «Consulta» con 1 puesto de 8 minutos y «Alta» con 1 puesto de 3 minutos. Conserva los nombres con mayúsculas y tildes. Los identificadores son recepcion, consulta y alta."
+  },
+  "response": {
+    "model": "qwen3:4b-instruct",
+    "prompt_version": "draft/2",
+    "config": {
+      "schema_version": 1,
+      "horizon_minutes": 120.0,
+      "seed": 42,
+      "replications": 1,
+      "arrivals": {
+        "interval": {
+          "kind": "constant",
+          "minutes": 6.0
+        },
+        "limit": 40
+      },
+      "stations": [
+        {
+          "id": "recepcion",
+          "name": "Recepción",
+          "capacity": 2,
+          "service": {
+            "kind": "constant",
+            "minutes": 4.0
+          }
+        },
+        {
+          "id": "consulta",
+          "name": "Consulta",
+          "capacity": 1,
+          "service": {
+            "kind": "constant",
+            "minutes": 8.0
+          }
+        },
+        {
+          "id": "alta",
+          "name": "Alta",
+          "capacity": 1,
+          "service": {
+            "kind": "constant",
+            "minutes": 3.0
+          }
+        }
+      ]
+    },
+    "clarification": null
+  },
+  "provenance": {
+    "commit": "f192f0d6480b9df65ca37fb7a5ee0d735ceef40b",
+    "started_utc": "2026-12-14T03:23:27.179787+00:00",
+    "elapsed_seconds": 8.482,
+    "ollama_version": "0.40.22",
+    "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "method": "flowlab.assistant.create_draft → MCP stdio → Ollama local (sin HTTP de usuario)"
+  },
+  "matches_clinic_demo": true
+}

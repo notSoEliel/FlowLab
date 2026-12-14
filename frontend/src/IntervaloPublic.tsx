@@ -26,6 +26,7 @@ type ClinicControls = {
 }
 
 const example = exampleModel()
+const Showcase = lazy(() => import('./Showcase'))
 const ClinicPresentation = lazy(() => import('./ClinicPresentation'))
 
 function CapacityOptions({ capacity, onSelect }: {
@@ -65,6 +66,7 @@ function Home({ navigate, capacity, selectCapacity, clinic, onOpenDemoModel }: C
           <div className="intervalo-actions">
             <RouteLink href={clinicPath('/demo', capacity)} navigate={navigate} className="intervalo-action">Probar el simulador <ArrowUpRight size={17} aria-hidden="true" /></RouteLink>
             <RouteLink href={presentationPath('cola', capacity)} navigate={navigate} className="intervalo-link">Ver caso en modo presentación <ArrowUpRight size={15} aria-hidden="true" /></RouteLink>
+            <RouteLink href="/?sustentar=1" navigate={navigate} className="intervalo-link">Sustentación ampliada</RouteLink>
           </div>
         </div>
         <section className="intervalo-preview" aria-labelledby="intervalo-preview-title">
@@ -208,6 +210,7 @@ function DemoComparison({ records, capacity, onCopy, navigate }: { records: Clin
         <h2 id="intervalo-comparison-title">Lo que cambia con dos recursos</h2>
         <p><strong>Consulta pasó de 1 a 2 recursos.</strong> Las llegadas y los tiempos de servicio siguen iguales. Las dos ejecuciones duran {example.horizon} minutos.</p>
         <RouteLink href={presentationPath('cola', capacity)} navigate={navigate} className="intervalo-link intervalo-presentation-link">Modo presentación <ArrowUpRight size={16} aria-hidden="true" /></RouteLink>
+
       </div>
       <div className="intervalo-demo-comparison__findings">
         <table>
@@ -401,7 +404,15 @@ export function IntervaloPublic({ page, navigate, search, hash, clinic, onOpenDe
   onOpenDemoModel: OpenDemoModel
 }) {
   const capacity = clinicCapacityAt(search)
+  const stage = page === 'home' ? new URLSearchParams(search).get('sustentar') : null
   const presentation = page === 'demo' ? presentationMomentAt(search) : undefined
+  if (stage === '1' || stage === '2' || stage === '3') {
+    return <main id="contenido" className="intervalo-public" tabIndex={-1}>
+      <Suspense fallback={<p role="status">Abriendo sustentación…</p>}>
+        <Showcase key={stage} stage={stage} navigate={navigate} clinic={clinic} />
+      </Suspense>
+    </main>
+  }
   function selectCapacity(next: ClinicCapacity) {
     if (next === capacity) return
     clinic.cancel()

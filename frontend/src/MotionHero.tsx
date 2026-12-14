@@ -76,7 +76,7 @@ export function MotionArt() {
   )
 }
 
-export function MotionHero({ navigate }: { navigate: (path: string) => void }) {
+export function MotionHero({ navigate, showcase = false }: { showcase?: boolean; navigate: (path: string) => void }) {
   return (
     <section className="motion-hero">
       <div className="motion-hero__stage">
@@ -84,8 +84,11 @@ export function MotionHero({ navigate }: { navigate: (path: string) => void }) {
           <h1>¿Dónde se frena tu operación?</h1>
           <p>Simula el recorrido de personas, pedidos o trámites. Prueba cambios de capacidad y descubre dónde se acumula el trabajo.</p>
           <div className="motion-hero__actions">
-            <a href="#laboratorio">Probar un ejemplo</a>
-            <RouteLink href="/modelo" navigate={navigate}>Abrir el editor</RouteLink>
+            {showcase ? <>
+              <RouteLink href="/?sustentar=2" navigate={navigate}>Ver propuesta de IA</RouteLink>
+              <RouteLink href="/demo?presentar=cola" navigate={navigate}>Ir directo a la cola</RouteLink>
+            </> : <><a href="#laboratorio">Probar un ejemplo</a>
+            <RouteLink href="/modelo" navigate={navigate}>Abrir el editor</RouteLink></>}
           </div>
         </div>
         <MotionArt />

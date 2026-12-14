@@ -1,0 +1,48 @@
+body:has(.showcase) :is(.topbar--public,.site-footer) { display:none }
+.showcase { min-height:100dvh; color:var(--fl-ink); background:var(--fl-paper) }
+.showcase[data-stage="1"] { background:var(--fl-hero); color:white }
+.showcase-bar { width:var(--intervalo-width); margin:auto; display:flex; align-items:center; gap:1.4rem; min-height:4.5rem; border-bottom:1px solid currentColor }
+.showcase-bar .wordmark { display:flex; align-items:center; gap:.45rem; color:inherit; margin-right:auto }
+.showcase[data-stage="1"] .intervalo-mark { color:var(--fl-yellow) }
+.showcase-bar nav { display:flex; gap:1.2rem }
+.showcase-bar a { color:inherit; padding:.75rem .25rem; font-weight:600; text-decoration:none }
+.showcase-bar a:is([aria-current],:hover) { text-decoration:underline; text-underline-offset:.4rem; text-decoration-thickness:3px }
+.showcase[data-stage="1"] :focus-visible { outline-color:white }
+.showcase .motion-hero { border:0 }
+.showcase .motion-hero__stage { min-height:calc(100dvh - 4.5rem); padding-block:1rem }
+.showcase .motion-art { max-height:calc(100dvh - 8rem) }
+.showcase-ai,.showcase-edit { width:var(--intervalo-width); margin:auto; padding-block:clamp(1rem,4vh,3rem); min-height:calc(100dvh - 4.5rem) }
+.showcase-ai { display:grid; grid-template-columns: 43fr 57fr; align-items:center; gap:4vw }
+.showcase-source { color:var(--fl-deep); font-weight:650; margin:0 0 1rem }
+.showcase :is(.showcase-ai,.showcase-edit) h1 { font:700 clamp(2.1rem,4vw,4.6rem)/1 var(--display); letter-spacing:-.045em; margin:0 }
+.showcase-ai blockquote { margin:1.5rem 0; border-left:4px solid var(--fl-blue); padding-left:1.25rem; font-size:clamp(1.1rem,1.56vw,1.55rem); line-height:1.44 }
+.showcase-ai small { color:#49556a; font-size:1rem; line-height:1.45 }
+.showcase-plan { text-align:center }
+.showcase-plan ol { display:grid; grid-template-columns:repeat(3,1fr); list-style:none; padding:0; font-size:clamp(.95rem,1.35vw,1.4rem); line-height:1.4; margin:1rem 0 2.3rem }
+.showcase-plan strong { display:block; font:700 1.24em var(--display); margin-bottom:.45em }
+.showcase .showcase-go { display:inline-flex; gap:.65rem; align-items:center; justify-content:center; border:2px solid var(--fl-ink); background:var(--fl-yellow); color:var(--fl-ink); font:bold 1.13rem var(--display); padding:.85rem 1.25rem; text-decoration:none; border-radius:.35rem; box-shadow:3px 3px var(--fl-ink) }
+.showcase .showcase-go:disabled { background:#e4e6ea; color:#515a6d; box-shadow:none }
+.showcase .showcase-go:enabled:hover,.showcase a.showcase-go:hover { background:#ffe683 }
+.showcase-edit { display:flex; flex-direction:column; justify-content:center; gap:1.1rem }
+.showcase-edit p { margin:0 }
+.showcase-edit>p,.showcase-controls p { font-size:clamp(1rem,1.45vw,1.5rem) }
+.showcase-edit .diagram { grid-template-rows:auto minmax(12rem,32vh) }
+.showcase-edit .diagram__header { padding:.55rem 1.25rem }
+.showcase-controls { display:flex; align-items:center; gap:1.5rem; justify-content:space-between; flex-wrap:wrap }
+.showcase-controls fieldset { margin:0; border:0; padding:0 }
+.showcase-controls legend { float:left; margin: .7rem .7rem 0 0; font-weight:600 }
+.showcase-controls fieldset button { border:2px solid var(--fl-ink); border-radius:.35rem; width:3.1rem; height:3rem; margin-left:.35rem; font:bold 1.3rem var(--display); background:white; color:var(--fl-ink) }
+.showcase-controls button[aria-pressed="true"] { background:var(--fl-deep); color:white; box-shadow:0 3px var(--fl-ink) }
+.showcase-edit [role="alert"] {color:var(--fl-error)}
+@media (max-width: 58rem) {
+ .showcase :is(.motion-hero__stage,.showcase-ai,.showcase-edit) { min-height:calc(100dvh - 7.5rem) }
+ .showcase-bar { flex-wrap:wrap; gap:.4rem; padding-block:.5rem }
+ .showcase-bar nav { order:3; flex-basis:100%; justify-content:space-between; gap:.15rem }
+ .showcase-ai { grid-template-columns: minmax(0,1fr); gap:2rem }
+ .showcase-plan ol { font-size:clamp(.72rem,3.45vw,1rem) }
+ .showcase-controls { gap:.8rem }
+}
+@media (prefers-reduced-motion:no-preference) {
+ .showcase-plan,.showcase-edit { animation: model-in .34s ease-out }
+ @keyframes model-in { from {transform:translateY(12px)} }
+}

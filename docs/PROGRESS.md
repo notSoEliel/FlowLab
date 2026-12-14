@@ -204,3 +204,7 @@ Pasaron ESLint, 83 pruebas de Vitest, compilación, Ruff y 76 pruebas de pytest 
 ## 13 de diciembre de 2026 · Preparación de la entrega
 
 El [índice académico](ACADEMIC_DELIVERY.md) vincula las doce evidencias. BACKLOG.md identifica el origen retrospectivo de FL-01 a FL-16. DATA_MODEL.md incluye las fichas de decisión, README.md muestra el ensayo de manufactura y CHANGELOG.md recoge el corte académico. La verificación de la rama se puede consultar en el PR vinculado al [issue de entrega](https://github.com/notSoEliel/FlowLab/issues/1). Antes de presentar el enlace privado en Teams se debe comprobar que la cuenta del evaluador tenga acceso.
+
+## FL-17 · 13 de diciembre de 2026
+
+Showcase añade portada, propuesta guardada y editor acotado antes de la demo de tres momentos. En la primera revisión pasaron seis pruebas focalizadas de Chromium. Se midieron 1280 × 720 y 1440 × 900 sin desplazamiento horizontal ni vertical y se revisó el flujo en móvil. El [README](../README.md) indica el enlace y los controles. La etiqueta v1.0.0 conserva el estado evaluado en el PDF.
