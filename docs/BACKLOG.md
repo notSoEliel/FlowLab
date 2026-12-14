@@ -22,3 +22,11 @@ Los [criterios de aceptación](REQUIREMENTS.md) describen el comportamiento exig
 | FL-14 | Inspeccionar la cronología de una cola | [#15](https://github.com/notSoEliel/FlowLab/issues/15) | [`2989d92`](https://github.com/notSoEliel/FlowLab/commit/2989d924e05a0229732ac852dec64c272586969a) | [diagnostic.spec.ts](../tests/e2e/diagnostic.spec.ts) |
 | FL-15 | Exportar indicadores por réplica a CSV | [#16](https://github.com/notSoEliel/FlowLab/issues/16) | [`2989d92`](https://github.com/notSoEliel/FlowLab/commit/2989d924e05a0229732ac852dec64c272586969a) | [diagnostic.spec.ts](../tests/e2e/diagnostic.spec.ts) |
 | FL-16 | Experimentar con cinco sectores desde la portada | [#17](https://github.com/notSoEliel/FlowLab/issues/17) | [`1ffafb5`](https://github.com/notSoEliel/FlowLab/commit/1ffafb5b543f4fd999d44ff8a104398293acc632) | [movement.spec.ts](../tests/e2e/movement.spec.ts) |
+
+## Laboratorio del 14 de diciembre
+
+Estos issues se crearon antes del desarrollo, con criterios de aceptación en el registro de [requisitos](REQUIREMENTS.md).
+
+- [#19 · FL-18](https://github.com/notSoEliel/FlowLab/issues/19) cubre fenómenos y trazas en 865b9a3 y 12b8954.
+- [#20 · FL-19](https://github.com/notSoEliel/FlowLab/issues/20) cubre controles y comparación en 7dc4341.
+- [#21 · FL-20](https://github.com/notSoEliel/FlowLab/issues/21) cubre regresiones y revisión visual en 7dc4341 y el [registro de IA](AI_DEVELOPMENT_LOG.md).

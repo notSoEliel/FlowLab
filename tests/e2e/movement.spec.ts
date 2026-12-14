@@ -9,10 +9,10 @@ test('compara tres capacidades de cada sector y abre la configuración seleccion
   await expect(page.locator('#recorrido [role=status]')).toContainText('se forma una cola');
   await page.getByRole('link', {name:'Probar un ejemplo'}).press('Enter');
   const lab = page.locator('#laboratorio');
-  for (const sector of ['Manufactura','Logística','Servicios','Administración','Salud']) {
+  for (const [sector,expected] of Object.entries({'Manufactura':'15 de 30','Logística':'22 de 40','Servicios':'27.79 de','Administración':'66 de 96','Salud':'18 de 20'})) {
     await lab.getByRole('button',{name:sector,exact:true}).press('Enter');
     await expect(lab.locator('tbody tr')).toHaveCount(3);
-    await expect(lab.locator('.lab-outcome')).toContainText('de 20 recorridos completos');
+    await expect(lab.locator('.lab-outcome')).toContainText(expected);
   }
   await lab.getByRole('button',{name:'1',exact:true}).press('Enter');
   await expect(lab.locator('.lab-outcome')).toContainText('14 de 20');
@@ -47,10 +47,10 @@ test('el laboratorio permite reintentar y no mezcla resultados al cambiar de int
   await expect(lab.getByRole('alert')).toBeVisible();
   await page.unroute('**/api/simulations');
   await lab.getByRole('button',{name:'Reintentar comparación'}).press('Enter');
-  await expect(lab.locator('.lab-outcome')).toContainText('18 de 20');
+  await expect(lab.locator('.lab-outcome')).toContainText('15 de 30');
   const slider=lab.getByRole('slider');
   await slider.press('ArrowRight');
   await slider.press('ArrowRight');
-  await expect(lab.locator('.lab-outcome')).toContainText('de 15 recorridos completos');
+  await expect(lab.locator('.lab-outcome')).toContainText('de 20 recorridos completos');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

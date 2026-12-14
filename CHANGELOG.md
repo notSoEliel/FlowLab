@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## Laboratorio experimental · 14 de diciembre de 2026
+
+- Cinco experimentos diferenciados, controles por etapa, metas, análisis de variabilidad y comparación de colas en turnos fijos (FL-18 a FL-20).
+- El observador de cierre distingue espera y servicio. La clínica conserva 14, 18 y 18 altas. La versión académica sigue disponible en v1.0.0.
+
 ## Entrega académica 1.0.0 · 13 de diciembre de 2026
 
 Este corte identifica el conjunto entregable en Git. Las versiones internas de los paquetes y del contrato de simulación mantienen su numeración propia.

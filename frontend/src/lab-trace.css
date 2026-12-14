@@ -1,0 +1,99 @@
+.lab-trace {
+  --trace-base: var(--fl-series-base, #214fc1);
+  --trace-alt: var(--fl-series-alt, #af3d13);
+  font-variant-numeric: tabular-nums;
+  color: var(--fl-ink, #17243f);
+  margin: 1rem 0 0;
+}
+.lab-trace figcaption {
+  font: 660 1.08rem/1.25 var(--display);
+  letter-spacing: -.025em;
+}
+.lab-trace__keys, .lab-trace__controls {
+  display: flex;
+  gap: .35rem .75rem;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: .92rem;
+  justify-content: space-between;
+}
+.lab-trace__keys { margin-block: .35rem .8rem; }
+.lab-trace__keys span {
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  color: var(--trace-base);
+}
+.lab-trace__keys span::before {
+  content: "";
+  inline-size: 1.55em;
+  border-block-start: 3px solid;
+}
+.lab-trace__keys span:not(:only-child):first-child::before { border-block-start-style: dashed; }
+.lab-trace__keys span + span { color: var(--trace-alt); }
+.lab-trace__keys strong { font-size: 1.15rem; }
+.lab-trace__plot {
+  position: relative;
+  margin-inline: 2rem .6rem;
+  margin-block-end: 2.25rem;
+  block-size: 7rem;
+}
+.lab-trace__plot > span {
+  position: absolute;
+  inset-inline-end: calc(100% + .4rem);
+  font-size: .82rem;
+  transform: translateY(-50%);
+}
+.lab-trace__plot > span + span { inset-block-start: 100%; }
+.lab-trace__plot svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  fill: none;
+  cursor: crosshair;
+  stroke: var(--trace-base);
+  overflow: visible;
+}
+.lab-trace__plot path, .lab-trace__plot line {
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.lab-trace__plot .lab-trace__grid { stroke: #c6d1e1; stroke-width: 1; }
+.lab-trace__plot .lab-trace__reference { stroke-dasharray: 6 4; }
+.lab-trace__plot .lab-trace__alternate { stroke: var(--trace-alt); stroke-width: 3; }
+.lab-trace__plot line { stroke: currentColor; }
+.lab-trace__plot input {
+  position: absolute;
+  inset-inline-start: -.55rem;
+  inset-block-start: 100%;
+  width: calc(100% + 1.1rem);
+  height: 2.25rem;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  accent-color: var(--trace-base);
+}
+.lab-trace__plot input:focus-visible { outline: 2px solid var(--trace-base); outline-offset: 2px; }
+.lab-trace__axis {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  margin: -.3rem .6rem .45rem 2rem;
+  color: var(--lab-reference, #52637f);
+  font-size: .82rem;
+}
+.lab-trace__axis span:last-child { text-align: right; }
+.lab-trace__controls span { font-weight: 600; }
+.lab-trace .lab-trace__controls button {
+  display: flex;
+  align-items: center;
+  gap: .35em;
+  padding: .52rem .65rem;
+  min-block-size: 2.6rem;
+  font-size: inherit;
+  line-height: 1.1;
+}
+.lab-waiting { display:flex; align-items:center; gap:.15rem; min-height:1.75rem; margin-bottom:.35rem; font-size:.88rem; color:var(--fl-ink); }
+.lab-waiting svg { flex-shrink:1; fill:#ffe387; }
+@media (prefers-reduced-motion:no-preference) {
+  .lab-waiting svg { animation:lab-appear .16s ease-out; }
+}

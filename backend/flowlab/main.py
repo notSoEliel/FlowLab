@@ -12,6 +12,7 @@ from flowlab.database import DATABASE_UNAVAILABLE
 from flowlab.decisions import router as decisions_router
 from flowlab.demos import router as demos_router
 from flowlab.experiments import router as experiments_router
+from flowlab.laboratory import router as laboratory_router
 from flowlab.project_comparison import router as comparison_router
 from flowlab.projects import router as projects_router
 from flowlab.request_limits import RequestBodyLimit
@@ -22,6 +23,7 @@ app.add_middleware(RequestBodyLimit)
 app.include_router(assistant_router)
 app.include_router(auth_router)
 app.include_router(demos_router)
+app.include_router(laboratory_router)
 app.include_router(projects_router)
 app.include_router(comparison_router)
 app.include_router(experiments_router)

@@ -232,3 +232,82 @@ def test_body_limit_checks_actual_bytes_before_json_parsing(linear_config):
         yield b"!" * (MAX_BODY_BYTES // 2 + 1)
 
     assert request("POST", "/api/simulations", content=chunks(), headers=headers).status_code == 413
+
+
+def test_lab_trace_counts_every_station_before_exact_cutoff(linear_config):
+    # At t=12 the fourth intake would complete and another arrival would occur.
+    # Both are outside [0, 12). Starts: intake 0,3,6,9; review 3,9. One exit at 9.
+    linear_config["horizon_minutes"] = 12
+    linear_config["stations"][0]["service"]["minutes"] = 3
+    linear_config["stations"].append(
+        {
+            "id": "review",
+            "name": "Revisión",
+            "capacity": 1,
+            "service": {"kind": "constant", "minutes": 6},
+        }
+    )
+    payload = {"config": linear_config, "station_id": "review"}
+    trace = request("POST", "/api/laboratory/trace", json=payload)
+    assert trace.status_code == 200
+    assert trace.json() == {
+        "points": [
+            {"minute": 0, "waiting": 0},
+            {"minute": 6, "waiting": 1},
+            {"minute": 12, "waiting": 1},
+        ],
+        "waiting": 3,
+        "in_service": 2,
+    }
+    run = request("POST", "/api/simulations", json=linear_config).json()["replications"][0]
+    assert run["admitted"] == 6
+    assert run["completed"] == 1
+    assert run["pending"] == trace.json()["waiting"] + trace.json()["in_service"]
+    assert run["stations"][1]["mean_queue_length"] == 0.5
+    assert run["stations"][1]["utilization"] == 0.75
+
+
+def test_lab_empty_and_stochastic_replay(linear_config):
+    payload = {"config": linear_config, "station_id": "intake"}
+    linear_config["arrivals"]["interval"] = None
+    empty = request("POST", "/api/laboratory/trace", json=payload)
+    assert empty.json() == {
+        "points": [{"minute": 0, "waiting": 0}, {"minute": 8, "waiting": 0}],
+        "waiting": 0,
+        "in_service": 0,
+    }
+    linear_config["horizon_minutes"] = 480
+    linear_config["arrivals"] = {
+        "limit": 500,
+        "interval": {"kind": "exponential", "mean_minutes": 1},
+    }
+    linear_config["stations"][0]["capacity"] = 2
+    first = request("POST", "/api/laboratory/trace", json=payload)
+    assert first.status_code == 200
+    assert first.json() == request("POST", "/api/laboratory/trace", json=payload).json()
+    run = request("POST", "/api/simulations", json=linear_config).json()["replications"][0]
+    assert first.json()["waiting"] + first.json()["in_service"] == run["pending"]
+    assert first.json()["waiting"] == first.json()["points"][-1]["waiting"]
+    assert (
+        max(p["waiting"] for p in first.json()["points"]) == run["stations"][0]["max_queue_length"]
+    )
+
+
+def test_lab_rejects_invalid_request_and_deadline(linear_config, monkeypatch):
+    url = "/api/laboratory/trace"
+    base = {"config": linear_config, "station_id": "intake"}
+    stations = [dict(linear_config["stations"][0], id=f"s{i}") for i in range(3)]
+    for patch in [
+        {"replications": 2},
+        {"horizon_minutes": 481},
+        {"arrivals": dict(linear_config["arrivals"], limit=501)},
+        {"stations": linear_config["stations"] + stations},
+        {"stations": linear_config["stations"] * 2},
+    ]:
+        body = dict(base, config=dict(linear_config, **patch))
+        assert request("POST", url, json=body).status_code == 422
+    for payload in [dict(base, station_id="missing"), dict(base, extra=True)]:
+        assert request("POST", url, json=payload).status_code == 422
+    assert request("POST", url, content=b" " * (MAX_BODY_BYTES + 1)).status_code == 413
+    monkeypatch.setattr("flowlab.laboratory.TRACE_TIMEOUT_SECONDS", 0)
+    assert request("POST", url, json=base).status_code == 503
