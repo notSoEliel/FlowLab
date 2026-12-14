@@ -38,6 +38,12 @@ La respuesta conserva `schema_version`, `horizon_minutes` y `seed`. `replication
 
 Los errores de validación usan HTTP 422. El cuerpo de la petición tiene un límite de 64 KiB y devuelve 413 si lo supera. El cliente muestra un aviso y conserva los parámetros editables. La API no requiere base de datos ni credenciales para este incremento.
 
+## Cronología pública del laboratorio
+
+`POST /api/laboratory/trace` recibe `{"config": <SimulationConfig>, "station_id": "etapa-2"}`. La estación debe existir en el modelo. Se aplican las validaciones de simulación y límites más estrictos de una réplica, de una a tres estaciones, hasta 500 llegadas y horizonte de hasta 480 minutos. Esto acota el trabajo a 1 500 visitas. La ruta no necesita cuenta, no persiste datos y devuelve 422 ante entradas inválidas, 413 para cuerpos mayores de 64 KiB y 503 al exceder diez segundos de simulación.
+
+La respuesta 200 contiene `points` (pares `{minute, waiting}` de la cola de la estación indicada), `waiting` (total en espera en **todas** las estaciones al cierre) e `in_service` (total en procesamiento en **todas** las estaciones al cierre). La suma de los dos totales coincide con `pending` para la misma configuración y semilla. Se procesa la ventana `[0, H)` y el punto en H prolonga el último estado observado. La serie es escalonada y omite cambios transitorios dentro de un mismo instante. Con entradas aleatorias describe únicamente la réplica solicitada.
+
 ## Demo de la clínica
 
 `POST /api/demos/clinica` recibe `{"capacity":1}` o `{"capacity":2}`. El campo es un entero JSON y controla los recursos de Consulta. Los valores de otros tipos, los campos adicionales y las capacidades fuera de rango devuelven 422. La ruta es pública y usa un escenario fijo de 120 minutos y una sola réplica.

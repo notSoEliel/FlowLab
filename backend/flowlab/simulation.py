@@ -120,11 +120,18 @@ class EntityTotals:
         self.system_minutes += in_system
 
 
+@dataclass
+class ClosingState:
+    waiting: int = 0
+    in_service: int = 0
+
+
 def run_replication(
     config: SimulationConfig,
     seed: int,
     *,
     queue: QueueTrace | None = None,
+    closing: ClosingState | None = None,
     deadline: float | None = None,
 ) -> ReplicationResult:
     check_deadline(deadline)
@@ -190,6 +197,10 @@ def run_replication(
         queue.points.append(
             QueuePoint(minute=config.horizon_minutes, waiting=queue.points[-1].waiting)
         )
+    if closing is not None:
+        # Observe the final stable state without processing events at the cutoff.
+        closing.waiting = sum(station.monitor.waiting for station in stations)
+        closing.in_service = sum(station.monitor.busy for station in stations)
     return ReplicationResult(
         seed=seed,
         admitted=totals.admitted,
