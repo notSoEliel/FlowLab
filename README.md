@@ -21,13 +21,14 @@ Si el tiempo es corto, entra directamente en [la cola del minuto 10](http://127.
 
 ## Primer experimento sin cuenta
 
-En [FlowLab local](http://127.0.0.1:4173), pulsa **Probar un ejemplo**. Compara las salidas de Manufactura con uno, dos y tres puestos de ensamble. Con una llegada cada seis minutos terminan 12, 18 y 18 piezas en dos horas. Añadir el tercer puesto no aumenta las salidas en este escenario. Cambia el intervalo y revisa qué estación acumula cola.
+En [FlowLab local](http://127.0.0.1:4173/#laboratorio), abre **Manufactura**. Con llegadas cada cuatro minutos se completan 10, 15 y 15 piezas en dos horas. Selecciona tres puestos y después **Control**. Pulsa **Ver evolución** para comparar la cola con uno y tres puestos en Ensamble. El máximo en Control sube de 0 a 12 piezas aunque el tercer puesto ya no eleva la producción.
 
-![SimPy calcula 12, 18 y 18 piezas terminadas con uno, dos y tres puestos de ensamble.](docs/figuras/manufactura.png)
+![Manufactura con dos puestos en Ensamble y 15 piezas terminadas de 30 admitidas.](docs/figuras/manufactura.png)
 
-La captura corresponde a una ejecución determinista de 120 minutos. De las 20 piezas admitidas, dos siguen en proceso con dos puestos. La espera media se calcula sobre las piezas que completan el recorrido.
+En **Logística** cambia la demanda. En **Servicios** alterna llegadas y atención aleatorias. En **Administración** contrasta expedientes en cola y en proceso. **Salud** conserva la clínica de la sustentación. Abre **Ajustes y meta** para cambiar duración, horizonte y objetivo. **Editar este modelo** copia la configuración y selecciona la estación activa. La meta del laboratorio solo guía la comparación.
 
-Selecciona **Logística**, **Servicios**, **Administración** o **Salud**. La tabla vuelve a calcularse al cambiar de sector. **Editar este modelo** abre una copia con la estación central seleccionada. En la guía, elige Entrada, Proceso o Salida para repasar los elementos del modelo.
+Consulta [las cinco configuraciones y su validación](docs/evidence/LAB_SIMPY.md). Para reproducir exactamente el documento académico, utiliza la etiqueta [v1.0.0](https://github.com/notSoEliel/FlowLab/tree/v1.0.0).
+
 
 ## Recorrido de prueba de la clínica
 

@@ -208,3 +208,7 @@ El [índice académico](ACADEMIC_DELIVERY.md) vincula las doce evidencias. BACKL
 ## FL-17 · 13 de diciembre de 2026
 
 Showcase añade portada, propuesta guardada y editor acotado antes de la demo de tres momentos. En la primera revisión pasaron seis pruebas focalizadas de Chromium. Se midieron 1280 × 720 y 1440 × 900 sin desplazamiento horizontal ni vertical y se revisó el flujo en móvil. El [README](../README.md) indica el enlace y los controles. La etiqueta v1.0.0 conserva el estado evaluado en el PDF.
+
+## 14 de diciembre de 2026 · FL-18 a FL-20
+
+Laboratorio con objetivos por réplica, cinco configuraciones, inspector por etapa y cronología para turnos fijos. Ver [resultados y método](evidence/LAB_SIMPY.md), [pruebas](TRACEABILITY_MATRIX.md) y [revisión independiente](AI_DEVELOPMENT_LOG.md). El recorrido clínico conserva sus parámetros. La etiqueta v1.0.0 permite recuperar la versión académica previa. Como seguimiento, validar la capacidad elegida con nuevas semillas antes de generalizar conclusiones de Servicios.

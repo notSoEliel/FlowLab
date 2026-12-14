@@ -16,5 +16,8 @@
 | FL-13 | Acciones de escenario en el editor y biblioteca | `editor-projects.spec.ts`: comprobación de las configuraciones originales, resultados SimPy de ambas ejecuciones y comparación |
 | FL-14 | Inspector de Resultados, reproducción de cola privada e historial | `test_storage.py` y `diagnostic.spec.ts`: versión histórica, propiedad, discrepancias, selección de réplica y minuto 10 en la clínica |
 | FL-15 | Descarga CSV en Resultados | `resultCsv.test.ts` y `diagnostic.spec.ts`: precisión, valores ausentes, protección de texto, archivo con métricas reales |
-| FL-16 | ProcessLab, IndustryScene y processExamples | processExamples.test.ts recorre 105 configuraciones. movement.spec.ts prueba los cinco sectores con SimPy, reintento, selección y copia al editor. |
+| FL-16 | ProcessLab, IndustryScene y processExamples | processExamples.test.ts recorre 135 configuraciones. movement.spec.ts prueba los cinco sectores con SimPy, reintento, selección y copia al editor. |
 | FL-17 | Showcase, ProcessDiagram y ClinicPresentation | showcase.spec.ts comprueba dos ejecuciones reales, rechazo de una discrepancia de semilla, reintento, foco de teclado, móvil y salida. presentation.spec.ts cubre la demo corta. |
+| FL-18 | Cierre de SimPy y escenarios diferenciados | [57 configuraciones](evidence/LAB_SIMPY.md), test_api.py y laboratory.spec.ts contrastan picos, cierres, capacidad y variabilidad. |
+| FL-19 | Workbench, LaboratoryResults, LabTrace y labResults | laboratory.spec.ts verifica metas, patrones, trazas, edición, respuestas retrasadas y espera indefinida. |
+| FL-20 | Laboratorio y recorridos clínicos | movement.spec.ts, laboratory.spec.ts, presentation.spec.ts y showcase.spec.ts cubren teclado, axe, movimiento reducido, recuperación y ambas demos. |
