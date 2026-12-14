@@ -105,3 +105,9 @@ Para medir la portada se hicieron tres cargas locales por versión en Chromium a
 `final-chromium.log` y `final-webkit.log` registran 21 pruebas por navegador en Docker. Las pruebas unitarias recorren 105 configuraciones de ida y vuelta entre ejemplo y editor. Playwright comprueba las tres capacidades en cinco sectores y verifica por API una transferencia de Salud con dos puestos y llegadas cada siete minutos.
 
 En Chromium con PostgreSQL desechable se comprobaron los 47 casos en tandas. Los registros finales son `grupo1.log` (15 casos y el de Ollama omitido), `pasada2.log` (16), `pasada3.log` (15) y `local-ai.log` (el caso de Ollama en una instancia local separada). La prueba de arrastre falló una vez al usar coordenadas precalculadas. Ahora espera las fuentes y usa la posición actual del control para cada arrastre, sin cambiar las comprobaciones de cancelación, orden ni petición final. La ejecución local no equivale a ejecutar GitHub Actions.
+
+## FL-17 · Recorrido de sustentación
+
+La configuración real de Qwen3 está en [clinicDraft.json](../../frontend/src/clinicDraft.json), con el texto de entrada, la respuesta y el origen. Los valores de referencia de la API son 14 y 18 altas. La interfaz lee las salidas de las dos ejecuciones y conserva la votación opcional exclusivamente en pantalla.
+
+En la verificación local de la ampliación, la copia limpia con PostgreSQL aprobó 76 pruebas de backend, 83 de frontend y 49 de Chromium. La prueba opcional de inferencia en vivo se omitió en la suite. Las seis pruebas focalizadas de presentación pasaron también en WebKit y Chromium contra Docker. Los archivos auxiliares de recorrido contienen las capturas de 1280, 1440, 390 y 320 px, los registros y una copia HTML de respaldo sin conexión. Las 205 pruebas de la presentación corresponden a v1.0.0, antes de añadir los tres casos de FL-17.
